@@ -17,7 +17,7 @@
 .art-root .faceit-on-card dt{font-size:11px;letter-spacing:0}
 .art-root .faceit-imprint{display:none}
 .art-root .numbers dt,.art-root .hours-label{color:#c4bac0}
-.art-root .numbers{position:relative;z-index:6;width:max-content;max-width:100%;padding:8px 0;background:linear-gradient(90deg,#050506ed 75%,#05050600)}
+.art-root .numbers{position:relative;z-index:6;width:max-content;max-width:100%;padding:8px 0;background:transparent}
 .art-root .game-copy,.art-root .traveller-game .game-copy{bottom:8%;padding:7px 5px;background:linear-gradient(180deg,#09070b00,#09070be8 28%,#09070bf5);border-radius:4px}
 .art-root .game-copy strong{font-size:14px;line-height:1.35;-webkit-line-clamp:2}
 .art-root .card-foot{display:none}

@@ -1,6 +1,7 @@
 import { mountIntroScene } from './introScene.js';
 import { waitForIntro } from './introGate.js';
 import { initialQuality, parsePreference } from './qualityPolicy.js';
+import { mountSmokeBackground } from './smokeField';
 
 function eventReady(name, signal) {
   return new Promise(resolve => {
@@ -50,7 +51,11 @@ export function startIntro() {
   try { preference = parsePreference(localStorage.getItem('ankuzo.graphics.v1')); } catch { /* Optional storage. */ }
   staticGraphics ||= preference === 'off' || (preference === 'auto' && initialQuality({ cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory }) === 'off');
   if (staticGraphics) overlay.classList.add('intro-static');
-  const scene = mountIntroScene(overlay, { staticGraphics });
+  const requestedFrame = import.meta.env.DEV ? new URLSearchParams(location.search).get('intro-review') : null;
+  const reviewTime = requestedFrame !== null && Number.isFinite(Number(requestedFrame)) ? Math.max(0,Number(requestedFrame)) : null;
+  overlay.dataset.quality = staticGraphics ? 'off' : 'motion';
+  const stopAtmosphere = mountSmokeBackground(overlay, overlay.querySelector('.intro-atmosphere'));
+  const scene = mountIntroScene(overlay, { staticGraphics, reviewTime });
   const life = new AbortController();
   const skip = overlay.querySelector('button');
   const bar = overlay.querySelector('.intro-progress i');
@@ -69,8 +74,8 @@ export function startIntro() {
     app, scene.ready, document.fonts?.ready ?? Promise.resolve(),
     preload('/art/character-display-v1.webp'), preload('/art/card-back-display-v1.webp'),
   ], {
-    minMs: staticGraphics ? 0 : 4600,
-    timeoutMs: 12000,
+    minMs: reviewTime !== null ? 120000 : staticGraphics ? 0 : 1800,
+    timeoutMs: reviewTime !== null ? 120000 : 12000,
     signal: life.signal,
     onProgress: (done, total, failed) => {
       // Completed checkpoints, not a simulated byte percentage or animation timer.
@@ -89,6 +94,7 @@ export function startIntro() {
     overlay.classList.add('intro-exit');
     const close = () => {
       scene.dispose();
+      stopAtmosphere();
       overlay.remove();
       document.body.classList.remove('intro-pending');
       root.inert = false;
@@ -97,6 +103,6 @@ export function startIntro() {
       if (restoreFocus) (root.querySelector('.brand') ?? root.querySelector('a, button'))?.focus({ preventScroll: true });
     };
     // A timer also works when a background tab suppresses transition events.
-    setTimeout(close, staticGraphics ? 50 : aborted ? 180 : 850);
+    setTimeout(close, staticGraphics ? 50 : aborted ? 180 : 650);
   });
 }

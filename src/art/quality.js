@@ -62,7 +62,7 @@ export function mountQuality(root) {
   function sample(now) {
     raf = 0;
     if (disposed || preference !== 'auto' || mode === 'off' || document.hidden) return;
-    const blocked = document.body.classList.contains('intro-pending') || root.querySelector('dialog[open]') || now < warmUntil || (mode === 'full' && !root.classList.contains('webgl-ready'));
+    const blocked = root.dataset.renderPaused === 'true' || now < warmUntil || (mode === 'full' && !root.classList.contains('webgl-ready'));
     if (!blocked && last) samples.push(now - last);
     else samples = [];
     last = now;

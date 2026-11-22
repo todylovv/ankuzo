@@ -1,4 +1,10 @@
+import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CHAPTER_SPAN, CHAPTERS, phaseAt, advancePhase, travellerPose, deckCardPose, aboutScrollRange, aboutScrollOffset } from './motionFacts.js';
+import { frameDue, frameClock } from './renderPolicy.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function mountArtMotion(root, drawSilk) {
   'use strict';
@@ -31,7 +37,7 @@ export function mountArtMotion(root, drawSilk) {
   const ease=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10)};
   const interval=(v,a,b)=>ease((v-a)/(b-a));
   let reduced=root.dataset.quality==='off', active=-1, raf=0, shown=0, previous=0, navigationUntil=0, viewportPosition=scrollY/(innerHeight*CHAPTER_SPAN);
-  let aboutExtent=0;
+  let aboutExtent=0,paintAt=0,layoutWidth=0,layoutHeight=0,scrollDriver;
   function measureAbout(){
     aboutExtent=!reduced&&innerWidth<=760?aboutScrollRange(aboutCopy.offsetTop,aboutCopy.offsetHeight,innerHeight):0;
     root.style.setProperty('--about-overflow',`${aboutExtent}px`);
@@ -46,7 +52,7 @@ export function mountArtMotion(root, drawSilk) {
     reviewPanel.style.cssText='position:fixed;bottom:6px;left:44%;z-index:300;background:#100c12;padding:6px;font:12px Arial;color:white';
     reviewPanel.innerHTML='<label>Кадр <input aria-label="Фаза анимации" type="number" min="0" max="4" step="0.01" style="width:70px"></label>';
     reviewPanel.querySelector('input').value=String(reviewPhase);root.append(reviewPanel);
-    listen(reviewPanel.querySelector('input'),'input',event=>{reviewPhase=clamp(Number(event.target.value),0,last);cancelAnimationFrame(raf);render();});
+    listen(reviewPanel.querySelector('input'),'input',event=>{reviewPhase=clamp(Number(event.target.value),0,last);cancelSceneFrame(raf);render();});
   }
   root.style.setProperty('--chapter-span', `${CHAPTER_SPAN*100}vh`);
   // Four paths have the same cubic topology. Their interpolation is pure in scroll position.
@@ -79,18 +85,26 @@ export function mountArtMotion(root, drawSilk) {
     const started=performance.now();
     raf=0;
     if(disposed)return;
+    if(!reduced&&!frameDue(timestamp,paintAt,60)){queue();return;}
+    paintAt=frameClock(timestamp,paintAt,60);
     if(root.querySelector('dialog[open]')){previous=0;return;}
     if(reduced){
+      body.dataset.motionBusy='false';
       const closest=scenes.reduce((best,el,i)=>Math.abs(el.getBoundingClientRect().top)<best.distance?{index:i,distance:Math.abs(el.getBoundingClientRect().top)}:best,{index:0,distance:Infinity});
       setActive(closest.index);return;
     }
     const w=innerWidth,h=innerHeight,mobile=w<=760;
+    const resized=w!==layoutWidth||h!==layoutHeight;
     viewportPosition=scrollY/(h*CHAPTER_SPAN);
     const q=phaseAt(scrollY,h);
     const target=reviewPhase??q;
-    const dt=previous?Math.min(40,timestamp-previous):16;previous=timestamp;
-    shown=reviewPhase===null?advancePhase(shown,target,dt,timestamp<navigationUntil?2.2:.7):target;
+    const dt=previous?Math.min(50,timestamp-previous):16;previous=timestamp;
+    // Catch up to wheel/touch input promptly; the former 0.7 chapter/s cap felt like scroll lag.
+    shown=reviewPhase===null?advancePhase(shown,target,dt,timestamp<navigationUntil?3.2:2.2):target;
     if(Math.abs(shown-target)<.0002)shown=target;
+    // Decoration keeps moving, while the foreground gets priority during catch-up.
+    const busy=String(Math.abs(shown-target)>.0001);
+    if(body.dataset.motionBusy!==busy){body.dataset.motionBusy=busy;body.dispatchEvent(new Event('ankuzo:motion-activity'));}
     const g=shown;
     const tail=mobile?aboutScrollOffset(scrollY,h,aboutExtent):0;
     aboutCopy.style.transform=`translateY(${-tail}px)`;
@@ -102,6 +116,7 @@ export function mountArtMotion(root, drawSilk) {
       if(i===1)opacity=interval(g,.15,.73)*(1-interval(g,1.22,1.73));
       if(i===3)opacity=interval(g,2.24,2.86)*(1-interval(g,3.20,3.76));
       el.style.opacity=opacity.toFixed(4);
+      el.style.visibility=opacity===0?'hidden':'visible';
       el.style.transform=`translate3d(0,${offset}px,0)`;
       const inert=Math.round(g)!==i||opacity<.75;
       if(el.inert!==inert){el.inert=inert;el.setAttribute('aria-hidden',String(inert));}
@@ -111,16 +126,18 @@ export function mountArtMotion(root, drawSilk) {
     const travelIn=interval(g,1.04,1.20);
     cards.forEach((el,i)=>{
       const pose=deckCardPose(g,w,h,i);
-      el.style.left=`${pose.x*100}%`;el.style.top=`${pose.y*100}%`;el.style.width=`${pose.width}px`;
-      el.style.transform=`translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${i===1?0:(i-2)*-4*interval(g,.08,.9)}deg)`;
+      // Constant layout box; movement stays in the compositor instead of changing left/top.
+      el.style.left='0';el.style.top='0';
+      if(resized)el.style.width=`${pose.width}px`;
+      el.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${i===1?0:(i-2)*-4*interval(g,.08,.9)}deg)`;
       el.style.zIndex=String([2,6,5,4,3][i]);
       el.style.opacity=i===1&&travelIn===1?'0':'1';
     });
     traveller.style.opacity=travelIn.toFixed(4);
     const pose=travellerPose(g,w,h);
-    traveller.style.width=`${pose.width}px`;
-    traveller.style.left=`${pose.x*100}%`;traveller.style.top=`${pose.y*100}%`;
-    traveller.style.transform=`translate(-50%,-50%) rotate(${pose.rotate}deg) scale(${pose.scale})`;
+    if(traveller.style.width!==`${pose.width}px`)traveller.style.width=`${pose.width}px`;
+    traveller.style.left='0';traveller.style.top='0';
+    traveller.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) scale(${pose.scale})`;
     traveller.style.setProperty('--faceit-scale',String(pose.scale));
     flipper.style.transform=`rotateY(${pose.flip}deg)`;
     travellerFront.style.visibility=pose.flip<90?'visible':'hidden';
@@ -132,21 +149,22 @@ export function mountArtMotion(root, drawSilk) {
       const shapes=mobile?mobileShapes:threadShapes,a=Math.min(threadShapes.length-2,Math.floor(g)),t=g-a;
       const d=pathString(shapes[a].map((n,i)=>mix(n,shapes[a+1][i],t)));paths.forEach(p=>p.setAttribute('d',d));
     }
-    ghost.style.transform=`translate3d(${-g*20}px,${g*15}px,0) rotate(${-g*2}deg)`;
-    ghost.style.opacity=(1-interval(g,2,3)).toFixed(3);
+    ghost.style.transform='none';
+    ghost.style.opacity='1';
     ambient.style.transform=`translateX(${mix(0,-15,g/last)}%)`;
     progressBar.style.transform=`scaleX(${q/last})`;
     drawSilk?.(g,w,h);
+    layoutWidth=w;layoutHeight=h;
     body.dataset.frameMs=(performance.now()-started).toFixed(2);
     if(Math.abs(shown-target)>.0001)queue();
   }
-  function queue(){if(!disposed&&!raf)raf=requestAnimationFrame(render)}
+  function queue(){if(!disposed&&!raf)raf=requestSceneFrame(render)}
   function setMode(off,preserve=true){
-    const current=Math.max(0,active);reduced=off;body.classList.toggle('motion-off',off);
+    const current=Math.max(0,active);reduced=off;paintAt=0;layoutWidth=0;body.classList.toggle('motion-off',off);
     navLinks.forEach((a,i)=>a.href=`#${off?'view-':''}${names[i]}`);
     root.querySelector('.brand').href=off?'#view-home':'#home';
     root.querySelector('[data-jump]').href=off?'#view-games':'#games';
-    scenes.forEach(el=>{el.inert=false;el.setAttribute('aria-hidden','false')});
+    scenes.forEach(el=>{el.inert=false;el.style.visibility='';el.setAttribute('aria-hidden','false')});
     root.querySelector('.about-copy').style.transform='';
     if(off)cards.forEach((el,i)=>{
       const mobile=innerWidth<=760;
@@ -156,6 +174,7 @@ export function mountArtMotion(root, drawSilk) {
     active=-1;
     if(preserve)root.querySelector(`#${off?'view-':''}${names[current]}`).scrollIntoView({behavior:'instant'});
     measureAbout();
+    scrollDriver?.refresh();
     queue();
   }
   listen(root,'click',e=>{const link=e.target.closest('a[href^="#"]');if(link&&names.some(name=>link.hash===`#${name}`))navigationUntil=performance.now()+2500;});
@@ -165,7 +184,8 @@ export function mountArtMotion(root, drawSilk) {
   listen(document,'keydown',e=>{if(e.key==='Escape'){menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}});
 
   listen(root.querySelector('dialog'),'close',queue);
-  listen(window,'scroll',queue,{passive:true});listen(window,'resize',()=>{measureAbout();if(reduced)setMode(true,false);else {window.scrollTo({top:viewportPosition*innerHeight*CHAPTER_SPAN,behavior:'instant'});queue();}});
+  scrollDriver=ScrollTrigger.create({start:0,end:()=>ScrollTrigger.maxScroll(window),onUpdate:queue,onRefresh:queue});
+  listen(window,'resize',()=>{measureAbout();if(reduced)setMode(true,false);else {window.scrollTo({top:viewportPosition*innerHeight*CHAPTER_SPAN,behavior:'instant'});queue();}});
   listen(window,'pageshow',queue);document.fonts.ready.then(queue);
   listen(root.querySelector('.skip'),'click',()=>{if(!reduced)root.dispatchEvent(new Event('ankuzo:static-request'));root.querySelector('#view-games').focus()});
   setMode(reduced,false);
@@ -178,5 +198,5 @@ export function mountArtMotion(root, drawSilk) {
   }
   shown=phaseAt(scrollY,innerHeight);
   render();
-  return ()=>{disposed=true;life.abort();aboutObserver.disconnect();cancelAnimationFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');history.scrollRestoration=restoration;};
+    return ()=>{disposed=true;life.abort();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
 }

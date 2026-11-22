@@ -19,49 +19,42 @@
     <style id="intro-styles">
       html,body{margin:0;background:#050506}
       body.intro-pending{overflow:hidden}
-      .site-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:#050506;color:#f2f0ef;font-family:Arial,sans-serif;transition:opacity .45s ease,visibility .45s;touch-action:none}
-      .site-intro:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 43%,#7b123315,transparent 52%)}
-      .intro-number{position:absolute;top:32px;left:40px;color:#d6215a;font:italic 28px Georgia,serif}
-      .intro-content{display:flex;align-items:center;flex-direction:column;transform:translateY(-10px)}
-      .intro-portrait{position:relative;width:min(440px,90vw,61vh);aspect-ratio:360/387;margin-bottom:12px}
-      .intro-name{margin:0;font:400 31px Georgia,serif;letter-spacing:.03em}
-      .intro-loading{display:flex;align-items:center;gap:18px;margin-top:22px;color:#aaa4a8;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
-      .intro-progress{height:1px;width:112px;background:#35222a;overflow:hidden}
-      .intro-progress i{display:block;width:100%;height:100%;background:#d6215a;transform:scaleX(0);transform-origin:left;transition:none;box-shadow:0 0 8px #d6215a}
-      .intro-skip{position:absolute;bottom:30px;right:40px;min-height:44px;padding:10px 0 10px 18px;border:0;background:transparent;color:#b9aeb3;font:12px Arial,sans-serif;cursor:pointer;letter-spacing:.04em}
-      .intro-skip span{display:inline-block;margin-left:12px;color:#d6215a}
-      .intro-skip:hover{color:#fff}.intro-skip:focus-visible{outline:1px solid #e24368;outline-offset:6px}
-      .intro-exit{opacity:0;visibility:hidden;pointer-events:none}
-      @media(max-width:600px){.intro-number{top:20px;left:24px}.intro-skip{bottom:20px;right:24px}.intro-portrait{width:min(91vw,440px,65svh);margin-bottom:8px}.intro-content{transform:translateY(-12px)}}
-      @media(max-height:600px){.intro-portrait{width:min(70vh,70vw);margin-bottom:0}.intro-loading{margin-top:15px}.intro-name{font-size:26px}}
-      .site-intro{transition:opacity .8s cubic-bezier(.22,.61,.36,1),visibility .8s}
-      .site-intro:before{background:radial-gradient(ellipse at 50% 42%,#5a0d241a,transparent 56%)}
-      .intro-content{transform:none;gap:0;width:100%;min-width:0}
-      .intro-portrait{width:min(700px,96vw,78svh);aspect-ratio:1;margin-bottom:0;transition:transform .85s cubic-bezier(.22,.61,.36,1),opacity .65s}
+      .site-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:#09050a;color:#f2f0ef;font-family:Arial,sans-serif;transition:opacity .65s cubic-bezier(.22,.61,.36,1),visibility .65s;touch-action:none}
+      .intro-atmosphere{position:absolute;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(ellipse at 18% 82%,#650d2c90,transparent 64%),radial-gradient(ellipse at 88% 16%,#490a2366,transparent 60%),#09050a}
+      .intro-atmosphere .smoke-field{position:absolute;inset:0;width:100%;height:100%;display:block}
+      .site-intro:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,#09050a30,transparent 62%),linear-gradient(#05050666,transparent 22%,transparent 75%,#05050699)}
+      .intro-ghost{position:absolute;right:-.035em;bottom:-.3em;z-index:-2;color:#dc5470;font:400 min(66vw,94vh) "Bodoni Moda",Georgia,serif;letter-spacing:-.095em;line-height:1;opacity:.035;pointer-events:none}
+      .intro-number{position:absolute;top:28px;left:4vw;color:#f2f0ef;font:700 32px "Bodoni Moda",Georgia,serif;letter-spacing:-.06em}
+      .intro-content{--intro-portrait-size:min(760px,128vw,76svh);display:flex;align-items:center;flex-direction:column;width:100%;min-width:0;transform:translateY(-2vh)}
+      .intro-portrait{position:relative;width:var(--intro-portrait-size);aspect-ratio:1;margin-bottom:calc(var(--intro-portrait-size) * -.04);transform:translateX(6.8%);transition:transform .65s cubic-bezier(.22,.61,.36,1),opacity .5s}
       .intro-art{position:absolute;inset:0;width:100%;height:100%;display:block}
-      .intro-art-ready .intro-portrait{filter:drop-shadow(0 0 16px #bf1b3820)}
-      .intro-name{font-family:"Bodoni Moda",Georgia,serif;font-size:clamp(34px,4.5vw,46px);letter-spacing:.015em;transition:transform .75s ease,opacity .5s ease}
-      .intro-loading{margin-top:14px;gap:9px;flex-direction:column;min-height:35px;font-size:12px;letter-spacing:.06em;transition:opacity .4s}
-      .intro-progress{width:140px;background:#40202b;height:2px}
-      .intro-progress i{background:linear-gradient(90deg,#7b1236,#ed376d);box-shadow:0 0 10px #c81d50}
-      .intro-skip{right:32px;bottom:22px;padding:12px 16px;color:#c7bcc1}
-      .intro-number{color:#b23b5b;font-size:26px;opacity:.72}
-      .intro-exit .intro-portrait{transform:scale(1.075) translateY(-6px);opacity:0}
-      .intro-exit .intro-name{transform:translateY(10px);opacity:0}
+      .intro-art-ready .intro-portrait{filter:drop-shadow(0 0 16px #bf1b3818)}
+      .intro-name{margin:0;font:400 clamp(44px,5vw,64px)/1 "Bodoni Moda",Georgia,serif;letter-spacing:-.045em;transition:transform .65s cubic-bezier(.22,.61,.36,1),opacity .5s}
+      .intro-name span{color:#d6215a}
+      .intro-loading{display:flex;align-items:center;flex-direction:column;gap:13px;min-height:36px;margin-top:26px;color:#beb0b8;font-size:12px;letter-spacing:.06em;transition:opacity .3s}
+      .intro-progress{height:1px;width:144px;background:#7a3c5055;overflow:hidden}
+      .intro-progress i{display:block;width:100%;height:100%;background:#d85677;transform:scaleX(0);transform-origin:left;transition:none}
+      .intro-skip{position:absolute;bottom:22px;right:4vw;min-height:44px;padding:12px 0 12px 16px;border:0;background:transparent;color:#c7bcc1;font:12px Arial,sans-serif;cursor:pointer;letter-spacing:.04em}
+      .intro-skip span{display:inline-block;margin-left:12px;color:#d6215a;transition:transform .18s cubic-bezier(.22,.61,.36,1)}
+      .intro-skip:hover{color:#fff}.intro-skip:hover span{transform:translate(2px,-2px)}.intro-skip:active{transform:scale(.97)}.intro-skip:focus-visible{outline:1px solid #e24368;outline-offset:6px}
+      .intro-exit{opacity:0;visibility:hidden;pointer-events:none}
+      .intro-exit .intro-portrait{transform:translateX(6.8%) scale(1.04) translateY(-8px);opacity:0}
+      .intro-exit .intro-name{transform:translateY(8px);opacity:0}
       .intro-exit .intro-loading{opacity:0}
-      .intro-static *{animation:none!important;transition:none!important}
-      .intro-static{transition:opacity .05s}
-      @media(max-width:600px){.intro-portrait{width:min(106vw,74svh);margin-bottom:0}.intro-content{transform:translateY(-12px)}.intro-number{left:24px;top:22px}.intro-name{font-size:38px}.intro-skip{right:12px;bottom:12px}}
-      @media(max-height:600px) and (min-width:601px){.intro-portrait{width:min(74svh,65vw)}.intro-name{font-size:28px}.intro-loading{margin-top:10px}.intro-skip{bottom:8px}}
-      @media(prefers-reduced-motion:reduce){.site-intro{transition:opacity .05s}.intro-progress i{transition:none}}
+      .intro-static *{animation:none!important;transition:none!important}.intro-static{transition:opacity .05s}
+      @media(max-width:600px){.intro-number{left:24px;top:20px;font-size:28px}.intro-name{font-size:48px}.intro-content{--intro-portrait-size:min(128vw,72svh);transform:translateY(-3vh)}.intro-loading{margin-top:22px}.intro-skip{right:24px;bottom:16px}}
+      @media(max-height:600px) and (min-width:601px){.intro-content{--intro-portrait-size:76svh}.intro-name{font-size:42px}.intro-loading{margin-top:16px}.intro-number{top:16px}.intro-skip{bottom:8px}}
+      @media(prefers-reduced-motion:reduce){.site-intro{transition:opacity .05s}.site-intro *{transition:none!important}}
     </style>
   </head>
   <body class="intro-pending">
     <div id="site-intro" class="site-intro" aria-label="Загрузка страницы Ankuzo">
+      <div class="intro-atmosphere" aria-hidden="true"></div>
+      <span class="intro-ghost" aria-hidden="true">22</span>
       <span class="intro-number" aria-hidden="true">22</span>
       <div class="intro-content">
         <div class="intro-portrait" aria-hidden="true"></div>
-        <p class="intro-name">Ankuzo</p>
+        <p class="intro-name">Ankuzo<span aria-hidden="true">.</span></p>
         <div class="intro-loading"><span role="status" aria-live="polite">Подготовка страницы</span><span class="intro-progress" aria-hidden="true"><i></i></span></div>
       </div>
       <button class="intro-skip" type="button">Пропустить<span aria-hidden="true">↗</span></button>

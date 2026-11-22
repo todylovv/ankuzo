@@ -6,6 +6,7 @@ import { mountSilk } from './silk.js';
 import { mountAtmosphere } from './atmosphere.js';
 import { mountSmokeBackground } from './smokeField';
 import { mountQuality } from './quality.js';
+import { mountRenderActivity } from './renderActivity.js';
 import './art.css';
 import { DiscordCard } from './DiscordCard';
 import { PlayStationScene, PlayStationCatalog } from './PlayStation';
@@ -54,13 +55,14 @@ function ArtArchive() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    const stopActivity = mountRenderActivity(el);
     const stopQuality = mountQuality(el);
     const silk = mountSilk(el);
     const stopAtmosphere = mountAtmosphere(el);
     const stopSmoke = mountSmokeBackground(el);
     const stop = mountArtMotion(el, silk.draw);
     document.dispatchEvent(new Event('ankuzo:app-ready'));
-    return () => { stop(); silk.dispose(); stopAtmosphere(); stopSmoke(); stopQuality(); };
+    return () => { stop(); silk.dispose(); stopAtmosphere(); stopSmoke(); stopQuality(); stopActivity(); };
   }, []);
 
   useEffect(() => {

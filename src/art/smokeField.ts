@@ -1,4 +1,5 @@
-import { smokeBudget, frameDue, nextRenderScale } from './renderPolicy.js';
+import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
+import { smokeBudget, frameDue, frameClock, nextRenderScale } from './renderPolicy.js';
 
 // The starting-screen flow, sampled from a small repeatable noise atlas.
 // Both quality modes use this field; full graphics reuse their existing WebGL context.
@@ -7,6 +8,7 @@ precision highp float;
 varying vec2 vUv;
 uniform vec2 uResolution;
 uniform float uTime;
+uniform float uDither;
 uniform sampler2D uNoise;
 float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -16,28 +18,37 @@ float noise(vec2 p){
 float fbm(vec2 p){return texture2D(uNoise,p/32.).g;}
 void main(){
  vec2 uv=vUv;
- vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*3.1;
- float t=(uTime+17.)*.115;
- p+=vec2(.18*sin(p.y*1.7+t*.8),.16*cos(p.x*1.4-t*.7));
- vec2 q=vec2(fbm(p+vec2(0.,-t*.55)),fbm(p+vec2(5.2-t*.17,1.3-t*.4)));
- vec2 r=vec2(fbm(p+3.8*q+vec2(1.7+t*.25,9.2-t*.7)),fbm(p+3.5*q+vec2(8.3-t*.22,2.8-t*.5)));
- float f=fbm(p+4.2*r+vec2(0.,-t*.48));
+ // Broad suspended smoke fills the scene. The copy gets a soft, fixed
+ // pocket of shadow, rather than an empty centre surrounded by a frame.
+ float aspect=uResolution.x/uResolution.y;
+ float mobile=1.-smoothstep(.7,1.,aspect);
+ vec2 copyCentre=mix(vec2(.25,.53),vec2(.48,.70),mobile);
+ vec2 copyDistance=(uv-copyCentre)/mix(vec2(.36,.32),vec2(.65,.23),mobile);
+ float copyShade=1.-.74*exp(-dot(copyDistance,copyDistance)*1.6);
+ float headerShade=mix(1.,.5,smoothstep(.84,1.,uv.y));
+ float envelope=(.52+.20*sin(uv.x*4.2+uv.y*2.8+.6))*copyShade*headerShade;
+ vec3 base=vec3(.019,.012,.021);
+ vec2 p=(uv-.5)*vec2(aspect,1.)*2.45;
+ // One stable field drifts as a whole: its ridges never boil into a soft mass.
+ // About 6.5 CSS px/s at a 900px viewport: visible flow without changing density.
+ // Preserve the original starting composition; both renderers share this clock rate.
+ float t=uTime*.08;
+ p+=vec2(.025*sin(.17+t*.4),-.051-t*.22);
+ vec2 q=vec2(fbm(p),fbm(p+vec2(5.2,1.3)));
+ vec2 r=vec2(fbm(p+2.4*q+vec2(1.7,9.2)),fbm(p+2.2*q+vec2(8.3,2.8)));
+ float f=fbm(p+2.8*r);
  float ridge=pow(max(0.,1.-abs(2.*f-1.)),5.);
  float cloud=smoothstep(.19,.72,f);
  float curl=smoothstep(.24,.66,r.x)*(.45+.55*r.y);
- float edges=pow(abs(uv.y-.5)*2.,1.8)*.95;
- float right=smoothstep(.28,.91,uv.x)*.86;
- float left=pow(1.-uv.x,7.)*.62;
- float envelope=clamp(edges+right+left,0.,1.);
- envelope*=1.-.72*exp(-pow((uv.x-.23)*2.6,2.)-pow((uv.y-.51)*3.2,2.));
- float density=envelope*(cloud*.58+ridge*curl*.84);
- vec3 color=vec3(.019,.012,.021);
- color+=vec3(.39,.005,.064)*density;
- color+=vec3(.62,.022,.13)*pow(density,2.1)*1.8;
+ float density=envelope*(.055+cloud*.38+ridge*curl*.90);
+ vec3 color=base;
+ color+=vec3(.34,.005,.065)*density;
+ color+=vec3(.62,.018,.13)*pow(density,2.1)*1.65;
  color+=vec3(.23,.012,.055)*ridge*curl*envelope*(.4+.6*noise(p*17.+r*13.));
  color*=.68+.42*noise(p*4.+q*4.);
- color*=1.-.32*pow(length((uv-.5)*vec2(.85,1.)),1.4);
- gl_FragColor=vec4(color,1.);
+ // Stable screen-space dithering removes dark 8-bit bands without animated grain.
+ float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ gl_FragColor=vec4(color+(grain-.5)*uDither/255.,1.);
 }`;
 
 let noiseCache: Uint8Array|null=null;
@@ -59,7 +70,7 @@ export function smokeNoise(): Uint8Array {
 }
 
 /** Lightweight mode owns one small WebGL surface, destroyed before full graphics start. */
-export function mountSmokeBackground(root: HTMLElement): () => void {
+export function mountSmokeBackground(root: HTMLElement, surface = root.querySelector('.stage')): () => void {
  const life=new AbortController(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let stop: (()=>void)|null=null;
  root.classList.add('smoke-background');
@@ -68,9 +79,9 @@ export function mountSmokeBackground(root: HTMLElement): () => void {
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl){root.dataset.backgroundEngine='static-smoke';return ()=>{};}
   const shaders: WebGLShader[]=[];let program: WebGLProgram|null=null,buffer: WebGLBuffer|null=null,texture: WebGLTexture|null=null;
-  let raf=0,previous=0,elapsed=0,paintAt=0,frames=0,scale=1,disposed=false;
+  let raf=0,previous=0,elapsed=0,paintAt=0,frames=0,scale=1,disposed=false,reportAt=0;
   const samples: number[]=[];
-  const cleanup=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(raf);gl.deleteBuffer(buffer);gl.deleteTexture(texture);gl.deleteProgram(program);shaders.forEach(shader=>gl.deleteShader(shader));gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove();};
+  const cleanup=()=>{if(disposed)return;disposed=true;cancelSceneFrame(raf);gl.deleteBuffer(buffer);gl.deleteTexture(texture);gl.deleteProgram(program);shaders.forEach(shader=>gl.deleteShader(shader));gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove();};
   try {
    const compile=(type:number,source:string)=>{const shader=gl.createShader(type);if(!shader)throw new Error('Shader unavailable');shaders.push(shader);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Smoke shader unavailable');return shader;};
    program=gl.createProgram();if(!program)throw new Error('WebGL unavailable');
@@ -81,18 +92,25 @@ export function mountSmokeBackground(root: HTMLElement): () => void {
    texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,smokeNoise());
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    const time=gl.getUniformLocation(program,'uTime'),resolution=gl.getUniformLocation(program,'uResolution');
-   function resize(){const size=smokeBudget(innerWidth,innerHeight,scale,true);canvas.width=size.width;canvas.height=size.height;gl!.viewport(0,0,size.width,size.height);gl!.uniform2f(resolution,innerWidth,innerHeight);root.dataset.smokeBuffer=`${size.width}x${size.height}`;}
+   gl.uniform1f(gl.getUniformLocation(program,'uDither'),1);
+   function resize(){const size=smokeBudget(innerWidth,innerHeight,scale,true);canvas.width=size.width;canvas.height=size.height;gl!.viewport(0,0,size.width,size.height);gl!.uniform2f(resolution,innerWidth,innerHeight);root.dataset.smokeBuffer=`${size.width}x${size.height}`;root.dataset.smokeScale=scale.toFixed(2);}
+   const paused=()=>document.hidden || root.dataset.renderPaused==='true';
    function draw(now:number){
-    raf=0;if(disposed||document.hidden)return;
-    if(!frameDue(now,paintAt,60)){raf=requestAnimationFrame(draw);return;}paintAt=now;
+    raf=0;if(disposed||paused())return;
+    const fps=root.dataset.motionBusy==='true'?20:30;
+    if(!frameDue(now,paintAt,fps)){raf=requestSceneFrame(draw);return;}paintAt=frameClock(now,paintAt,fps);
     const delta=previous?Math.min(now-previous,100):0;if(previous)samples.push(now-previous);previous=now;elapsed+=delta/1000;
-    if(samples.length>=12){const next=nextRenderScale(scale,samples);if(next!==scale){scale=next;samples.length=0;resize();}else if(samples.length>=90)samples.length=0;}
-    gl!.uniform1f(time,elapsed);gl!.drawArrays(gl!.TRIANGLES,0,6);root.dataset.smokeFrames=String(++frames);root.dataset.backgroundEngine='red-smoke-light';root.dataset.backgroundTargetFps='60';raf=requestAnimationFrame(draw);
+    const sampleTime=samples.reduce((sum,n)=>sum+n,0);
+    if(samples.length>=12&&sampleTime>=1500){const next=nextRenderScale(scale,samples,fps);if(next!==scale){scale=next;samples.length=0;resize();}else if(sampleTime>=6500)samples.length=0;}
+    gl!.uniform1f(time,elapsed);gl!.drawArrays(gl!.TRIANGLES,0,6);++frames;
+    if(now-reportAt>=1500){root.dataset.smokeFrames=String(frames);root.dataset.backgroundTargetFps=String(fps);reportAt=now;}
+    raf=requestSceneFrame(draw);
    }
-   const resume=()=>{cancelAnimationFrame(raf);previous=0;paintAt=0;samples.length=0;if(!disposed&&!document.hidden)raf=requestAnimationFrame(draw);};
+   const resume=()=>{cancelSceneFrame(raf);previous=0;paintAt=0;samples.length=0;if(!disposed&&!paused())raf=requestSceneFrame(draw);};
    const events=new AbortController();window.addEventListener('resize',resize,{signal:events.signal});document.addEventListener('visibilitychange',resume,{signal:events.signal});
+   root.addEventListener('ankuzo:render-activity',resume,{signal:events.signal});
    canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();events.abort();cleanup();root.dataset.backgroundEngine='static-smoke';},{signal:events.signal});
-   root.querySelector('.stage')?.prepend(canvas);resize();resume();
+   surface?.prepend(canvas);root.dataset.backgroundEngine='red-smoke-light';root.dataset.backgroundTargetFps='30';resize();resume();
    return ()=>{events.abort();cleanup();};
   } catch {cleanup();root.dataset.backgroundEngine='static-smoke';return ()=>{};}
  }
