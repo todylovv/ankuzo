@@ -46,6 +46,13 @@ test('background work is capped independently of a high-refresh display and resu
   assert.equal(frameDue(117,100,60),true);
 });
 
+test('slow ambient layers idle sparsely, wake for pointer parallax and yield during transitions',()=>{
+  assert.equal(policy.ambientFps(),10);
+  assert.equal(policy.ambientFps({pointer:true}),30);
+  assert.equal(policy.ambientFps({busy:true}),4);
+  assert.equal(policy.ambientFps({busy:true,pointer:true}),4);
+});
+
 test('30 fps smoke does not interpret its own frame cap as GPU overload',()=>{
   assert.equal(nextRenderScale(1,Array(200).fill(1000/30),30),1);
   assert.equal(nextRenderScale(.7,Array(200).fill(1000/30),30),.75);

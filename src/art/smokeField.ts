@@ -1,5 +1,5 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
-import { smokeBudget, frameDue, frameClock, nextRenderScale } from './renderPolicy.js';
+import { smokeBudget, frameDue, frameClock, nextRenderScale, ambientFps } from './renderPolicy.js';
 
 // The starting-screen flow, sampled from a small repeatable noise atlas.
 // Both quality modes use this field; full graphics reuse their existing WebGL context.
@@ -79,7 +79,7 @@ export function mountSmokeBackground(root: HTMLElement, surface = root.querySele
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!gl){root.dataset.backgroundEngine='static-smoke';return ()=>{};}
   const shaders: WebGLShader[]=[];let program: WebGLProgram|null=null,buffer: WebGLBuffer|null=null,texture: WebGLTexture|null=null;
-  let raf=0,previous=0,elapsed=0,paintAt=0,frames=0,scale=1,disposed=false,reportAt=0;
+  let raf=0,previous=0,elapsed=0,paintAt=0,frames=0,scale=1,disposed=false,reportAt=0,lastFps=0;
   const samples: number[]=[];
   const cleanup=()=>{if(disposed)return;disposed=true;cancelSceneFrame(raf);gl.deleteBuffer(buffer);gl.deleteTexture(texture);gl.deleteProgram(program);shaders.forEach(shader=>gl.deleteShader(shader));gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove();};
   try {
@@ -97,7 +97,9 @@ export function mountSmokeBackground(root: HTMLElement, surface = root.querySele
    const paused=()=>document.hidden || root.dataset.renderPaused==='true';
    function draw(now:number){
     raf=0;if(disposed||paused())return;
-    const fps=root.dataset.motionBusy==='true'?20:30;
+    // The smoke drifts slowly, so a sparse idle clock looks the same and leaves the GPU cool.
+    const fps=ambientFps({busy:root.dataset.motionBusy==='true'});
+    if(lastFps!==fps){lastFps=fps;samples.length=0;}
     if(!frameDue(now,paintAt,fps)){raf=requestSceneFrame(draw);return;}paintAt=frameClock(now,paintAt,fps);
     const delta=previous?Math.min(now-previous,100):0;if(previous)samples.push(now-previous);previous=now;elapsed+=delta/1000;
     const sampleTime=samples.reduce((sum,n)=>sum+n,0);
@@ -106,11 +108,11 @@ export function mountSmokeBackground(root: HTMLElement, surface = root.querySele
     if(now-reportAt>=1500){root.dataset.smokeFrames=String(frames);root.dataset.backgroundTargetFps=String(fps);reportAt=now;}
     raf=requestSceneFrame(draw);
    }
-   const resume=()=>{cancelSceneFrame(raf);previous=0;paintAt=0;samples.length=0;if(!disposed&&!paused())raf=requestSceneFrame(draw);};
+   const resume=()=>{cancelSceneFrame(raf);previous=0;paintAt=0;samples.length=0;lastFps=0;if(!disposed&&!paused())raf=requestSceneFrame(draw);};
    const events=new AbortController();window.addEventListener('resize',resize,{signal:events.signal});document.addEventListener('visibilitychange',resume,{signal:events.signal});
    root.addEventListener('ankuzo:render-activity',resume,{signal:events.signal});
    canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();events.abort();cleanup();root.dataset.backgroundEngine='static-smoke';},{signal:events.signal});
-   surface?.prepend(canvas);root.dataset.backgroundEngine='red-smoke-light';root.dataset.backgroundTargetFps='30';resize();resume();
+   surface?.prepend(canvas);root.dataset.backgroundEngine='red-smoke-light';root.dataset.backgroundTargetFps=String(ambientFps());resize();resume();
    return ()=>{events.abort();cleanup();};
   } catch {cleanup();root.dataset.backgroundEngine='static-smoke';return ()=>{};}
  }

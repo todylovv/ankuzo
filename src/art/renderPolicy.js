@@ -1,4 +1,6 @@
 export function frameDue(now,last,fps){return last===0 || now-last>=1000/fps-.8;}
+/** Ambient smoke/cards move slowly: idle frames are rare, pointer parallax stays smooth, transitions yield to the foreground. */
+export function ambientFps({busy=false,pointer=false}={}){return busy?4:pointer?30:10;}
 /** Carry the fractional remainder so 90/144 Hz screens do not turn 30 fps into 24/28.8. */
 export function frameClock(now,last,fps){return !last || now-last>2000/fps ? now : last+1000/fps;}
 export function silkPixelRatio(width,dpr=1,quality='motion'){return Math.min(dpr||1,width<=760?(quality==='full'?1.5:1.25):2);}
@@ -24,7 +26,7 @@ export function nextRenderScale(current,samples,targetFps=60){
 /** Keep smoke sharp and stable; shed temporal work before spatial resolution. */
 export function smokeBudget(width,height,_scale=1,light=false){
  width=Math.max(1,width);height=Math.max(1,height);
- const ratio=Math.min(1,Math.sqrt((light?960000:2200000)/(width*height)));
+ const ratio=Math.min(1,Math.sqrt((light?600000:2200000)/(width*height)));
  return {width:Math.max(1,Math.floor(width*ratio)),height:Math.max(1,Math.floor(height*ratio))};
 }
 

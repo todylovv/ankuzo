@@ -60,11 +60,24 @@ function ArtArchive() {
     const silk = mountSilk(el);
     const stopAtmosphere = mountAtmosphere(el);
     let stopSmoke: (() => void) | undefined;
+    let idleWarm: number | undefined;
+    const idleScope = window as unknown as {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const warmDeckArtwork = () => {
+      // Fetch/decode the cards while the visitor reads the opening chapter, not mid-transition.
+      const reveal = () => setDeckArtwork(true);
+      if (idleScope.requestIdleCallback) idleWarm = idleScope.requestIdleCallback(reveal, { timeout: 1500 });
+      else idleWarm = window.setTimeout(reveal, 600);
+    };
     const startSmoke = () => { stopSmoke = mountSmokeBackground(el); };
     if (document.body.classList.contains('intro-pending')) {
       document.addEventListener('ankuzo:intro-complete', startSmoke, { once: true });
+      document.addEventListener('ankuzo:intro-complete', warmDeckArtwork, { once: true });
     } else {
       startSmoke();
+      warmDeckArtwork();
     }
     const showDeckArtwork = () => setDeckArtwork(true);
     el.addEventListener('ankuzo:deck-artwork', showDeckArtwork, { once: true });
@@ -72,6 +85,11 @@ function ArtArchive() {
     document.dispatchEvent(new Event('ankuzo:app-ready'));
     return () => {
       document.removeEventListener('ankuzo:intro-complete', startSmoke);
+      document.removeEventListener('ankuzo:intro-complete', warmDeckArtwork);
+      if (idleWarm !== undefined) {
+        if (idleScope.cancelIdleCallback) idleScope.cancelIdleCallback(idleWarm);
+        else window.clearTimeout(idleWarm);
+      }
       el.removeEventListener('ankuzo:deck-artwork', showDeckArtwork);
       stop(); silk.dispose(); stopAtmosphere(); stopSmoke?.(); stopQuality(); stopActivity();
     };
@@ -193,7 +211,7 @@ function ArtArchive() {
           </div>
         </div>
       </section>
-      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{deckArtwork && selected?.image && <img src={safeExternalUrl(selected.image)} alt="" decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back" /></div></div>
+      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{deckArtwork && selected?.image && <img src={safeExternalUrl(selected.image)} alt="" decoding="async" fetchPriority="low" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back" /></div></div>
       <svg className="thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow"><feGaussianBlur stdDeviation="3" /></filter></defs><path className="thread-glow" /><path className="thread-main" /><path className="thread-light" /></svg><div className="thread-bead" aria-hidden="true" /><canvas className="silk" aria-hidden="true" />
     </main>
     <div className="scroll-track" aria-hidden="true"><div id="home" /><div id="games" /><div id="stats" /><div id="playstation" /><div id="about" /></div>

@@ -7,7 +7,7 @@ test('smoke has a separate raster budget for smooth full and lightweight motion'
   for(const light of [false,true]){
    const b=policy.smokeBudget(w,h,1,light);
    assert.ok(b.width>=1&&b.height>=1);
-   assert.ok(b.width*b.height<=(light?960000:2200000));
+   assert.ok(b.width*b.height<=(light?600000:2200000));
    assert.ok(b.width<=w&&b.height<=h);
   }
  }

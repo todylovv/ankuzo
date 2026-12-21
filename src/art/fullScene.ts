@@ -1,6 +1,6 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
 import * as THREE from 'three';
-import { frameDue, frameClock, renderBudget, nextRenderScale, smokeBudget } from './renderPolicy.js';
+import { frameDue, frameClock, renderBudget, nextRenderScale, ambientFps } from './renderPolicy.js';
 import { smokeFragment, smokeNoise } from './smokeField';
 import { backgroundCards, backgroundCardPose } from './sceneStyle.js';
 
@@ -16,7 +16,9 @@ void main(){
 export async function mountFullScene(root: HTMLElement, onFailure: () => void, signal?: AbortSignal): Promise<() => void> {
   const canvas = document.createElement('canvas');
   canvas.className = 'webgl-field'; canvas.setAttribute('aria-hidden', 'true');
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance' });
+  // The canvas only draws soft smoke and low-opacity background cards; MSAA costs fill rate
+  // without a visible gain here because the foreground DOM stays natively antialiased.
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: 'high-performance' });
   renderer.setClearColor(0x050506, 1); renderer.autoClear = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.debug.onShaderError = () => { queueMicrotask(onFailure); };
@@ -26,7 +28,7 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
   const textures: THREE.Texture[] = [];
   let disposed = false, raf = 0, w = 0, h = 0, previous = 0, elapsed = 0;
   const auraTarget = new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-  let renderScale=1,paintAt=0,auraAt=0,warmAt=0;
+  let renderScale=1,paintAt=0,auraAt=0,warmAt=0,pointerUntil=0,lastFps=0;
   const pressure:number[]=[];
   const cleanup = () => {
     if (disposed) return; disposed = true; cancelSceneFrame(raf); life.abort();
@@ -116,16 +118,18 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
     const emberMaterial = new THREE.PointsMaterial({ map: emberTexture, color: 0xff2452, size: 3.2, sizeAttenuation: false, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }); materials.push(emberMaterial);
     const embers = new THREE.Points(emberGeometry, emberMaterial); scene.add(embers);
     let px = 0, py = 0, tx = 0, ty = 0;
-    root.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { tx = event.clientX / innerWidth - .5; ty = event.clientY / innerHeight - .5; } }, { passive: true, signal: life.signal });
-    root.addEventListener('pointerleave', () => { tx = 0; ty = 0; }, { signal: life.signal });
+    root.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { tx = event.clientX / innerWidth - .5; ty = event.clientY / innerHeight - .5; pointerUntil = performance.now() + 500; } }, { passive: true, signal: life.signal });
+    root.addEventListener('pointerleave', () => { tx = 0; ty = 0; pointerUntil = performance.now() + 500; }, { signal: life.signal });
     function resize() {
       w = innerWidth; h = innerHeight;
       const budget=renderBudget(w,h,devicePixelRatio || 1,renderScale);
       renderer.setPixelRatio(budget.ratio); renderer.setSize(w,h,false);
-      const smoke=smokeBudget(w,h,renderScale);
-      auraTarget.setSize(smoke.width,smoke.height);auraAt=0;
-      root.dataset.smokeBuffer=`${smoke.width}x${smoke.height}`;
-      root.dataset.auraBuffer=`${smoke.width}x${smoke.height}`;
+      // The soft aura is rasterized into a fixed bounded buffer (independent of frame
+      // pressure and Retina density) and interpolated by the composite pass.
+      const aura=renderBudget(w,h,1,1);
+      auraTarget.setSize(aura.auraWidth,aura.auraHeight);auraAt=0;
+      root.dataset.smokeBuffer=`${aura.auraWidth}x${aura.auraHeight}`;
+      root.dataset.auraBuffer=`${aura.auraWidth}x${aura.auraHeight}`;
       root.dataset.graphicsScale=renderScale.toFixed(2);
       camera.aspect = w / h; camera.position.z = h / (2 * Math.tan(THREE.MathUtils.degToRad(17.5))); camera.updateProjectionMatrix();
 
@@ -134,14 +138,17 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
     }
     const attachment=new THREE.Vector3(),anchor=new THREE.Vector3(),tangent=new THREE.Vector3(),near=new THREE.Vector3(),far=new THREE.Vector3();
     const paused = () => document.hidden || root.dataset.renderPaused === 'true';
-    const start = () => { cancelSceneFrame(raf); previous = 0;paintAt=0;auraAt=0;pressure.length=0;warmAt=0;intervals.length=0;measureAt=0;measureFrames=0;measureCpu=0;measureMax=0; if (!disposed && !paused()) raf = requestSceneFrame(draw); };
+    const start = () => { cancelSceneFrame(raf); previous = 0;paintAt=0;auraAt=0;pressure.length=0;warmAt=0;intervals.length=0;measureAt=0;measureFrames=0;measureCpu=0;measureMax=0;pointerUntil=0;lastFps=0; if (!disposed && !paused()) raf = requestSceneFrame(draw); };
     let smokeFrames=0;
     let measureAt=0, measureFrames=0, measureCpu=0, measureMax=0; const intervals:number[]=[];
     function draw(now: number) {
       raf=0;if(disposed || paused())return;
       // This canvas is decoration only. The interactive DOM deck has its own 60 fps clock.
-      const fps=root.dataset.motionBusy==='true'?20:30;
+      // Slow smoke/cards idle at 15 Hz, leave the stage to the foreground during a chapter
+      // transition (12 Hz) and run at 30 Hz only while the mouse drives the parallax.
+      const fps=ambientFps({busy:root.dataset.motionBusy==='true',pointer:now<pointerUntil});
       if(!frameDue(now,paintAt,fps)){raf=requestSceneFrame(draw);return;}
+      if(lastFps!==fps){lastFps=fps;pressure.length=0;}
       paintAt=frameClock(now,paintAt,fps);
       const measureStart=performance.now();
       if(previous && now-previous<1000)intervals.push(now-previous);
@@ -194,8 +201,8 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
       emberPositions.needsUpdate = true; emberMaterial.opacity = .12;
       try {
         // Slow decoration gets more spatial detail at 30 Hz; the DOM deck retains its 60 Hz clock.
-        if(frameDue(now,auraAt,30)){
-          auraAt=frameClock(now,auraAt,30);auraMaterial.uniforms.uTime.value=elapsed;
+        if(frameDue(now,auraAt,fps)){
+          auraAt=frameClock(now,auraAt,fps);auraMaterial.uniforms.uTime.value=elapsed;
           renderer.setRenderTarget(auraTarget);renderer.clear();
           renderer.render(auraScene,screenCamera);
           ++smokeFrames;

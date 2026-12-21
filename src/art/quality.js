@@ -2,6 +2,8 @@ import { initialQuality, frameQuality, parsePreference } from './qualityPolicy.j
 
 const KEY = 'ankuzo.graphics.v1';
 const labels = { off: 'Без анимаций', motion: 'Анимации', full: 'Полные эффекты' };
+// Short warm-up and compact windows let a struggling device drop a tier before it feels stuck.
+const WARM_MS = 3000, SAMPLE_WINDOW = 45;
 
 export function mountQuality(root) {
   const life = new AbortController();
@@ -11,10 +13,10 @@ export function mountQuality(root) {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let preference = 'auto';
   try { preference = parsePreference(localStorage.getItem(KEY)); } catch { /* Private storage can be unavailable. */ }
-  const detect = () => initialQuality({ reduced: media.matches, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory });
+  const detect = () => initialQuality({ reduced: media.matches, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, mobile: matchMedia('(pointer: coarse)').matches || innerWidth <= 760 });
   let mode = preference === 'auto' ? detect() : preference;
   let disposed = false, generation = 0, stopFull = null, fullLife = null, unavailable = false;
-  let raf = 0, last = 0, samples = [], poorWindows = 0, warmUntil = performance.now() + 5000;
+  let raf = 0, last = 0, samples = [], poorWindows = 0, warmUntil = performance.now() + WARM_MS;
 
   function announce(reason = '') {
     root.dataset.quality = mode;
@@ -39,7 +41,7 @@ export function mountQuality(root) {
       if (disposed || token !== generation || mode !== 'full') { stop(); return; }
       stopFull = stop;
       root.classList.add('webgl-ready');
-      warmUntil = performance.now() + 5000;
+      warmUntil = performance.now() + WARM_MS;
     } catch { if (!disposed && token === generation) failFull(); }
     finally { clearTimeout(timeout); }
   }
@@ -51,7 +53,7 @@ export function mountQuality(root) {
   function apply(next, reason = '') {
     if (next === 'full' && unavailable) reason = 'Полные эффекты недоступны в этом браузере. Сохранены лёгкие анимации.';
     mode = next === 'full' && unavailable ? 'motion' : next;
-    samples = []; poorWindows = 0; last = 0; warmUntil = performance.now() + 5000;
+    samples = []; poorWindows = 0; last = 0; warmUntil = performance.now() + WARM_MS;
     announce(reason); void loadFull(); resume();
   }
   function choose(value) {
@@ -66,7 +68,7 @@ export function mountQuality(root) {
     if (!blocked && last) samples.push(now - last);
     else samples = [];
     last = now;
-    if (samples.length >= 120) {
+    if (samples.length >= SAMPLE_WINDOW) {
       const next = frameQuality(mode, samples); samples = [];
       poorWindows = next === mode ? 0 : poorWindows + 1;
       if (poorWindows >= 2) { apply(next, 'Эффекты облегчены, чтобы сохранить плавность. Можно выбрать режим вручную.'); return; }

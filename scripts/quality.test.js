@@ -10,9 +10,10 @@ test('unknown and modest devices start with lightweight motion', () => {
   assert.equal(initialQuality({}), 'motion');
   assert.equal(initialQuality({ cores: 4, memory: 4, mobile: true }), 'motion');
 });
-test('capable devices can start full, including capable phones', () => {
+test('capable desktops start full; phones keep lightweight motion as the automatic choice', () => {
   assert.equal(initialQuality({ cores: 8, memory: 8 }), 'full');
-  assert.equal(initialQuality({ cores: 8, mobile: true }), 'full');
+  assert.equal(initialQuality({ cores: 8, mobile: true }), 'motion');
+  assert.equal(initialQuality({ cores: 16, memory: 16, mobile: true }), 'motion');
 });
 test('preferences are validated, not trusted from storage', () => {
   for (const value of ['off','motion','full','auto']) assert.equal(parsePreference(value), value);
@@ -27,5 +28,7 @@ test('sustained slow rendering downgrades a level, smooth frames do not', () => 
 test('isolated stalls, small windows and invalid samples cannot downgrade', () => {
   assert.equal(frameQuality('full', [...Array(118).fill(16.7), 300, 400]), 'full');
   assert.equal(frameQuality('full', Array(20).fill(100)), 'full');
+  assert.equal(frameQuality('full', Array(45).fill(34)), 'motion');
+  assert.equal(frameQuality('full', Array(44).fill(34)), 'full');
   assert.equal(frameQuality('full', Array(120).fill(NaN)), 'full');
 });

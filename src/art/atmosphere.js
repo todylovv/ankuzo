@@ -1,5 +1,5 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
-import { renderBudget, frameDue, frameClock } from './renderPolicy.js';
+import { renderBudget, frameDue, frameClock, ambientFps } from './renderPolicy.js';
 import { backgroundCards, backgroundCardPose } from './sceneStyle.js';
 /* Cards, suspended threads and energy live behind the content on one bounded canvas. */
 export function mountAtmosphere(root) {
@@ -21,13 +21,13 @@ export function mountAtmosphere(root) {
     paint.drawImage(texture,...cardFace,padding,padding,width,height);
     const sprite={canvas:layer,padding,width:width+padding*2,height:height+padding*2};sprites.set(card,sprite);return sprite;
   }
-  let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
+  let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0, pointerUntil = 0;
   const cards = backgroundCards;
   const disabled = () => disposed || root.dataset.renderPaused === 'true' || document.hidden || root.classList.contains('motion-off') || root.classList.contains('webgl-ready');
   root.addEventListener('pointermove', event => {
-    if(event.pointerType==='mouse'){targetX=(event.clientX/innerWidth-.5)*2;targetY=(event.clientY/innerHeight-.5)*2;}
+    if(event.pointerType==='mouse'){targetX=(event.clientX/innerWidth-.5)*2;targetY=(event.clientY/innerHeight-.5)*2;pointerUntil=performance.now()+500;}
   },{passive:true,signal:life.signal});
-  root.addEventListener('pointerleave',()=>{targetX=0;targetY=0;},{signal:life.signal});
+  root.addEventListener('pointerleave',()=>{targetX=0;targetY=0;pointerUntil=performance.now()+500;},{signal:life.signal});
   function drawCard(card,i,seconds,g,mobile) {
     const pose=backgroundCardPose(card,i,seconds,g,w,h,pointerX,pointerY);
     const {width,x,y,angle,yaw,opacity:alpha}=pose,height=width*1.5;
@@ -57,8 +57,10 @@ export function mountAtmosphere(root) {
   function draw(time){
     raf=0;if(disabled())return;
     const mobile=innerWidth<=760;
-    if(!frameDue(time,last,30)){raf=requestSceneFrame(draw);return;}last=frameClock(time,last,30);
-    const dpr=Math.min(renderBudget(innerWidth,innerHeight,devicePixelRatio||1).ratio,mobile?1.25:1.5);
+    const fps=ambientFps({busy:root.dataset.motionBusy==='true',pointer:time<pointerUntil});
+    if(!frameDue(time,last,fps)){raf=requestSceneFrame(draw);return;}last=frameClock(time,last,fps);
+    // These cards are soft, low-opacity backdrop art; native-DPR rasterization buys nothing visible here.
+    const dpr=Math.min(renderBudget(innerWidth,innerHeight,devicePixelRatio||1).ratio,mobile?1:1.25);
     if(w!==innerWidth||h!==innerHeight||lastDpr!==dpr){w=innerWidth;h=innerHeight;lastDpr=dpr;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);clearSprites();}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const delta=previous?Math.min((time-previous)/1000,.1):0;previous=time;elapsed+=delta;

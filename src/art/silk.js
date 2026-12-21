@@ -20,35 +20,38 @@ export function mountSilk(root) {
   const energyLife=new AbortController();
   let energyPaths=[],energyRaf=0,energyDisposed=false,energyLast=0,energyTime=0,energyPaint=0,energyReport=0,ew=0,eh=0;
   const energyEnabled=()=>!energyDisposed&&root.dataset.quality==='full'&&root.dataset.renderPaused!=='true'&&!document.hidden&&!document.body.classList.contains('intro-pending');
-  function recordEnergy(points,alpha,mobile,fadeHead,lead,seed){
+  function recordEnergy(points,alpha,mobile,fadeHead,seed){
     const lengths=[0];for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
-    energyPaths.push({points,lengths,length:lengths.at(-1),alpha,mobile,fadeHead,lead,seed});
+    energyPaths.push({points,lengths,length:lengths.at(-1),alpha,mobile,fadeHead,seed});
   }
   function paintEnergy(now){
     const measureStart=performance.now();
     energyRaf=0;if(!energyEnabled()||!energyCtx||!energyLeadCtx)return;
-    if(now-energyPaint<32){energyRaf=requestSceneFrame(paintEnergy);return;}energyPaint=now;
+    // The pulse travels at 46 px/s: 20 Hz in idle is smooth, 30 Hz while scrolling keeps it crisp.
+    const busy=root.dataset.motionBusy==='true';
+    if(now-energyPaint<(busy?33:50)){energyRaf=requestSceneFrame(paintEnergy);return;}energyPaint=now;
     const delta=energyLast?Math.min((now-energyLast)/1000,.08):0;energyLast=now;energyTime+=delta;
-    energyGain=silkEnergyGain(energyGain,root.dataset.motionBusy==='true',delta);
-    const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,w<=760?1:1.25);
+    energyGain=silkEnergyGain(energyGain,busy,delta);
+    const w=innerWidth,h=innerHeight,mobile=w<=760,dpr=Math.min(devicePixelRatio||1,mobile?1:1.25);
     if(ew!==w||eh!==h){ew=w;eh=h;for(const layer of [energyCanvas,energyLead,glowCache,leadGlowCache]){layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);layer.style.width=w+'px';layer.style.height=h+'px'}glowDirty=true;}
-    for(const paint of [energyCtx,energyLeadCtx]){paint.setTransform(dpr,0,0,dpr,0,0);paint.clearRect(0,0,w,h);paint.lineCap='round';paint.lineJoin='round'}
+    // Only the layer visible at this breakpoint paints; its hidden twin is never cleared or composited.
+    const paint=mobile?energyLeadCtx:energyCtx,glowPaint=mobile?leadGlowCtx:glowCtx;
+    paint.setTransform(dpr,0,0,dpr,0,0);paint.clearRect(0,0,w,h);paint.lineCap='round';paint.lineJoin='round';
     // The broad glow is static between scroll updates. Rasterize it once, then reuse it.
-    if(glowDirty && glowCtx && leadGlowCtx){
-      for(const paint of [glowCtx,leadGlowCtx]){paint.setTransform(dpr,0,0,dpr,0,0);paint.clearRect(0,0,w,h);paint.lineCap='round';paint.lineJoin='round';}
+    if(glowDirty && glowCtx && leadGlowCtx && glowPaint){
+      glowPaint.setTransform(dpr,0,0,dpr,0,0);glowPaint.clearRect(0,0,w,h);glowPaint.lineCap='round';glowPaint.lineJoin='round';
       for(const path of energyPaths){
-        const {points,alpha,mobile,fadeHead,lead}=path,paint=lead?leadGlowCtx:glowCtx;
-        paint.beginPath();points.forEach((point,i)=>i?paint.lineTo(...point):paint.moveTo(...point));
-        paint.lineWidth=mobile?2.4:3.2;paint.strokeStyle='#c51a43';paint.globalAlpha=alpha*.08*(1-fadeHead*.65);
-        paint.shadowColor='#f5224b';paint.shadowBlur=mobile?5:8;paint.stroke();paint.shadowBlur=0;
+        const {points,alpha,mobile:pathMobile,fadeHead}=path;
+        glowPaint.beginPath();points.forEach((point,i)=>i?glowPaint.lineTo(...point):glowPaint.moveTo(...point));
+        glowPaint.lineWidth=pathMobile?2.4:3.2;glowPaint.strokeStyle='#c51a43';glowPaint.globalAlpha=alpha*.08*(1-fadeHead*.65);
+        glowPaint.shadowColor='#f5224b';glowPaint.shadowBlur=pathMobile?5:8;glowPaint.stroke();glowPaint.shadowBlur=0;
       }
       glowDirty=false;
     }
-    energyCtx.globalAlpha=energyGain;energyLeadCtx.globalAlpha=energyGain;
-    energyCtx.drawImage(glowCache,0,0,w,h);energyLeadCtx.drawImage(leadGlowCache,0,0,w,h);
+    paint.globalAlpha=energyGain;
+    paint.drawImage(mobile?leadGlowCache:glowCache,0,0,w,h);
     energyPaths.forEach(path=>{
-      const {points,lengths,length,alpha,mobile,fadeHead,lead,seed}=path;if(length<1)return;
-      const paint=lead?energyLeadCtx:energyCtx;
+      const {points,lengths,length,alpha,fadeHead,seed}=path;if(length<1)return;
       paint.save();paint.globalCompositeOperation='screen';
       const head=(energyTime*46+seed*113)%length;
       // Blur the pulse once per route, not once for every tiny line segment.
@@ -138,7 +141,7 @@ export function mountSilk(root) {
   function rope(nodes,alpha,mobile,fadeHead=0,paint=ctx,seed=0){
     if(alpha<.003)return;
     const points=curve(nodes),highlight=silkHighlight(points,mobile?.22:.3);
-    if(root.dataset.quality==='full')recordEnergy(points,alpha,mobile,fadeHead,paint===leadCtx,seed);
+    if(root.dataset.quality==='full')recordEnergy(points,alpha,mobile,fadeHead,seed);
     const core=new Path2D();traceCubicPath(core,nodes);
     const ctx=paint;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     ctx.globalAlpha=alpha*.12*(1-fadeHead*.65);
@@ -164,7 +167,7 @@ export function mountSilk(root) {
     const dpr=silkPixelRatio(w,devicePixelRatio||1,root.dataset.quality),mobile=w<=760;
     if(cw!==w||ch!==h||cdpr!==dpr){cw=w;ch=h;cdpr=dpr;for(const layer of [canvas,leadCanvas]){layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);layer.style.width=w+'px';layer.style.height=h+'px'}glowDirty=true;}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-    leadCtx.setTransform(dpr,0,0,dpr,0,0);leadCtx.clearRect(0,0,w,h);
+    if(mobile){leadCtx.setTransform(dpr,0,0,dpr,0,0);leadCtx.clearRect(0,0,w,h);}
     const transfer=range(g,1.04,1.20),depart=range(g,1.18,1.70);
     const deckEdges=g<1.70?anchors.map((pins,i)=>i===1&&transfer===1?null:edges(pins)):[];
     const face=travellerPose(g,w,h).flip<=90?movingFront:movingBack;
