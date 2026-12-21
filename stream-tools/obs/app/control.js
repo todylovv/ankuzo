@@ -358,3 +358,198 @@
   details.querySelector('summary').addEventListener('click',event=>{if(details.open&&!stop.disabled)event.preventDefault();});
   sync();
 })();
+
+
+/* A persistent workspace around the existing controllers. No settings are copied
+   or reset when moving between sections; music retains its single-player lease. */
+(() => {
+  'use strict';
+  if (document.body.classList.contains('studio-installed')) return;
+  document.body.classList.add('studio-installed');
+  const $ = id => document.getElementById(id);
+  const oldMain = document.querySelector('main.workspace');
+  const oldHeader = document.querySelector('.page-header');
+  const preview = document.querySelector('.preview-section');
+  const controls = document.querySelector('aside.controls');
+  const speech = $('speech-disclosure');
+  const sceneLink = document.querySelector('.scene-link');
+  if (!oldMain || !preview || !controls || !speech) return;
+  const icons = {
+    scenes: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    music: '<path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>',
+    alerts: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    rewards:'<circle cx="12" cy="12" r="9"/><path d="M8 9h5a3 3 0 0 1 0 6H9m0-8v10m-2-4h8"/>',
+    speech: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>'
+  };
+  const musicViews=new Set(['music','background','playback','rewards']);
+  const labels = {background:'Мой фон',playback:'Настройки музыки',scenes:'Сцены',music:'Музыка',rewards:'Баллы',alerts:'Оповещения',speech:'Речь'};
+  const titles = {background:'Фоновая музыка',playback:'Настройки музыки',scenes:'Сцены и эфир',music:'Музыка',rewards:'Баллы и награды',alerts:'Оповещения',speech:'Речь и реакции'};
+  const descriptions = {
+    background:'Моя волна, коллекция и поиск Яндекс Музыки.',
+    playback:'Лимиты очереди, воспроизведение и музыкальные сервисы.',
+    scenes:'Всё, что зрители видят в кадре.',
+    music:'Текущий трек, заказы зрителей и твой фон.',
+    rewards:'Награды канала и правила возврата. Каждая механика настраивается отдельно.',
+    alerts:'Фоллоу, подписки и донаты — в одном месте.',
+    speech:'Микрофон, распознавание и счётчик мата.'
+  };
+  const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+  const rail = document.createElement('aside');
+  rail.className='studio-rail';
+  rail.innerHTML=`<a class="studio-brand" href="./" aria-label="Ankuzo — студия">Ankuzo<span>.</span></a>
+    <span class="studio-kicker">СТУДИЯ СТРИМА</span>
+    <nav class="studio-nav" aria-label="Управление стримом">${Object.keys(labels).filter(key=>!['background','playback'].includes(key)).map(key=>`<button type="button" data-studio-view="${key}" aria-controls="studio-${key==='rewards'?'music':key}">${svg(key)}<span>${labels[key]}</span>${key==='speech'?'<span id="studio-mic-dot" class="studio-mic-dot" hidden aria-label="Микрофон включён"></span>':''}</button>`).join('')}</nav>
+    <div class="studio-rail-bottom"><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
+  const top = document.createElement('header');
+  top.className='studio-top';
+  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><span id="studio-status" class="studio-status" role="status">Подключаемся…</span></div>';
+  if(sceneLink)top.querySelector('.studio-top-right').append(sceneLink);
+  const more=document.createElement('details');more.id='studio-more';more.className='studio-more';
+  more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
+  top.querySelector('.studio-top-right').append(more);
+  more.addEventListener('keydown',event=>{if(event.key==='Escape'){more.open=false;more.querySelector('summary').focus();}});
+  document.addEventListener('click',event=>{if(more.open&&!more.contains(event.target))more.open=false;});
+  const main=document.createElement('main');main.id='studio-main';main.tabIndex=-1;main.className='studio-main';
+  main.innerHTML='<div class="studio-heading"><div><h1 id="studio-title">Сцены и эфир</h1><p id="studio-description">Всё, что зрители видят в кадре.</p></div></div>';
+  const scenes=document.createElement('section');scenes.id='studio-scenes';scenes.className='studio-view studio-scene-grid';scenes.setAttribute('aria-label','Сцены и эфир');scenes.append(preview,controls);
+  const sources=preview.querySelector('.obs-setup');
+  const sourceDetails=document.createElement('section');sourceDetails.className='studio-source-details';sourceDetails.id='studio-source-details';
+  const sourceSummary=document.createElement('h2');sourceSummary.tabIndex=-1;sourceSummary.className='studio-source-heading';sourceSummary.textContent='Добавить эту сцену в OBS';sourceDetails.append(sourceSummary,sources);preview.append(sourceDetails);
+  const intro=preview.querySelector('.section-intro');intro.querySelector('h1').classList.add('studio-legacy-title');
+  const picker=preview.querySelector('.scene-picker');preview.insertBefore(picker,intro);intro.classList.add('studio-scene-description');
+  const followOption=preview.querySelector('#scene-selector').querySelector('option[value="follow"]');if(followOption)followOption.remove();
+  main.append(scenes);
+  const speechView=document.createElement('section');speechView.id='studio-speech';speechView.className='studio-view studio-speech-view';speechView.hidden=true;speechView.setAttribute('aria-label','Речь и реакции');speech.open=true;speechView.append(speech);main.append(speechView);
+  const frames={};
+  for(const kind of ['music','alerts']){
+    const view=document.createElement('section');view.id='studio-'+kind;view.className='studio-view studio-embedded-view';view.hidden=true;view.setAttribute('aria-label',titles[kind]);
+    const loading=document.createElement('div');loading.className='studio-frame-loading';loading.setAttribute('role','status');loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
+    const frame=document.createElement('iframe');frame.id='studio-'+kind+'-frame';frame.title=titles[kind];frame.setAttribute('allow','autoplay; clipboard-write');frame.className='studio-content-frame';frame.hidden=true;
+    view.append(loading,frame);main.append(view);frames[kind]={frame,view,loading,loaded:false,timer:null,observers:[]};
+    frame.addEventListener('load',()=>{if(frames[kind].loaded)prepareFrame(kind);});
+  }
+  const dock=document.createElement('div');dock.className='studio-music-dock';dock.hidden=true;
+  dock.innerHTML=`<img id="studio-dock-cover" class="studio-dock-cover" width="56" height="56" alt="" hidden>${svg('music')}<button class="studio-dock-track" type="button" id="studio-dock-track"><span>МУЗЫКА</span><strong id="studio-dock-title">Плеер</strong></button><span id="studio-dock-time" class="studio-dock-time"></span><button type="button" id="studio-dock-play" aria-label="Воспроизвести или приостановить музыку">Пауза / пуск</button><button type="button" id="studio-dock-skip" aria-label="Следующий трек">Следующий ↗</button>`;
+  main.append(dock);dock.querySelector('#studio-dock-cover').addEventListener('error',()=>{$('studio-dock-cover').hidden=true;});
+  const skip=document.createElement('a');skip.href='#studio-main';skip.className='studio-skip';skip.textContent='К управлению';
+  let active='scenes';
+  oldHeader.remove();oldMain.remove();document.querySelector('.page-footer')?.remove();document.body.prepend(skip,rail,top,main);
+  const utilities=document.createElement('div');utilities.className='studio-utilities';utilities.append(more);rail.append(utilities);top.querySelector('.studio-top-right').append($('studio-status'));
+  const musicLinks=document.createElement('nav');musicLinks.className='studio-music-links';musicLinks.hidden=true;musicLinks.setAttribute('aria-label','Разделы музыки');
+  for(const [target,label] of [['player-surface','Плеер'],['queue-heading','Очередь'],['background-panel','Мой фон'],['settings','Настройки и сервисы']]){
+    const link=document.createElement('button');link.type='button';link.textContent=label;link.dataset.musicAnchor=target;link.addEventListener('click',()=>{show(target==='background-panel'?'background':target==='settings'?'playback':'music');if(target==='queue-heading')requestAnimationFrame(()=>frames.music.frame.contentDocument?.getElementById(target)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));});musicLinks.append(link);
+  }
+  rail.querySelector('.studio-nav').after(musicLinks);
+
+  if(sceneLink)preview.querySelector('.preview-caption').append(sceneLink);
+  const sceneSelect=$('scene-selector'),sceneTabs=document.createElement('div');sceneTabs.className='studio-scene-tabs';sceneTabs.setAttribute('role','group');sceneTabs.setAttribute('aria-label','Настраиваемая сцена');
+  const sceneNames={starting:'Начало',break:'Перерыв',overlay:'Оверлей',mapcover:'Миникарта'};
+  for(const [value,label] of Object.entries(sceneNames)){
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.sceneView=value;
+    button.addEventListener('click',()=>{sceneSelect.value=value;sceneSelect.dispatchEvent(new Event('change',{bubbles:true}));});sceneTabs.append(button);
+  }
+  function syncSceneTabs(){for(const button of sceneTabs.children)button.setAttribute('aria-pressed',String(button.dataset.sceneView===sceneSelect.value));}
+  sceneSelect.addEventListener('change',syncSceneTabs);picker.append(sceneTabs);syncSceneTabs();
+
+  const previewFrame=preview.querySelector('.preview-frame'), previewIframe=$('preview');
+  function fitPreview(){
+    const numbers=($('source-dimensions')?.textContent||'1920 × 1080').match(/\d+/g)||['1920','1080'];
+    const width=Number(numbers[0])||1920,height=Number(numbers[1])||1080;
+    const available=previewFrame.clientWidth;if(!available)return;
+    previewIframe.style.setProperty('width',width+'px','important');previewIframe.style.setProperty('height',height+'px','important');
+    previewIframe.style.transformOrigin='top left';previewIframe.style.transform='scale('+(available/width)+')';
+  }
+  new ResizeObserver(fitPreview).observe(previewFrame);
+  if($('source-dimensions'))new MutationObserver(fitPreview).observe($('source-dimensions'),{childList:true,subtree:true,characterData:true});
+  fitPreview();
+  function show(kind,writeHash=true){
+    if(!Object.hasOwn(labels,kind))kind='scenes';active=kind;musicLinks.hidden=!['music','background','playback'].includes(kind);
+    for(const link of musicLinks.children){const pane=link.dataset.musicAnchor==='background-panel'?'background':link.dataset.musicAnchor==='settings'?'playback':link.dataset.musicAnchor==='player-surface'?'music':'';if(pane===kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+    const tool=musicViews.has(kind)?'music':kind;
+    for(const view of main.querySelectorAll(':scope > .studio-view'))view.hidden=view.id!=='studio-'+tool;
+    for(const button of rail.querySelectorAll('[data-studio-view]')){
+      if(button.dataset.studioView===kind||(button.dataset.studioView==='music'&&['background','playback'].includes(kind)))button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    }
+    $('studio-title').textContent=titles[kind];$('studio-description').textContent=descriptions[kind];$('studio-current').textContent=labels[kind];
+    if(sceneLink)sceneLink.hidden=kind!=='scenes';
+    if(frames[tool]){
+      if(!frames[tool].loaded)loadFrame(tool);
+      else if(frames[tool].fit)requestAnimationFrame(frames[tool].fit);
+    }
+    applyMusicPane();
+    dock.hidden=kind==='music'||!frames.music.frame.contentDocument?.getElementById('track-title')?.textContent;
+    if(writeHash&&location.hash!=='#'+kind)history.pushState(null,'','#'+kind);
+    if(writeHash)window.scrollTo({top:0,behavior:'instant'});
+  }
+  rail.addEventListener('click',event=>{const b=event.target.closest('[data-studio-view]');if(b)show(b.dataset.studioView);});
+  function showSources(){more.open=false;show('scenes');sourceDetails.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});sourceSummary.focus({preventScroll:true});}
+  $('studio-sources').addEventListener('click',showSources);
+  $('studio-mobile-sources').addEventListener('click',showSources);
+  $('studio-dock-track').addEventListener('click',()=>show('music'));
+  $('studio-dock-play').addEventListener('click',()=>frames.music.frame.contentDocument?.getElementById('play')?.click());
+  $('studio-dock-skip').addEventListener('click',()=>frames.music.frame.contentDocument?.getElementById('skip')?.click());
+  addEventListener('popstate',()=>show(location.hash.slice(1),false));
+  addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+
+  function applyMusicPane(){
+    const doc=frames.music.frame.contentDocument;if(!doc?.body)return;const pane=musicViews.has(active)?active:'music';doc.body.dataset.workspacePane=pane;frames.music.frame.title=titles[pane];
+    const quick=doc.getElementById('bg-quick'),background=doc.getElementById('background-panel'),player=doc.querySelector('.player-column');if(quick&&background&&player){if(pane==='background')background.querySelector('.workspace-section-title').after(quick);else player.append(quick);}frames.music.view.setAttribute('aria-label',frames.music.frame.title);
+  }
+  function frameFailure(kind){
+    const item=frames[kind];clearTimeout(item.timer);item.frame.hidden=true;item.loading.hidden=false;
+    item.loading.replaceChildren();
+    const text=document.createElement('p');text.textContent='Не удалось загрузить '+(kind==='music'?'музыку':'оповещения')+'. Проверь соединение и повтори.';
+    const retry=document.createElement('button');retry.type='button';retry.id='studio-'+kind+'-retry';retry.textContent='Повторить загрузку';retry.addEventListener('click',()=>loadFrame(kind));
+    const link=document.createElement('a');link.href=kind==='music'?'/obs/music/?workspace=1':'follow-control.html';link.textContent='Открыть отдельно';link.className='studio-fallback-link';
+    item.loading.append(text,retry,link);
+  }
+  function loadFrame(kind){
+    const item=frames[kind];clearTimeout(item.timer);for(const observer of item.observers)observer.disconnect();item.observers=[];
+    item.loaded=true;item.frame.hidden=true;item.loading.hidden=false;item.loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
+    item.timer=setTimeout(()=>frameFailure(kind),12000);
+    item.frame.src=kind==='music'?'/obs/music/?workspace=1':new URL('follow-control.html?workspace=1',location.href).href;
+  }
+  function prepareFrame(kind){
+    const item=frames[kind];let doc;
+    try{doc=item.frame.contentDocument;if(!doc?.body)return;}catch{frameFailure(kind);return;}
+    if(!doc.getElementById(kind==='music'?'play':'alert-kind')){frameFailure(kind);return;}
+    clearTimeout(item.timer);
+    if(doc.querySelector('input[type="password"]')&&doc.title.toLowerCase().includes('вход')){
+      item.loading.textContent='Нужно войти в аккаунт. Открой раздел по ссылке.';
+      const link=document.createElement('a');link.href=item.frame.src;link.textContent='Открыть '+titles[kind].toLowerCase();link.className='studio-fallback-link';item.loading.append(link);return;
+    }
+    doc.body.classList.add('workspace-embedded');if(kind==='music')applyMusicPane();
+    item.frame.hidden=false;item.loading.hidden=true;
+    item.fit=()=>{
+      if(item.view.hidden)return;
+      const size=Math.ceil(doc.body.getBoundingClientRect().height);
+      if(size>0&&Math.abs(item.frame.getBoundingClientRect().height-size)>3)item.frame.style.height=Math.max(480,size)+'px';
+    };
+    const sizeObserver=new ResizeObserver(item.fit);sizeObserver.observe(doc.body);item.observers.push(sizeObserver);requestAnimationFrame(item.fit);
+    if(kind==='music'){
+      function syncMusic(){
+        const title=doc.getElementById('track-title')?.textContent||'';
+        $('studio-dock-title').textContent=title||'Очередь пуста';
+        const art=doc.getElementById('compact-cover'),cover=$('studio-dock-cover');
+        const image=art&&!art.hidden&&art.getAttribute('src')?new URL(art.getAttribute('src'),doc.baseURI).href:'';
+        cover.hidden=!image;if(image&&cover.getAttribute('src')!==image)cover.src=image;
+        $('studio-dock-time').textContent=title?(doc.getElementById('elapsed')?.textContent||'0:00')+' / '+(doc.getElementById('duration')?.textContent||'0:00'):'';
+
+        dock.hidden=active==='music'||!title;
+        const play=doc.getElementById('play');$('studio-dock-play').disabled=!play||play.disabled;
+        $('studio-dock-play').textContent=play?.getAttribute('aria-label')||'Пауза / пуск';
+        $('studio-dock-skip').disabled=doc.getElementById('skip')?.disabled??true;
+      }
+      const musicObserver=new MutationObserver(syncMusic);musicObserver.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','aria-label']});item.observers.push(musicObserver);syncMusic();
+    }
+  }
+  function syncStatus(){
+    const status=$('connection');const label=status?.textContent||'Подключаемся…';
+    if($('studio-status').textContent!==label)$('studio-status').textContent=label;
+    $('studio-status').classList.toggle('is-error',status?.classList.contains('error'));
+    $('studio-mic-dot').hidden=$('speech-stop')?.disabled??true;
+  }
+  if($('connection'))new MutationObserver(syncStatus).observe($('connection'),{subtree:true,childList:true,characterData:true,attributes:true});
+  if($('speech-stop'))new MutationObserver(syncStatus).observe($('speech-stop'),{attributes:true,attributeFilter:['disabled']});
+  syncStatus();show(location.hash.slice(1),false);
+})();

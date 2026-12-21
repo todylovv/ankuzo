@@ -17,3 +17,10 @@ export function safeExternalUrl(url: string, fallback = ''): string {
 export function formatMetric(value: number, available: boolean): string {
   return available && Number.isFinite(value) ? Math.round(value).toLocaleString('ru-RU') : '—';
 }
+
+export type ArchiveOrder = 'hours' | 'title';
+const archiveTitles = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' });
+export function sortArchive(games: Game[], order: ArchiveOrder): Game[] {
+  const playtime = (game: Game) => game.platform === 'PC' && Number.isFinite(game.hours) ? Math.max(0, game.hours) : -1;
+  return [...games].sort((a, b) => (order === 'hours' ? playtime(b) - playtime(a) : 0) || archiveTitles.compare(a.title, b.title));
+}

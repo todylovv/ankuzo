@@ -1,12 +1,19 @@
-export const CHAPTER_SPAN = 3.6;
+export const CHAPTER_SPAN = 1.2;
 export const CHAPTERS = ['home','games','stats','playstation','about'];
 export function phaseAt(scroll,height){return height>0?Math.max(0,Math.min(CHAPTERS.length-1,scroll/(height*CHAPTER_SPAN))):0;}
+// A released gesture finishes its transition; small drift at a resting scene stays put.
+export function snapPhase(phase,direction){
+  const bounded=Math.max(0,Math.min(CHAPTERS.length-1,phase));
+  const nearest=Math.round(bounded);
+  if(Math.abs(bounded-nearest)<.08)return nearest;
+  return direction>0?Math.ceil(bounded):direction<0?Math.floor(bounded):nearest;
+}
 export function aboutScrollRange(top,contentHeight,viewportHeight){return Math.max(0,top+contentHeight-viewportHeight);}
 export function aboutScrollOffset(scroll,height,extent){return Math.max(0,Math.min(extent,scroll-(CHAPTERS.length-1)*height*CHAPTER_SPAN));}
-export function advancePhase(current,target,dt,rate=.7){
+export function advancePhase(current,target,dt,rate=4){
   const distance=target-current;if(Math.abs(distance)<.0002)return target;
   const elapsed=Math.max(0,Math.min(50,dt));
-  const step=Math.min(Math.abs(distance)*(1-Math.exp(-elapsed/180)),elapsed*rate/1000);
+  const step=Math.min(Math.abs(distance)*(1-Math.exp(-elapsed/100)),elapsed*rate/1000);
   return current+Math.sign(distance)*step;
 }
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
@@ -40,4 +47,9 @@ export function travellerPose(g,w,h){
   if(!mobile)pose.y+=.10*Math.sin(Math.PI*toAbout)**2;
   pose.scale=Math.min(pose.scale,h*.78/(pose.width*1.5));
   return pose;
+}
+
+// Mobile toolbar/keyboard changes are not a new document scroll scale.
+export function chapterViewportHeight(previousWidth, previousHeight, width, height, touch) {
+  return touch && width <= 760 && width === previousWidth ? previousHeight : Math.max(1, height);
 }

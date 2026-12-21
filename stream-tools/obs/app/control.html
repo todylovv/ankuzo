@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark"><title>Ankuzo — пульт сцены</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-head-32.png?v=20261022"><link rel="icon" type="image/png" sizes="64x64" href="/favicon-head-64.png?v=20261022"><link rel="apple-touch-icon" sizes="180x180" href="/favicon-head-180.png?v=20261022"><link rel="stylesheet" href="control.css">
-  <script src="timer.js" defer></script><script src="control.js" defer></script>
+  <meta name="color-scheme" content="dark"><title>Ankuzo — студия стрима</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-head-32.png?v=20261022"><link rel="icon" type="image/png" sizes="64x64" href="/favicon-head-64.png?v=20261022"><link rel="apple-touch-icon" sizes="180x180" href="/favicon-head-180.png?v=20261022"><link rel="stylesheet" href="control.css?v=studio-music-routes-20261123">
+  <script src="timer.js" defer></script><script src="control.js?v=studio-music-routes-20261123" defer></script>
   <link rel="stylesheet" href="speech.css"><script src="speech-control.js" defer></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
         <div id="source-format" class="source-format" hidden><label for="source-mode">Размер источника</label><select id="source-mode"><option value="widget">По размеру элемента</option><option value="canvas">Весь холст — старый формат</option></select></div>
         <p class="source-size">В свойствах «Браузера»: <strong id="source-dimensions" aria-live="polite">1920 × 1080</strong> px · 60 FPS</p>
         <p id="source-guidance" class="setup-hint" hidden>Для существующего источника замени URL и укажи размеры выше. Затем: ПКМ по источнику → Трансформировать → Сбросить преобразование. Перемещай и масштабируй виджет мышью в OBS. При изменении пропорций обнови ширину и высоту источника; ссылка остаётся прежней.</p>
-        
+
         <div class="url-row"><button id="copy-url" class="copy-primary" type="button" disabled>Скопировать ссылку</button><button id="show-url" type="button" aria-expanded="false" aria-controls="url-details" disabled>Показать ссылку</button></div>
         <div id="url-details" class="url-details" hidden><label for="scene-url">Личная ссылка для OBS</label><input id="scene-url" type="text" readonly autocomplete="off" spellcheck="false" aria-describedby="link-privacy"></div>
         <p id="link-feedback" class="link-feedback" role="status" aria-live="polite">Готовим ссылку…</p>
@@ -33,7 +33,7 @@
           <p>Все старые ссылки начала, перерыва, оверлея, миникарты, счётчика мата и фоллоу перестанут работать. После замены обнови ссылки всех источников в OBS.</p>
           <div class="url-row"><button id="cancel-replace" type="button">Оставить текущую</button><button id="confirm-replace" class="replace-button" type="button">Заменить</button></div>
         </div>
-      
+
 </details>
 </section>
       <p class="local-note">Настройки сохраняются на сервере. Таймер запускается только по твоей команде.</p>
@@ -109,10 +109,10 @@
           <button type="submit" class="apply-button">Сохранить правило <span aria-hidden="true">↗</span></button><p id="speech-rule-feedback" class="speech-feedback" role="status" aria-live="polite"></p>
         </form>
       </div>
-      <div class="speech-output"><div><h3>Добавить в OBS</h3><p class="speech-note">Отдельный прозрачный источник «Браузер», 1920 × 1080. Счётчик справа вверху, реакция — по центру. Личная ссылка открывает только картинку; журнал и микрофон остаются под паролем.</p><button id="speech-copy" type="button">Скопировать ссылку счётчика</button><p id="speech-link-feedback" class="speech-feedback" role="status"></p><div id="speech-link-manual" hidden><label for="speech-url">Личная ссылка для ручного копирования</label><input id="speech-url" readonly autocomplete="off" spellcheck="false"></div><button id="speech-preview-test" type="button">Проверить плашку здесь</button><p class="speech-note">Проверка видна только в окне справа. В эфир не отправляется.</p></div><iframe id="speech-preview" title="Предпросмотр счётчика и временной реакции" src="rage.html?preview=1"></iframe></div>
+      <div class="speech-output"><div><h3>Добавить в OBS</h3><p class="speech-note">Отдельный прозрачный источник «Браузер», 1920 × 1080. Счётчик справа вверху, реакция — по центру. Личная ссылка открывает только картинку; журнал и микрофон остаются под паролем.</p><button id="speech-copy" type="button">Скопировать ссылку счётчика</button><p id="speech-link-feedback" class="speech-feedback" role="status"></p><div id="speech-link-manual" hidden><label for="speech-url">Личная ссылка для ручного копирования</label><input id="speech-url" readonly autocomplete="off" spellcheck="false"></div><button id="speech-preview-test" type="button">Проверить плашку здесь</button><p class="speech-note">Проверка видна только в окне предпросмотра. В эфир не отправляется.</p></div><iframe id="speech-preview" title="Предпросмотр счётчика и временной реакции" src="rage.html?preview=1"></iframe></div>
       <div class="speech-log-heading"><h3>Последние срабатывания</h3></div><p id="speech-log-empty" class="speech-note">Срабатываний пока нет. После распознавания мата здесь появятся время и найденные слова.</p><ol id="speech-events" class="speech-events" aria-label="Журнал распознавания мата"></ol>
     </section></details>
   </main>
-  <footer class="page-footer"><span>ПО НИТИ</span><span>ankuzo.online</span></footer>
+  <footer class="page-footer"><span>ПО НИТИ</span><a href="/obs/auth/account">Аккаунт Twitch · выход</a><span>ankuzo.online</span></footer>
 </body>
 </html>

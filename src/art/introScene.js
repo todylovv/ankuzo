@@ -51,20 +51,21 @@ export function mountIntroScene(overlay,{staticGraphics=false,reviewTime=null}={
         ctx.globalAlpha=amount*amount;ctx.fillStyle=cell.ink;ctx.fillText(cell.glyph,x,y,STEP);
       }
       ctx.globalAlpha=1;
+    }else if(staticGraphics){
+      ctx.drawImage(hair,0,0,SIZE,SIZE);
+      ctx.drawImage(mask,0,0,SIZE,SIZE);
     }else{
       // Two-pixel strips preserve the sampled hair volume; movement fades at the hairline.
       for(let y=0;y<SIZE;y+=2){
         const top=clamp((365-y)/280);
-        const dx=staticGraphics?0:Math.sin(t*.8+y*.012)*2.4*top;
+        const dx=Math.sin(t*.8+y*.012)*2.4*top;
         ctx.drawImage(hair,0,y*scale,canvas.width,2*scale,dx,y,SIZE,2);
       }
-      if(!staticGraphics){ctx.save();ctx.globalAlpha=.22;ctx.shadowColor='#f52860';ctx.shadowBlur=10;ctx.drawImage(hair,0,0,SIZE,SIZE);ctx.restore();}
+      ctx.save();ctx.globalAlpha=.22;ctx.shadowColor='#f52860';ctx.shadowBlur=10;ctx.drawImage(hair,0,0,SIZE,SIZE);ctx.restore();
       ctx.drawImage(mask,0,0,SIZE,SIZE);
-      if(!staticGraphics){
-        // A sparse sheen moves across existing glyphs; it never fills the eye openings.
-        const sheen=clamp(1-Math.abs((t%7)-3.3)/1.6)*.13;
-        ctx.globalCompositeOperation='screen';ctx.globalAlpha=sheen;ctx.drawImage(mask,0,0,SIZE,SIZE);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-      }
+      // A sparse sheen moves across existing glyphs; it never fills the eye openings.
+      const sheen=clamp(1-Math.abs((t%7)-3.3)/1.6)*.13;
+      ctx.globalCompositeOperation='screen';ctx.globalAlpha=sheen;ctx.drawImage(mask,0,0,SIZE,SIZE);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     }
     overlay.dataset.introTime=t.toFixed(2);
   }

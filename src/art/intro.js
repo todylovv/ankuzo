@@ -61,18 +61,17 @@ export function startIntro() {
   const bar = overlay.querySelector('.intro-progress i');
   const status = overlay.querySelector('[role="status"]');
   const app = eventReady('ankuzo:app-ready', life.signal);
-  const preload = src => {
-    const image = new Image(); image.src = src;
-    return imageReady(image, life.signal);
-  };
+  const portrait = app.then(() => {
+    const image = root.querySelector('.character');
+    return image ? imageReady(image, life.signal) : undefined;
+  });
   skip.addEventListener('click', () => life.abort(), { signal: life.signal });
   // Escape gives keyboard users the same immediate way into the page.
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') life.abort();
   }, { signal: life.signal });
   waitForIntro([
-    app, scene.ready, document.fonts?.ready ?? Promise.resolve(),
-    preload('/art/character-display-v1.webp'), preload('/art/card-back-display-v1.webp'),
+    app, scene.ready, document.fonts?.ready ?? Promise.resolve(), portrait,
   ], {
     minMs: reviewTime !== null ? 120000 : staticGraphics ? 0 : 1800,
     timeoutMs: reviewTime !== null ? 120000 : 12000,

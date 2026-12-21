@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LiveDataProvider, useLiveData } from '../data/useLiveData';
-import { filterArchive, formatMetric, safeExternalUrl, selectDeck } from '../data/artFacts';
+import { formatMetric, safeExternalUrl, selectDeck } from '../data/artFacts';
 import { mountArtMotion } from './motion.js';
 import { mountSilk } from './silk.js';
 import { mountAtmosphere } from './atmosphere.js';
@@ -9,6 +9,7 @@ import { mountQuality } from './quality.js';
 import { mountRenderActivity } from './renderActivity.js';
 import './art.css';
 import { DiscordCard } from './DiscordCard';
+import { ArchiveCatalog } from './ArchiveCatalog';
 import { PlayStationScene, PlayStationCatalog } from './PlayStation';
 
 const isPsnRoute = () => /\/playstation\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('playstation');
@@ -26,9 +27,9 @@ function ArtArchive() {
   const [psGame, setPsGame] = useState('');
   const psReturnUrl = useRef('');
   const [query, setQuery] = useState('');
-  const [platform, setPlatform] = useState('all');
   const [copyStatus, setCopyStatus] = useState('');
   const [deckChoice, setDeckChoice] = useState(0);
+  const [deckArtwork, setDeckArtwork] = useState(false);
   const deck = selectDeck(live.recentlyPlayed, live.mostPlayed);
   const selected = deck[1] ?? deck[0];
   const stats = live.playerStats;
@@ -37,7 +38,6 @@ function ArtArchive() {
   const metric = (value: number, id: string) => formatMetric(value, available(id));
   const steam = live.profileCards.find(card => card.id === 'steam');
   const discord = live.discordProfile;
-  const library = filterArchive(live.archiveGames, query, platform);
   const recent = live.recentlyPlayed.length > 0;
 
   const faceitCard = <article className="faceit faceit-on-card" aria-label="Профиль FACEIT">
@@ -59,16 +59,29 @@ function ArtArchive() {
     const stopQuality = mountQuality(el);
     const silk = mountSilk(el);
     const stopAtmosphere = mountAtmosphere(el);
-    const stopSmoke = mountSmokeBackground(el);
+    let stopSmoke: (() => void) | undefined;
+    const startSmoke = () => { stopSmoke = mountSmokeBackground(el); };
+    if (document.body.classList.contains('intro-pending')) {
+      document.addEventListener('ankuzo:intro-complete', startSmoke, { once: true });
+    } else {
+      startSmoke();
+    }
+    const showDeckArtwork = () => setDeckArtwork(true);
+    el.addEventListener('ankuzo:deck-artwork', showDeckArtwork, { once: true });
     const stop = mountArtMotion(el, silk.draw);
     document.dispatchEvent(new Event('ankuzo:app-ready'));
-    return () => { stop(); silk.dispose(); stopAtmosphere(); stopSmoke(); stopQuality(); stopActivity(); };
+    return () => {
+      document.removeEventListener('ankuzo:intro-complete', startSmoke);
+      el.removeEventListener('ankuzo:deck-artwork', showDeckArtwork);
+      stop(); silk.dispose(); stopAtmosphere(); stopSmoke?.(); stopQuality(); stopActivity();
+    };
   }, []);
 
   useEffect(() => {
     if (!panel) return;
     const open = () => {
-      if (!dialog.current?.open) { dialog.current?.showModal(); if (dialog.current) dialog.current.scrollTop = 0; }
+      if (!dialog.current?.open) dialog.current?.showModal();
+      if (dialog.current) dialog.current.scrollTop = 0;
     };
     // Modal dialogs live above fixed overlays; defer direct archive links until entry.
     if (document.body.classList.contains('intro-pending')) {
@@ -112,7 +125,7 @@ function ArtArchive() {
     setPanel(null);
   }
 
-  function openArchive(search = '') { setQuery(search); setPlatform('all'); setPanel('archive'); }
+  function openArchive(search = '') { setQuery(search); setPanel('archive'); }
   async function copyName(name: string, service: string) {
     try { await navigator.clipboard.writeText(name); setCopyStatus(`${service}: ${name} — скопировано`); }
     catch { setCopyStatus(`${service}: ${name} — выдели и скопируй имя.`); }
@@ -125,7 +138,7 @@ function ArtArchive() {
       <button className="menu-button" aria-controls="chapter-nav" aria-expanded="false">Меню <span>☰</span></button>
       <nav id="chapter-nav" aria-label="Главы"><a href="#home" aria-current="page">Начало</a><a href="#games">Игры</a><a href="#stats">Статы</a><a href="#playstation">PlayStation</a><a href="#about">Обо мне</a></nav>
       <details className="quality-control">
-        <summary><span className="quality-prefix">Графика:</span> <span className="quality-label">Авто</span><span className="quality-dot" aria-hidden="true"> ◉</span></summary>
+        <summary><span className="quality-prefix">Графика</span> <span className="quality-label">Авто</span><span className="quality-dot" aria-hidden="true"> ◉</span></summary>
         <div className="quality-popover">
           <fieldset><legend>Качество графики</legend>
             <label><input type="radio" name="graphics" value="off" aria-label="Без анимаций" /><span>Без анимаций<small>Обычная прокрутка, без движения</small></span></label>
@@ -141,14 +154,14 @@ function ArtArchive() {
       <canvas className="velvet-field" aria-hidden="true" /><div className="ambient" aria-hidden="true" /><div className="ghost" aria-hidden="true">22</div>
       <section className="scene entrance" id="view-home" aria-labelledby="home-title">
         <div className="hero-copy"><h1 id="home-title">Ankuzo<span>.</span></h1><p className="subtle">цифровой архив / игры / я</p><a className="outline" href="#games" data-jump="1">Смотреть архив <span>↗</span></a></div>
-        <img className="character" src="/art/character-display-v1.webp" alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" />
+        <img className="character" src="/art/character-display-v2.webp" alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" />
       </section>
       <section className="scene archive" id="view-games" tabIndex={-1} aria-labelledby="games-title">
         <div className="archive-copy"><h2 id="games-title">Моя <br />колода<span>.</span></h2><p className="subtle">{live.loading ? 'Загружаю библиотеку…' : recent ? 'Играл недавно · за 2 недели' : 'Из моей библиотеки'}</p><button className="outline" onClick={() => openArchive()}>Весь архив <span>↗</span></button></div>
         <div className="deck" aria-label="Игры из библиотеки">
           {deck.map((game, i) => <button className="game-card" key={i} onClick={() => openArchive(game?.title)} aria-label={game ? `${game.title} — открыть в архиве` : 'Открыть архив'}>
             <span className="corner" aria-hidden="true">{ranks[i]}<br /><b>{suits[i]}</b></span>
-            {game?.image && <img src={safeExternalUrl(game.image)} alt="" width="460" height="215" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}
+            {deckArtwork && game?.image && <img src={safeExternalUrl(game.image)} alt="" decoding="async" fetchPriority="low" width="460" height="215" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}
             <span className="game-copy"><strong>{game?.title ?? (live.loading ? 'Загрузка…' : 'Из моей колоды')}</strong><small>{game ? `${Math.round(recent ? game.hours2w ?? 0 : game.hours)} ч` : '♠'}</small></span><span className="card-foot" aria-hidden="true">{suits[i]}</span>
           </button>)}
         </div>
@@ -164,35 +177,30 @@ function ArtArchive() {
       <PlayStationScene open={openPsn} />
       <section className="scene identity" id="view-about" aria-labelledby="about-title">
         <div className="about-copy"><h2 id="about-title">Обо мне<span>.</span></h2><p className="bio">25. Кибербезопасность, анализ больших данных и ИИ. Всегда становлюсь лучше.</p>
-          <DiscordCard profile={discord} copy={() => void copyName(discord.username,'Discord')} />
-          <div className="platforms">
-            <a href={safeExternalUrl(steam?.href ?? '', steamUrl)} target="_blank" rel="noopener noreferrer"><strong>Steam</strong><span>{steam?.subtitle} ↗</span></a>
-            <a href={safeExternalUrl(faceit.profileUrl, 'https://www.faceit.com/ru/players/nuBac')} target="_blank" rel="noopener noreferrer"><strong>FACEIT</strong><span>{available('faceit') ? `${faceit.level} уровень` : faceit.nickname} ↗</span></a>
-
-            <button onClick={() => openPsn()}><strong>PlayStation</strong><span>{stats.psnId} ↗</span></button>
-            <a href="https://tmspk.gg/3Vi7A7Y9" target="_blank" rel="noopener noreferrer"><strong>TeamSpeak</strong><span>Ankuzo ↗</span></a>
+          <div className="about-profile-layout">
+            <DiscordCard profile={discord} copy={() => void copyName(discord.username,'Discord')} />
+            <div className="about-profile-links">
+              <div className="platforms">
+                <a href={safeExternalUrl(steam?.href ?? '', steamUrl)} target="_blank" rel="noopener noreferrer"><strong>Steam</strong><span>{steam?.subtitle} ↗</span></a>
+                <a href={safeExternalUrl(faceit.profileUrl, 'https://www.faceit.com/ru/players/nuBac')} target="_blank" rel="noopener noreferrer"><strong>FACEIT</strong><span>{available('faceit') ? `${faceit.level} уровень` : faceit.nickname} ↗</span></a>
+                <button onClick={() => openPsn()}><strong>PlayStation</strong><span>{stats.psnId} ↗</span></button>
+                <a href="https://tmspk.gg/3Vi7A7Y9" target="_blank" rel="noopener noreferrer"><strong>TeamSpeak</strong><span>Ankuzo ↗</span></a>
+              </div>
+              <div className="more-links"><a href="https://www.twitch.tv/ankuzo" target="_blank" rel="noopener noreferrer">Twitch ↗</a><a href="https://story.ankuzo.online/" target="_blank" rel="noopener noreferrer">Вне роли ↗</a></div>
+              {live.nowPlaying.title !== 'Ничего не играет' && <p className="music-note">{live.nowPlaying.playing ? 'Слушаю' : 'Последний трек'}: {live.nowPlaying.artist} — {live.nowPlaying.title}</p>}
+              <p className="copy-status" aria-live="polite">{copyStatus}</p>
+            </div>
           </div>
-          <div className="more-links"><a href="https://www.twitch.tv/ankuzo" target="_blank" rel="noopener noreferrer">Twitch ↗</a><a href="https://story.ankuzo.online/" target="_blank" rel="noopener noreferrer">Вне роли ↗</a></div>
-          {live.nowPlaying.title !== 'Ничего не играет' && <p className="music-note">{live.nowPlaying.playing ? 'Слушаю' : 'Последний трек'}: {live.nowPlaying.artist} — {live.nowPlaying.title}</p>}
-          <p className="copy-status" aria-live="polite">{copyStatus}</p>
         </div>
       </section>
-      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{selected?.image && <img src={safeExternalUrl(selected.image)} alt="" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back"><img src="/art/card-back-display-v1.webp" alt="" width="1024" height="1536" /></div></div></div>
+      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{deckArtwork && selected?.image && <img src={safeExternalUrl(selected.image)} alt="" decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back" /></div></div>
       <svg className="thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow"><feGaussianBlur stdDeviation="3" /></filter></defs><path className="thread-glow" /><path className="thread-main" /><path className="thread-light" /></svg><div className="thread-bead" aria-hidden="true" /><canvas className="silk" aria-hidden="true" />
     </main>
     <div className="scroll-track" aria-hidden="true"><div id="home" /><div id="games" /><div id="stats" /><div id="playstation" /><div id="about" /></div>
     <footer className="chapter-footer"><a className="next" href="#games">Листай дальше <span>↓</span></a><div className="chapter-count"><span>01</span><i />05</div></footer><div className="progress" aria-hidden="true"><i /></div>
-    <dialog className={`archive-dialog${panel === 'playstation' ? ' ps-dialog' : ''}`} ref={dialog} onClose={closePanel} aria-labelledby="panel-title">
-      <div className="panel-heading"><h2 id="panel-title">{panel === 'playstation' ? 'PlayStation' : panel === 'archive' ? 'Весь архив' : 'За цифрами'}<span>.</span></h2><button className="close-panel" aria-label="Закрыть" onClick={() => dialog.current?.close()}>×</button></div>
-      {panel === 'playstation' ? <PlayStationCatalog initialGame={psGame} key={psGame} /> : panel === 'archive' ? <>
-        <div className="archive-controls"><label>Найти игру<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Название" type="search" /></label><label>Платформа<select value={platform} onChange={event => setPlatform(event.target.value)}><option value="all">Все платформы</option><option value="PC">PC · Steam</option><option value="PS5">PS5 с трофеями</option></select></label></div>
-        <p className="archive-summary" aria-live="polite">{live.loading ? 'Загружаю библиотеку…' : `Найдено: ${library.length} · PC ${live.archiveStats.pcCount} / PS5 с трофеями ${live.archiveStats.ps5Count}`}</p>
-        <div className="library-grid">{library.map(game => <article className="library-game" key={`${game.platform}-${game.id}`}>
-          <div className="library-art">{game.image && <img src={safeExternalUrl(game.image)} alt="" loading="lazy" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}</div><h3>{game.title}</h3><p>{game.platform} · {game.platform === 'PC' ? `${game.hours.toLocaleString('ru-RU')} ч` : 'В коллекции'}</p>
-          {game.platform === 'PC' && /^\d+$/.test(game.id) && <a href={`https://store.steampowered.com/app/${game.id}/`} target="_blank" rel="noopener noreferrer">В Steam ↗</a>}
-        </article>)}</div>
-        {!live.loading && library.length === 0 && <p className="empty-state">{live.archiveGames.length ? 'По этому запросу игр нет. Попробуй другое название или платформу.' : 'Библиотека пока недоступна. Попробуй обновить страницу позже.'}</p>}
-      </> : <>
+    <dialog className={`archive-dialog${panel === 'playstation' ? ' ps-dialog' : ''}${panel === 'archive' ? ' library-dialog' : ''}`} ref={dialog} onClose={closePanel} aria-labelledby="panel-title">
+      {panel !== 'archive' && <div className="panel-heading"><h2 id="panel-title">{panel === 'playstation' ? 'PlayStation' : 'За цифрами'}<span>.</span></h2><button className="close-panel" aria-label="Закрыть" onClick={() => dialog.current?.close()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>}
+      {panel === 'playstation' ? <PlayStationCatalog initialGame={psGame} key={psGame} /> : panel === 'archive' ? <ArchiveCatalog games={live.archiveGames} loading={live.loading} initialQuery={query} close={() => dialog.current?.close()} /> : <>
         <dl className="detail-numbers"><div><dt>PC / Steam</dt><dd>{metric(live.archiveStats.pcCount, 'steam')} игр</dd></div><div><dt>PS5 с данными о трофеях</dt><dd>{metric(stats.psGames, 'psn')} игр</dd></div><div><dt>Матчей FACEIT</dt><dd>{metric(faceit.matches, 'faceit')}</dd></div><div><dt>Winrate FACEIT</dt><dd>{metric(faceit.winRate, 'faceit')}{available('faceit') ? '%' : ''}</dd></div><div><dt>K/D FACEIT</dt><dd>{available('faceit') ? faceit.kd.toFixed(2) : '—'}</dd></div><div><dt>ADR / HS</dt><dd>{available('faceit') ? `${faceit.adr} / ${faceit.hs}%` : '—'}</dd></div></dl>
         <h3>Пики ELO по сезонам</h3>{faceit.seasonPeaks.length ? <ul className="season-list">{faceit.seasonPeaks.map(season => <li key={season.label}><span>{season.label}</span><strong>{season.elo}</strong></li>)}</ul> : <p className="archive-summary">История ELO пока недоступна.</p>}
         <h3>Обновления</h3><ul className="source-list">{live.sources.map(source => <li key={source.id}><strong>{source.label}</strong><span>{sourceLabels[source.state]}{source.updatedAt && Number.isFinite(Date.parse(source.updatedAt)) ? ` · ${new Date(source.updatedAt).toLocaleString('ru-RU')}` : ''}{source.hasData && source.state === 'unavailable' ? ' · показаны сохранённые данные' : ''}</span></li>)}</ul>

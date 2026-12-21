@@ -1,10 +1,11 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CHAPTER_SPAN, CHAPTERS, phaseAt, advancePhase, travellerPose, deckCardPose, aboutScrollRange, aboutScrollOffset } from './motionFacts.js';
+import { CHAPTER_SPAN, CHAPTERS, phaseAt, snapPhase, chapterViewportHeight, advancePhase, travellerPose, deckCardPose, aboutScrollRange, aboutScrollOffset } from './motionFacts.js';
 import { frameDue, frameClock } from './renderPolicy.js';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize:true});
 
 export function mountArtMotion(root, drawSilk) {
   'use strict';
@@ -36,11 +37,19 @@ export function mountArtMotion(root, drawSilk) {
   const mix=(a,b,t)=>a+(b-a)*t;
   const ease=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10)};
   const interval=(v,a,b)=>ease((v-a)/(b-a));
-  let reduced=root.dataset.quality==='off', active=-1, raf=0, shown=0, previous=0, navigationUntil=0, viewportPosition=scrollY/(innerHeight*CHAPTER_SPAN);
+  let scrollWidth=innerWidth, scrollHeight=innerHeight;
+  let reduced=root.dataset.quality==='off', active=-1, raf=0, shown=0, previous=0, navigationUntil=0, viewportPosition=scrollY/(scrollHeight*CHAPTER_SPAN);
   let aboutExtent=0,paintAt=0,layoutWidth=0,layoutHeight=0,scrollDriver;
+  let lastDeckPhase=-1,deckArtworkRequested=false;
+  function prepareDeckArtwork(){
+    if(deckArtworkRequested)return;
+    deckArtworkRequested=true;
+    root.dispatchEvent(new Event('ankuzo:deck-artwork'));
+  }
   function measureAbout(){
     aboutExtent=!reduced&&innerWidth<=760?aboutScrollRange(aboutCopy.offsetTop,aboutCopy.offsetHeight,innerHeight):0;
     root.style.setProperty('--about-overflow',`${aboutExtent}px`);
+    root.querySelector('.scroll-track').lastElementChild.style.height=`${innerHeight+aboutExtent}px`;
     queue();
   }
   const aboutObserver=new ResizeObserver(measureAbout);aboutObserver.observe(aboutCopy);
@@ -54,7 +63,7 @@ export function mountArtMotion(root, drawSilk) {
     reviewPanel.querySelector('input').value=String(reviewPhase);root.append(reviewPanel);
     listen(reviewPanel.querySelector('input'),'input',event=>{reviewPhase=clamp(Number(event.target.value),0,last);cancelSceneFrame(raf);render();});
   }
-  root.style.setProperty('--chapter-span', `${CHAPTER_SPAN*100}vh`);
+  root.style.setProperty('--chapter-span', `${scrollHeight*CHAPTER_SPAN}px`);
   // Four paths have the same cubic topology. Their interpolation is pure in scroll position.
   const threadShapes=[
     [650,420, 580,480,650,650,510,670, 400,690,330,600,260,660, 160,750,140,820,30,810, -30,810,-50,790,-100,770],
@@ -78,7 +87,8 @@ export function mountArtMotion(root, drawSilk) {
     navLinks.forEach((a,i)=>i===index?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
     counter.textContent=String(index+1).padStart(2,'0');
     next.href=`#${reduced?'view-':''}${names[Math.min(index+1,last)]}`;
-    next.innerHTML=index===last?'К началу <span>↑</span>':'Листай дальше <span>↓</span>';
+    const nextTitles=['Моя колода','Статистика','PlayStation','Обо мне'];
+    next.innerHTML=`<span class="next-caption">${index===last?'Вернуться':'Далее'}</span><span class="next-title">${index===last?'К началу':nextTitles[index]}</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${index===last?'M12 19V5m-6 6 6-6 6 6':'M12 5v14m-6-6 6 6 6-6'}"/></svg>`;
     if(index===last)next.href=reduced?'#view-home':'#home';
   }
   function render(timestamp=performance.now()){
@@ -91,22 +101,24 @@ export function mountArtMotion(root, drawSilk) {
     if(reduced){
       body.dataset.motionBusy='false';
       const closest=scenes.reduce((best,el,i)=>Math.abs(el.getBoundingClientRect().top)<best.distance?{index:i,distance:Math.abs(el.getBoundingClientRect().top)}:best,{index:0,distance:Infinity});
+      if(closest.index===1)prepareDeckArtwork();
       setActive(closest.index);return;
     }
     const w=innerWidth,h=innerHeight,mobile=w<=760;
     const resized=w!==layoutWidth||h!==layoutHeight;
-    viewportPosition=scrollY/(h*CHAPTER_SPAN);
-    const q=phaseAt(scrollY,h);
+    viewportPosition=scrollY/(scrollHeight*CHAPTER_SPAN);
+    const q=phaseAt(scrollY,scrollHeight);
     const target=reviewPhase??q;
     const dt=previous?Math.min(50,timestamp-previous):16;previous=timestamp;
-    // Catch up to wheel/touch input promptly; the former 0.7 chapter/s cap felt like scroll lag.
-    shown=reviewPhase===null?advancePhase(shown,target,dt,timestamp<navigationUntil?3.2:2.2):target;
+    // Time-based catch-up stays short even after a fast wheel or touch fling.
+    shown=reviewPhase===null?advancePhase(shown,target,dt,timestamp<navigationUntil?6:4):target;
     if(Math.abs(shown-target)<.0002)shown=target;
     // Decoration keeps moving, while the foreground gets priority during catch-up.
     const busy=String(Math.abs(shown-target)>.0001);
     if(body.dataset.motionBusy!==busy){body.dataset.motionBusy=busy;body.dispatchEvent(new Event('ankuzo:motion-activity'));}
     const g=shown;
-    const tail=mobile?aboutScrollOffset(scrollY,h,aboutExtent):0;
+    if((target>=.12&&target<=1.72)||(g>=.12&&g<=1.72))prepareDeckArtwork();
+    const tail=mobile?aboutScrollOffset(scrollY,scrollHeight,aboutExtent):0;
     aboutCopy.style.transform=`translateY(${-tail}px)`;
     setActive(clamp(Math.round(g),0,last));
     body.dataset.phase=g.toFixed(3);
@@ -124,15 +136,19 @@ export function mountArtMotion(root, drawSilk) {
     heroCopy.style.opacity=visibility(g,0).toFixed(4);
     archiveCopy.style.opacity=visibility(g,1).toFixed(4);
     const travelIn=interval(g,1.04,1.20);
-    cards.forEach((el,i)=>{
-      const pose=deckCardPose(g,w,h,i);
-      // Constant layout box; movement stays in the compositor instead of changing left/top.
-      el.style.left='0';el.style.top='0';
-      if(resized)el.style.width=`${pose.width}px`;
-      el.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${i===1?0:(i-2)*-4*interval(g,.08,.9)}deg)`;
-      el.style.zIndex=String([2,6,5,4,3][i]);
-      el.style.opacity=i===1&&travelIn===1?'0':'1';
-    });
+    const deckPhase=Math.min(g,1.72);
+    if(resized||deckPhase!==lastDeckPhase){
+      cards.forEach((el,i)=>{
+        const pose=deckCardPose(deckPhase,w,h,i);
+        if(resized){
+          el.style.left='0';el.style.top='0';el.style.width=`${pose.width}px`;
+          el.style.zIndex=String([2,6,5,4,3][i]);
+        }
+        el.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${i===1?0:(i-2)*-4*interval(deckPhase,.08,.9)}deg)`;
+        el.style.opacity=i===1&&travelIn===1?'0':'1';
+      });
+      lastDeckPhase=deckPhase;
+    }
     traveller.style.opacity=travelIn.toFixed(4);
     const pose=travellerPose(g,w,h);
     if(traveller.style.width!==`${pose.width}px`)traveller.style.width=`${pose.width}px`;
@@ -160,6 +176,7 @@ export function mountArtMotion(root, drawSilk) {
   }
   function queue(){if(!disposed&&!raf)raf=requestSceneFrame(render)}
   function setMode(off,preserve=true){
+    scrollDriver?.getTween(true)?.kill?.();
     const current=Math.max(0,active);reduced=off;paintAt=0;layoutWidth=0;body.classList.toggle('motion-off',off);
     navLinks.forEach((a,i)=>a.href=`#${off?'view-':''}${names[i]}`);
     root.querySelector('.brand').href=off?'#view-home':'#home';
@@ -184,8 +201,28 @@ export function mountArtMotion(root, drawSilk) {
   listen(document,'keydown',e=>{if(e.key==='Escape'){menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}});
 
   listen(root.querySelector('dialog'),'close',queue);
-  scrollDriver=ScrollTrigger.create({start:0,end:()=>ScrollTrigger.maxScroll(window),onUpdate:queue,onRefresh:queue});
-  listen(window,'resize',()=>{measureAbout();if(reduced)setMode(true,false);else {window.scrollTo({top:viewportPosition*innerHeight*CHAPTER_SPAN,behavior:'instant'});queue();}});
+  scrollDriver=ScrollTrigger.create({
+    start:0,
+    // The mobile profile's extra reading space is outside the snapping timeline.
+    end:()=>last*scrollHeight*CHAPTER_SPAN,
+    onUpdate:queue,onRefresh:queue,
+    snap:{
+      snapTo:(value,self)=>reduced||reviewPhase!==null||root.querySelector('dialog[open]')||document.body.classList.contains('intro-pending')?value:snapPhase(value*last,self.direction)/last,
+      inertia:false,delay:.16,duration:{min:.18,max:.4},ease:'power2.out'
+    }
+  });
+  listen(window,'resize',()=>{
+    const nextHeight=chapterViewportHeight(scrollWidth,scrollHeight,innerWidth,innerHeight,ScrollTrigger.isTouch>0);
+    const changed=nextHeight!==scrollHeight;
+    scrollWidth=innerWidth;scrollHeight=nextHeight;
+    root.style.setProperty('--chapter-span',`${scrollHeight*CHAPTER_SPAN}px`);
+    measureAbout();
+    if(reduced)setMode(true,false);
+    else if(changed){scrollDriver.getTween(true)?.kill?.();window.scrollTo({top:viewportPosition*scrollHeight*CHAPTER_SPAN,behavior:'instant'});scrollDriver.refresh();}
+    queue();
+  });
+  // The final mobile profile keeps reading after the snapping timeline has ended.
+  listen(window,'scroll',queue,{passive:true});
   listen(window,'pageshow',queue);document.fonts.ready.then(queue);
   listen(root.querySelector('.skip'),'click',()=>{if(!reduced)root.dispatchEvent(new Event('ankuzo:static-request'));root.querySelector('#view-games').focus()});
   setMode(reduced,false);
@@ -196,7 +233,7 @@ export function mountArtMotion(root, drawSilk) {
     root.querySelector(`#${reduced?'view-':''}${initialName}`).scrollIntoView({behavior:'instant'});
     if(location.hash.includes('/'))history.replaceState(null,'',`#${reduced?'view-':''}${initialName}`);
   }
-  shown=phaseAt(scrollY,innerHeight);
+  shown=phaseAt(scrollY,scrollHeight);
   render();
     return ()=>{disposed=true;life.abort();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
 }

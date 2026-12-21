@@ -32,3 +32,20 @@ test('missing metrics remain unknown while a reported zero is preserved', () => 
   assert.equal(formatMetric(NaN, true), '—');
   assert.equal(formatMetric(5277, true).replace(/\s/g, ''), '5277');
 });
+
+
+test('archive hours sorting puts real zero hours before unknown PS5 playtime without mutating the source', async () => {
+  const { sortArchive } = await import('../src/data/artFacts.ts');
+  assert.equal(typeof sortArchive, 'function');
+  const games = [{...game('ps', 'Zelda', 'PS5'), hours: 999}, game('zero', 'Zero'), {...game('played', 'Played'), hours: 12}];
+  assert.deepEqual(sortArchive(games, 'hours').map(g => g.id), ['played', 'zero', 'ps']);
+  assert.deepEqual(games.map(g => g.id), ['ps', 'zero', 'played']);
+});
+
+test('archive title sorting is natural and works after a platform search', async () => {
+  const { sortArchive } = await import('../src/data/artFacts.ts');
+  assert.equal(typeof sortArchive, 'function');
+  const games = [game('10', 'Game 10'), game('ps', 'Game 1', 'PS5'), game('2', 'Game 2')];
+  assert.deepEqual(sortArchive(filterArchive(games, 'game', 'PC'), 'title').map(g => g.id), ['2', '10']);
+  assert.deepEqual(sortArchive([], 'hours'), []);
+});

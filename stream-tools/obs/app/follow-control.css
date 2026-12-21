@@ -7,3 +7,31 @@
 .donation-message-field{grid-column:1/-1}.donation-message-field textarea{width:100%;resize:vertical;min-height:72px;background:#171217;color:#eee3e0;border:1px solid #3a2a32;border-radius:13px;padding:12px;font:inherit}.donation-message-field textarea:focus-visible{outline:2px solid #ed4776;outline-offset:2px}
 
 #voice-volume{accent-color:var(--accent);padding:0;background:transparent;border:0;min-height:36px}#voice-feedback:empty{display:none}#example-message-type{width:100%;margin-bottom:3px}#example-voice-file{max-width:100%;font-size:12px}.donation-message-field .field-hint{font-size:11px;line-height:1.5;color:var(--muted)}
+
+/* Embedded in the persistent OBS studio; standalone links remain supported. */
+html:has(body.workspace-embedded),body.workspace-embedded{background:transparent!important;min-height:0!important}
+body.workspace-embedded{margin:0!important;color:#eeeaf0}
+.workspace-embedded>.masthead,.workspace-embedded>.page-header,.workspace-embedded>footer,.workspace-embedded>.skip-link{display:none!important}
+.workspace-embedded main#main,.workspace-embedded main.workspace{max-width:none!important;width:100%!important;margin:0!important;padding:0 1px 18px!important}
+.workspace-embedded .title-row{margin-bottom:20px}.workspace-embedded .title-row h1{display:none}.workspace-embedded .title-row .connection{margin-left:0}
+.workspace-embedded button,.workspace-embedded .button,.workspace-embedded input,.workspace-embedded select{border-radius:9px}
+.workspace-embedded #queue{max-height:390px;overflow:auto;scrollbar-gutter:stable}
+.workspace-embedded #history,.workspace-embedded .search-results{max-height:340px;overflow:auto}
+.workspace-embedded .player-surface,.workspace-embedded .preview-frame,.workspace-embedded .follow-frame{border-radius:14px}
+.workspace-embedded .disclosure{border-radius:12px;background:#191820;padding:18px 20px;margin-top:20px}
+.workspace-embedded .workspace{gap:28px;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr)}
+.workspace-embedded .controls{border-radius:12px}.workspace-embedded .obs-setup{margin-top:22px}
+@media(max-width:760px){.workspace-embedded .workspace{grid-template-columns:1fr;gap:20px}.workspace-embedded .title-row{display:block;margin:0 0 16px}.workspace-embedded .settings-grid{grid-template-columns:1fr}.workspace-embedded .disclosure{padding:15px}}
+
+html:has(body.workspace-embedded){overflow:hidden!important} .workspace-embedded main.workspace .scene-picker{display:none}
+
+/* Match the surrounding broadcast desk when opened inside the studio. */
+body.workspace-embedded{--bg:#18070e;--surface:#210b14;--border:#663040;--text:#fff2f4;--muted:#d4abb8;--accent:#d51c51}
+.workspace-embedded .section-intro{display:none}
+.workspace-embedded main.workspace{width:auto!important;min-width:0}
+.workspace-embedded .controls{background:var(--surface)}
+.workspace-embedded .copy-primary:hover{background:#c91c52;border-color:#c91c52}
+.workspace-embedded .field-hint,.workspace-embedded .setup-hint{font-size:12px;line-height:1.6}
+.workspace-embedded ::selection{background:#66364a;color:var(--text)}
+.workspace-embedded button,.workspace-embedded input:not([type=range]):not([type=checkbox]),.workspace-embedded select,.workspace-embedded textarea{border-radius:12px!important;border-color:#704656}
+.workspace-embedded .controls,.workspace-embedded .follow-frame{border-radius:18px}

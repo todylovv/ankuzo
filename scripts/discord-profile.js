@@ -10,7 +10,13 @@ export function discordSnapshot(profile = {}, lanyard = {}, fallback = {}, bioOv
   const live = lanyard.success && lanyard.data ? {status:lanyard.data.discord_status,activities:lanyard.data.activities} : profile.presence;
   const presence = ['online','idle','dnd','offline'].includes(live?.status) ? live.status : 'unknown';
   const custom = Array.isArray(live?.activities) ? live.activities.find(a=>a.type===4) : null;
-  const flags = Array.isArray(user.public_flags_array) ? user.public_flags_array.filter(flag=>typeof flag==='string') : [];
+  const flagAliases = {HYPESQUAD_ONLINE_HOUSE_1:'HOUSE_BRAVERY',HYPESQUAD_ONLINE_HOUSE_2:'HOUSE_BRILLIANCE',HYPESQUAD_ONLINE_HOUSE_3:'HOUSE_BALANCE'};
+  const documentedFlags = [[1,'STAFF'],[2,'PARTNER'],[4,'HYPESQUAD'],[8,'BUG_HUNTER_LEVEL_1'],[64,'HOUSE_BRAVERY'],[128,'HOUSE_BRILLIANCE'],[256,'HOUSE_BALANCE'],[512,'PREMIUM_EARLY_SUPPORTER'],[16384,'BUG_HUNTER_LEVEL_2'],[131072,'VERIFIED_DEVELOPER'],[262144,'CERTIFIED_MODERATOR']];
+  const named = Array.isArray(user.public_flags_array)
+    ? user.public_flags_array.filter(flag => typeof flag === 'string').map(flag => Object.hasOwn(flagAliases, flag) ? flagAliases[flag] : flag)
+    : [];
+  const numeric = Number.isSafeInteger(user.public_flags) && user.public_flags >= 0 ? documentedFlags.filter(([bit])=>((user.public_flags & bit) === bit)).map(([,name])=>name) : [];
+  const flags = [...named, ...numeric];
   const result = {
     username: text(user.username) || text(fallback.username) || 'ankuz0',
     displayName: text(user.global_name) || text(user.username) || text(fallback.displayName),
