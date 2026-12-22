@@ -6,7 +6,7 @@ export function mountAtmosphere(root) {
   const canvas = root.querySelector('.velvet-field'), ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const life = new AbortController();
-  const texture = new Image(); texture.src = '/art/card-back-display-v2.webp';
+  const texture = new Image(); texture.src = `${import.meta.env.BASE_URL}art/card-back-display-v2.webp`;
   // Crop the printed face from the 768 × 1152 display texture.
   const cardFace = [81, 92.25, 606, 954];
   let raf = 0, disposed = false, w = 0, h = 0, last = 0, lastDpr = 0, previous = 0, elapsed = 0;

@@ -81,7 +81,7 @@ test('the OBS link survives service restart and failed replacement keeps the cur
   const second = await start(t, { accessFile });
   const after = new URL(await link(second.base, second.admin)).pathname;
   assert.equal(before, after);
-  assert.equal(fs.statSync(accessFile).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(accessFile).mode & 0o777, 0o600);
   const readOnlyFile = path.join(dir, 'cannot-save', 'access.json');
   // An existing file can be read, but its directory becomes unavailable before rotation.
   fs.mkdirSync(path.dirname(readOnlyFile));

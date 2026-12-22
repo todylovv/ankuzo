@@ -22,7 +22,7 @@ export function mountIntroScene(overlay,{staticGraphics=false,reviewTime=null}={
   const life=new AbortController();
   let disposed=false,raf=0,last=0,clock=0,painted=0,cells=[],loaded=false,exiting=false;
   let resolveReady,rejectReady;const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
-  fetch('/art/intro-portrait-v2.json',{signal:life.signal}).then(response=>{
+  fetch(`${import.meta.env.BASE_URL}art/intro-portrait-v2.json`,{signal:life.signal}).then(response=>{
     if(!response.ok)throw new Error('Portrait unavailable');return response.json();
   }).then(rows=>{
     if(disposed)return;

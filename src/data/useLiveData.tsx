@@ -262,7 +262,9 @@ function toNowPlaying(yandex: YandexMusicSnapshot | null): NowPlaying {
 
 async function loadJson<T>(file: string): Promise<T | null> {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${file}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    // The server serves snapshots with max-age=60; let the browser reuse them instead of
+    // refetching ~150 KB on every visit while still picking up updates within a minute.
+    const response = await fetch(`${import.meta.env.BASE_URL}data/${file}`, { cache: "default", signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch {
@@ -652,7 +654,7 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
             { id: "faceit", label: "FACEIT", updatedAt: faceit?.updatedAt, hasData: Boolean(faceit), state: sourceState(faceit ? faceit.status : "unavailable", faceit?.updatedAt) },
             { id: "psn", label: "PlayStation", updatedAt: psn?.updatedAt, hasData: Boolean(psn), state: sourceState(psn ? psn.status : "unavailable", psn?.updatedAt) },
             { id: "discord", label: "Discord", updatedAt: discord?.updatedAt, hasData: Boolean(discord), state: sourceState(discord ? discord.status : "unavailable", discord?.updatedAt) },
-            { id: "yandex", label: "Яндекс Музыка", updatedAt: yandex?.updatedAt, hasData: Boolean(yandex), state: sourceState(yandex ? yandex.status : "unavailable", yandex?.updatedAt) },
+            { id: "yandex", label: "Яндекс Музыка", updatedAt: yandex?.updatedAt, hasData: Boolean(yandex?.title?.trim()), state: sourceState(yandex ? yandex.status : "unavailable", yandex?.updatedAt) },
           ],
         });
       })

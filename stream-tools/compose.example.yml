@@ -6,6 +6,13 @@ services:
     working_dir: /app
     command: [node, server.cjs]
     restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    tmpfs: ["/tmp:rw,size=64m"]
     env_file: runtime.env
     volumes:
       - ./obs/app:/app:ro

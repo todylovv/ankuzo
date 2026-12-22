@@ -149,6 +149,7 @@ async function updateSteam() {
     const owned = await requestJson(
       `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?${params}`
     );
+    if (!Array.isArray(owned.response?.games)) throw new Error("Steam library unavailable");
     const games = (owned.response?.games || [])
       .map((game) => ({
         appId: game.appid,
@@ -162,8 +163,9 @@ async function updateSteam() {
       .sort((a, b) => b.hours - a.hours);
 
     for (const game of games) {
-      const current = mergedGames.get(game.appId) || { ...game, hours: 0 };
+      const current = mergedGames.get(game.appId) || { ...game, hours: 0, hours2w: 0 };
       current.hours += game.hours;
+      current.hours2w += game.hours2w;
       mergedGames.set(game.appId, current);
     }
 

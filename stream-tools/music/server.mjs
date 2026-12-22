@@ -13,11 +13,11 @@ const ROOT=dirname(fileURLToPath(import.meta.url));
 const equal=(a,b)=>{const x=Buffer.from(String(a||''));const y=Buffer.from(String(b||''));return x.length===y.length&&timingSafeEqual(x,y);};
 const mime={'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.mp4':'video/mp4','.m4a':'audio/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.opus':'audio/ogg'};
 async function body(req){let data='';for await(const chunk of req){data+=chunk;if(Buffer.byteLength(data)>8192)throw Error('Слишком большой запрос');}try{return JSON.parse(data);}catch{throw Error('Некорректный запрос');}}
-export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https://ankuzo.online',adminBase='/obs/music',overlayBase='/obs/view/music',dev=false,startWorkers=true,config={},media:providedMedia,backgroundFeedback=true}={}){
+export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https://ankuzo.online',adminBase='/obs/music',overlayBase='/obs/view/music',dev=false,startWorkers=true,config={},media:providedMedia,yandex:providedYandex,backgroundFeedback=true}={}){
  mkdirSync(directory,{recursive:true});const mediaDirectory=join(directory,'media');mkdirSync(mediaDirectory,{recursive:true});
  const tokenFile=join(directory,'viewer.json');let viewerToken;
  try{viewerToken=JSON.parse(readFileSync(tokenFile,'utf8')).token;if(!/^[A-Za-z0-9_-]{43}$/.test(viewerToken))throw Error('Invalid viewer token');}catch(e){if(e.code!=='ENOENT')throw e;viewerToken=randomBytes(32).toString('base64url');writeFileSync(tokenFile,JSON.stringify({token:viewerToken}),{mode:0o600});}
- const queue=new Queue({file:join(directory,'state.json')});const yandex=new Yandex({directory});const vk=new VK({key:adminKey,directory:mediaDirectory});const media=providedMedia||new Media({directory:mediaDirectory,executable:config.ytdlp||'yt-dlp',yandex,vk});
+ const queue=new Queue({file:join(directory,'state.json')});const yandex=providedYandex||new Yandex({directory});const vk=new VK({key:adminKey,directory:mediaDirectory});const media=providedMedia||new Media({directory:mediaDirectory,executable:config.ytdlp||'yt-dlp',yandex,vk});
  const twitch=new Twitch({config:config.twitch||{},file:join(directory,'twitch.json'),onOrder:async(input)=>{
   let item;try{item=queue.add(input);}catch(error){item=queue.invalid(input,error.message);}
   if(item.status==='error'&&queue.state.settings.autoRefund&&!item.settled)await queue.refund(item.id,x=>twitch.settle(x,'CANCELED')).catch(()=>{});
@@ -61,7 +61,7 @@ export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https
    }
    if(pathname==='/api/background'&&mutation){const data=await body(req);if(data.action==='source')await background.configure({kind:data.kind,key:data.key});else background.control(data.action);background.tick();return json(res,200,adminState());}
    if(pathname==='/api/yandex/library'&&!mutation)return json(res,200,await yandex.library());
-   if(pathname==='/api/yandex/search'&&!mutation){const query=new URL(req.url,'http://localhost').searchParams.get('q')||'';if(!query.trim()||query.length>120)return json(res,400,{error:'Введите запрос длиной до 120 символов'});return json(res,200,await yandex.search(query));}
+   if(pathname==='/api/yandex/search'&&!mutation){const params=new URL(req.url,'http://localhost').searchParams;const query=params.get('q')||'';const scope=params.get('type')||'track';if(!query.trim()||query.length>120)return json(res,400,{error:'Введите запрос длиной до 120 символов'});if(!['track','playlist'].includes(scope))return json(res,400,{error:'Ищите треки или плейлисты'});return json(res,200,await yandex.search(query,scope));}
    if(pathname==='/api/twitch/connect'&&mutation)return json(res,200,await twitch.startDevice());
    if(pathname==='/api/yandex/connect'&&mutation)return json(res,200,await yandex.connect());
    if(pathname==='/api/vk/connect'&&mutation)return json(res,200,await vk.connect());
@@ -79,7 +79,7 @@ export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https
   }catch(error){if(!res.headersSent)json(res,400,{error:error.message||'Не удалось выполнить действие'});else res.destroy();}
  });
  let maintenance;if(startWorkers){twitch.start();yandex.start();vk.start();background.start();work();maintenance=setInterval(()=>{work();media.prune(queue);},60000);maintenance.unref();}
- return {server,queue,twitch,yandex,vk,media,background,viewerToken,close(){clearInterval(maintenance);twitch.close();yandex.close();vk.close();background.close();}};
+ return {server,queue,twitch,yandex,vk,media,background,viewerToken,close(){clearInterval(maintenance);twitch.close();yandex.close?.();vk.close();background.close();}};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const configPath=process.env.ANKUZO_MUSIC_CONFIG;const config=configPath?JSON.parse(readFileSync(configPath,'utf8')):{};const dev=process.env.LOCAL_DEV==='1';

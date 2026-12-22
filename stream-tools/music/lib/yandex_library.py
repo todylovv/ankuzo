@@ -13,6 +13,27 @@ def packed(track,session=None,batch=None):
     if session:item.update(radioSessionId=session,batchId=batch)
     return item
 
+def playlist_key(playlist):
+    owner=getattr(playlist,'owner',None)
+    uid=getattr(owner,'uid',None) if owner else None
+    if uid is None:uid=getattr(playlist,'uid',None)
+    kind=getattr(playlist,'kind',None)
+    if uid is None or kind is None:return None
+    key=f'{uid}:{kind}'
+    return key if re.fullmatch(r'\d+:\d+',key) else None
+
+def packed_playlist(playlist):
+    key=playlist_key(playlist)
+    if not key or getattr(playlist,'visibility',None)=='private':return None
+    owner=getattr(playlist,'owner',None)
+    owner_name=''
+    for field in ('display_name','name','login'):
+        value=getattr(owner,field,None) if owner else None
+        if isinstance(value,str) and value.strip():owner_name=value.strip()[:80];break
+    title=getattr(playlist,'title',None)
+    count=getattr(playlist,'track_count',None)
+    return {'key':key,'title':(title.strip() if isinstance(title,str) else '')[:160] or 'Без названия','count':count if isinstance(count,int) and count>=0 else None,'owner':owner_name}
+
 def checked_key(value):
     if not isinstance(value,str) or not re.fullmatch(r'\d+:\d+',value):raise PublicError('Нужен выбранный трек или плейлист Яндекса')
     return value.split(':')
@@ -41,9 +62,21 @@ try:
         likes=client.users_likes_tracks(timeout=20);result={'playlists':values[:100],'likesCount':len(likes.tracks) if likes else 0}
     elif command=='search':
         query=sys.argv[3].strip()
+        scope=sys.argv[4] if len(sys.argv)>4 else 'track'
+        if scope not in ('track','playlist'):raise PublicError('Неизвестный тип поиска')
         if not 1<=len(query)<=120:raise PublicError('Введите запрос длиной до 120 символов')
-        response=client.search(query,type_='track',timeout=20);tracks=response.tracks.results if response and response.tracks else []
-        result={'tracks':[p for t in tracks[:20] if (p:=packed(t))]}
+        if scope=='playlist':
+            response=client.search(query,type_='playlist',timeout=20);playlists=response.playlists.results if response and response.playlists else []
+            items=[];seen=set()
+            for playlist in playlists:
+                item=packed_playlist(playlist)
+                if item and item['key'] not in seen:
+                    seen.add(item['key']);items.append(item)
+                if len(items)>=20:break
+            result={'scope':'playlist','playlists':items}
+        else:
+            response=client.search(query,type_='track',timeout=20);tracks=response.tracks.results if response and response.tracks else []
+            result={'scope':'track','tracks':[p for t in tracks[:20] if (p:=packed(t))]}
     elif command=='catalog':
         spec=json.loads(sys.argv[3]);kind=spec.get('kind')
         if kind=='likes':

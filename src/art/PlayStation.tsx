@@ -33,9 +33,9 @@ export function PlayStationScene({open}:{open:(id?:string)=>void}){
   const {psnProfile,loading}=useLiveData();
   const games=useMemo(()=>featuredPsnGames(psnProfile.games),[psnProfile.games]);
   return <section className="scene playstation-scene" id="view-playstation" aria-labelledby="playstation-title">
-    <img className="ps-static-card" src="/art/card-back-display-v2.webp" alt="" aria-hidden="true" />
+    <img className="ps-static-card" src={`${import.meta.env.BASE_URL}art/card-back-display-v2.webp`} alt="" aria-hidden="true" />
     <div className="ps-console-floor" aria-hidden="true"/>
-    <img className="ps-console" src={`${import.meta.env.BASE_URL}art/ps5-slim.webp`} width="1448" height="1086" alt="PlayStation 5 Slim и DualSense с красной боковой подсветкой" decoding="async"/>
+    <img className="ps-console" src={`${import.meta.env.BASE_URL}art/ps5-slim.webp`} width="1448" height="1086" alt="PlayStation 5 Slim и DualSense с красной боковой подсветкой" loading="lazy" decoding="async"/>
     <div className="ps-scene-copy"><h2 id="playstation-title">PlayStation<span>.</span></h2><p className="ps-id">PSN · {psnProfile.psnId}</p><p className="subtle">Игры и трофеи</p><button className="outline" onClick={()=>open()}>Вся библиотека <span>↗</span></button></div>
     <div className="ps-content"><div className="ps-scene-trophies"><TrophySummary profile={psnProfile}/><SnapshotNote profile={psnProfile}/></div>
     <div className="ps-featured"><div className="ps-featured-heading"><h3>В библиотеке</h3><button onClick={()=>open()}>Все игры <span>↗</span></button></div>

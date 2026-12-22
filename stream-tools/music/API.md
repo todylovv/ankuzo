@@ -33,7 +33,7 @@
 
 Администраторский `POST api/control` дополнен `{"action":"move","id":"UUID","beforeId":null}`: только ожидающие ready/resolving заявки. `null` — конец очереди. Текущий заказ и история не меняются; устаревшая цель возвращает 400, операция целиком сохраняется одним состоянием. Вызов с тем же id и beforeId ничего не меняет.
 
-`GET api/yandex/library` возвращает `{ok, likesCount, playlists:[{key,title,count,group}]}`; group own/saved. `GET api/yandex/search?q=...` принимает 1–120 символов и возвращает до 20 отдельных треков `{trackId,albumId,url,title,duration}`. Каталог ограничен первыми 500 доступными треками длительностью до 1800 с.
+`GET api/yandex/library` возвращает `{ok, likesCount, playlists:[{key,title,count,group}]}`; group own/saved. `GET api/yandex/search?q=...&type=track|playlist` принимает 1–120 символов; `type` по умолчанию `track` для совместимости. Для треков возвращает `{scope:"track", tracks:[{trackId,albumId,url,title,duration}]}` (до 20), для плейлистов — `{scope:"playlist", playlists:[{key,title,count,owner}]}` (до 20); `key` имеет формат `UID:KIND` и передаётся в `POST api/background` как `{action:"source",kind:"playlist",key}`. Неизвестный `type` даёт 400. Каталог ограничен первыми 500 доступными треками длительностью до 1800 с.
 
 `POST api/background` принимает:
 

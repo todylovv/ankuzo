@@ -46,7 +46,7 @@ function ArtArchive() {
             <span className="faceit-avatar"><span aria-hidden="true">{faceit.nickname.slice(0,1)}</span>{faceit.avatarUrl ? <img src={safeExternalUrl(faceit.avatarUrl)} alt={`Аватар ${faceit.nickname} в FACEIT`} width="64" height="64" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : null}</span>
             <span><strong>{faceit.nickname}</strong><small>FACEIT · {faceit.gameLabel} ↗</small></span>
           </a>
-          <div className="faceit-rank">{available('faceit') && faceit.level === 10 ? <img src="/art/faceit-level-10.png" alt="FACEIT, уровень 10" width="38" height="38" /> : <span className="rank-number">{metric(faceit.level,'faceit')}</span>}<span><strong>{metric(faceit.elo,'faceit')} <small>ELO</small></strong><small>Уровень {metric(faceit.level,'faceit')}</small></span></div>
+          <div className="faceit-rank">{available('faceit') && faceit.level === 10 ? <img src={`${import.meta.env.BASE_URL}art/faceit-level-10.png`} alt="FACEIT, уровень 10" width="38" height="38" /> : <span className="rank-number">{metric(faceit.level,'faceit')}</span>}<span><strong>{metric(faceit.elo,'faceit')} <small>ELO</small></strong><small>Уровень {metric(faceit.level,'faceit')}</small></span></div>
           <div className="faceit-seal" aria-hidden="true"><i /><span>♠</span><b>{available('faceit') ? faceit.level : '—'}</b><i /></div>
           <dl><div><dt>winrate</dt><dd>{metric(faceit.winRate,'faceit')}{available('faceit') ? '%' : ''}</dd></div><div><dt>K/D</dt><dd>{available('faceit') ? faceit.kd.toFixed(2) : '—'}</dd></div><div><dt>матчей</dt><dd>{metric(faceit.matches,'faceit')}</dd></div></dl>
           <p className="faceit-imprint" aria-hidden="true">COMPETITIVE RECORD <span>◆</span> 22</p>
@@ -172,7 +172,7 @@ function ArtArchive() {
       <canvas className="velvet-field" aria-hidden="true" /><div className="ambient" aria-hidden="true" /><div className="ghost" aria-hidden="true">22</div>
       <section className="scene entrance" id="view-home" aria-labelledby="home-title">
         <div className="hero-copy"><h1 id="home-title">Ankuzo<span>.</span></h1><p className="subtle">цифровой архив / игры / я</p><a className="outline" href="#games" data-jump="1">Смотреть архив <span>↗</span></a></div>
-        <img className="character" src="/art/character-display-v2.webp" alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" />
+        <img className="character" src={`${import.meta.env.BASE_URL}art/character-display-v2.webp`} alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" />
       </section>
       <section className="scene archive" id="view-games" tabIndex={-1} aria-labelledby="games-title">
         <div className="archive-copy"><h2 id="games-title">Моя <br />колода<span>.</span></h2><p className="subtle">{live.loading ? 'Загружаю библиотеку…' : recent ? 'Играл недавно · за 2 недели' : 'Из моей библиотеки'}</p><button className="outline" onClick={() => openArchive()}>Весь архив <span>↗</span></button></div>

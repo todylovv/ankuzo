@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ankuzo — переход</title>
+    <style>html,body{margin:0;background:#050506;color:#f2f0ef;font:14px/1.6 Arial,sans-serif}body{padding:24px}</style>
+    <script>
+      (function () {
+        // GitHub Pages serves project sites under /<repo>/ and uses 404.html for
+        // client-side routes. A custom root domain keeps the same routes at /.
+        var base = location.pathname.indexOf('/ankuzo/') === 0 ? '/ankuzo/' : '/';
+        var path = location.pathname.replace(/\/+$/, '');
+        if (/\/playstation$/.test(path)) {
+          location.replace(base + 'index.html?playstation=1' + location.search + location.hash);
+          return;
+        }
+        location.replace(base + 'index.html' + location.search + location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Открываем архив Ankuzo…</p>
+  </body>
+</html>

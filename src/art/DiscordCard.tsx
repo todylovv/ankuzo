@@ -8,7 +8,7 @@ const statusLabels = {
   online: 'В сети', idle: 'Не активен', dnd: 'Не беспокоить', offline: 'Не в сети', unknown: '',
 };
 
-const assets = '/art/discord/';
+const assets = `${import.meta.env.BASE_URL}art/discord/`;
 const cdn = 'https://cdn.discordapp.com';
 const knownMedia: Readonly<Record<string, string>> = {
   '/avatars/514852654552186880/bb8378990f84fc297b76327ca079be8a.webp': 'avatar.webp',

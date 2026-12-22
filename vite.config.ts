@@ -6,6 +6,12 @@ import { defineConfig, type Plugin } from "vite";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(rootDir, "public");
+const base = (() => {
+  const raw = (process.env.VITE_BASE || "/").trim() || "/";
+  if (/^https?:\/\//.test(raw)) return raw.endsWith("/") ? raw : `${raw}/`;
+  const rooted = raw.startsWith("/") ? raw : `/${raw}`;
+  return rooted.endsWith("/") ? rooted : `${rooted}/`;
+})();
 
 function existsInPublic(rel: string): boolean {
   return fs.existsSync(path.join(publicDir, rel));
@@ -56,6 +62,7 @@ function optionalAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base,
   plugins: [react(), optionalAssetsPlugin()],
   build: {
     rolldownOptions: {

@@ -118,7 +118,7 @@ test('DonationAlerts OAuth is private, one-use and Centrifugo only accepts own d
   assert.equal(h.follow.snapshot().events.length,1);assert.equal(h.follow.snapshot().events[0].donationText,'Привет!');
   const publicData=JSON.stringify(h.follow.snapshot()),status=await(await h.request('status')).json();
   for(const secret of ['DA_ACCESS_PRIVATE','DA_REFRESH_PRIVATE','DA_SOCKET_PRIVATE','DA_CHANNEL_PRIVATE','private@example.com']){assert.ok(!publicData.includes(secret));assert.ok(!JSON.stringify(status).includes(secret));}
-  assert.equal(status.donationalerts.connection,'connected');assert.equal(fs.statSync(path.join(h.directory,'donationalerts-private.json')).mode&0o777,0o600);
+  assert.equal(status.donationalerts.connection,'connected');if(process.platform!=='win32')assert.equal(fs.statSync(path.join(h.directory,'donationalerts-private.json')).mode&0o777,0o600);
   await h.request('donationalerts/disconnect',{});assert.equal((await(await h.request('status')).json()).donationalerts.account,null);
  }finally{await h.close();}
 });
