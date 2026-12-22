@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-22T13:56:15.027Z",
-  "lastSuccessfulAt": "2026-12-22T13:56:15.027Z",
-  "lastAttemptAt": "2026-12-22T13:56:15.027Z",
+  "updatedAt": "2026-12-22T23:10:48.443Z",
+  "lastSuccessfulAt": "2026-12-22T23:10:48.443Z",
+  "lastAttemptAt": "2026-12-22T23:10:48.443Z",
   "source": "api",
   "status": "available",
   "stats": {
-    "totalHours": 5543.2,
+    "totalHours": 5547.4,
     "totalGames": 227
   },
   "profiles": [
@@ -18,7 +18,7 @@
       "currentGameId": "",
       "profileUrl": "https://steamcommunity.com/profiles/76561199770575251/",
       "gameCount": 171,
-      "totalHours": 2123.8,
+      "totalHours": 2128,
       "games": [
         {
           "appId": 730,
@@ -63,6 +63,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/221100/16a985dfee9b093d76a0ffc4cf4c77ba20c2eb0d.jpg"
         },
         {
+          "appId": 1422450,
+          "name": "Deadlock",
+          "hours": 52.7,
+          "hours2w": 9.5,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1422450/f6da1420a173324d49bcd470fa3eee781ad0fa5e.jpg"
+        },
+        {
           "appId": 1938090,
           "name": "Call of Duty®",
           "hours": 51.3,
@@ -75,13 +82,6 @@
           "hours": 50.9,
           "hours2w": 0.1,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172470/8986dd626da56db5f3fe09bc1b8871739de8b00d.jpg"
-        },
-        {
-          "appId": 1422450,
-          "name": "Deadlock",
-          "hours": 48.5,
-          "hours2w": 5.3,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1422450/f6da1420a173324d49bcd470fa3eee781ad0fa5e.jpg"
         },
         {
           "appId": 289070,
@@ -416,7 +416,7 @@
           "appId": 4940750,
           "name": "Vealo - Clean Desktop",
           "hours": 2.4,
-          "hours2w": 1.4,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4940750/7a421810271d9642fc38f5ad192750cebb8fe41b.jpg"
         },
         {
@@ -1823,11 +1823,11 @@
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/221100/16a985dfee9b093d76a0ffc4cf4c77ba20c2eb0d.jpg"
     },
     {
-      "appId": 1938090,
-      "name": "Call of Duty®",
-      "hours": 51.3,
-      "hours2w": 0,
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1938090/8eaf32220060344996cbf11f697a4f4be943e5f3.jpg"
+      "appId": 1422450,
+      "name": "Deadlock",
+      "hours": 52.7,
+      "hours2w": 9.5,
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1422450/f6da1420a173324d49bcd470fa3eee781ad0fa5e.jpg"
     }
   ],
   "art": {
@@ -1869,9 +1869,9 @@
     "739630": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/c227a2855aba60f3657bc0c3a46515b8c41fb2b6/header.jpg?t=1796737201",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/59dae9ceff1db372fe9b0f7f19c0e8bddce11c46/ss_59dae9ceff1db372fe9b0f7f19c0e8bddce11c46.1920x1080.jpg?t=1796737201",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/0268c77668d5643d3f2c19e67e92e252fdfe6c7f/capsule_184x69.jpg?t=1796737201"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/9f617245bf09c19f65607dcba43c7805f636c223/header_alt_assets_16.jpg?t=1797955639",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/59dae9ceff1db372fe9b0f7f19c0e8bddce11c46/ss_59dae9ceff1db372fe9b0f7f19c0e8bddce11c46.1920x1080.jpg?t=1797955639",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/4814771240d5cf6b531ba43a0c40baa590f03f92/capsule_184x69_alt_assets_16.jpg?t=1797955639"
     },
     "1172470": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/library_hero.jpg",
@@ -1922,13 +1922,6 @@
       "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/ss_f64a1140651ff5af30eb63bb6e5b41753d00a98e.1920x1080.jpg?t=1793287496",
       "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/f98586104479ed55cdb3de18c42b0dc6120691fe/capsule_184x69.jpg?t=1793287496"
     },
-    "1938090": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/23af6cf41e2d09620caa07700a4cb3288dbcbaa8/header.jpg?t=1797617946",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/ee5f6b6aebe4dc9e86b49c4e309d361b132df308/ss_ee5f6b6aebe4dc9e86b49c4e309d361b132df308.1920x1080.jpg?t=1797617946",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/0ac3cc02398b9db61c8db4fef2e3e1b4b8b66e4b/capsule_184x69.jpg?t=1797617946"
-    },
     "2073620": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/library_600x900.jpg",
@@ -1942,13 +1935,6 @@
       "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/header.jpg?t=1780282746",
       "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/4caad38e0abc643fc2723b00aa70429fac2e5d16/ss_4caad38e0abc643fc2723b00aa70429fac2e5d16.1920x1080.jpg?t=1780282746",
       "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/dcc2e9cc8d5c08bae8b72bc266592434ecd24425/capsule_184x69.jpg?t=1780282746"
-    },
-    "4940750": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/17d73b910051747a866c06d01449294af82597fd/header.jpg?t=1792980622",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/f8c9c95eb08a0765014c67f6e80611da4559533b/ss_f8c9c95eb08a0765014c67f6e80611da4559533b.1920x1080.jpg?t=1792980622",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/ed4b30e26a848bee6172588482cc6f38fd269afc/capsule_184x69.jpg?t=1792980622"
     }
   }
 }
