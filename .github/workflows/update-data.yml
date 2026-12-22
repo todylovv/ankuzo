@@ -1,0 +1,64 @@
+name: Update public snapshots
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    paths:
+      - '.github/workflows/update-data.yml'
+      - 'scripts/update-data.js'
+      - 'scripts/faceit-seasons.js'
+      - 'scripts/discord-profile.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-public-snapshots
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PSN updater dependency
+        run: npm install --no-save --package-lock=false --ignore-scripts psn-api@2.18.0
+      - name: Refresh available snapshots
+        env:
+          STEAM_KEY: ${{ secrets.STEAM_KEY }}
+          PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
+          PSN_ONLINE_ID: ankkui
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY || secrets.FACEIT_KEY }}
+          DISCORD_USER_ID: 514852654552186880
+        run: |
+          set -e
+          node scripts/update-data.js --only Discord
+          if [ -n "$STEAM_KEY" ]; then node scripts/update-data.js --only Steam; fi
+          if [ -n "$FACEIT_API_KEY" ]; then node scripts/update-data.js --only Faceit; fi
+          if [ -n "$PSN_NPSSO" ]; then node scripts/update-data.js --only PlayStation; fi
+      - name: Commit available refreshed snapshots
+        run: |
+          set -e
+          files=(public/data/steam.json public/data/faceit.json public/data/psn.json public/data/discord.json)
+          changed=()
+          for file in "${files[@]}"; do
+            if node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); process.exit(d.status==='available'?0:1)" "$file"; then
+              if ! git diff --quiet -- "$file"; then changed+=("$file"); fi
+            fi
+          done
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo 'No available snapshot changes to commit'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "${changed[@]}"
+          git commit -m 'Refresh public snapshots'
+          git push
