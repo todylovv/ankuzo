@@ -542,11 +542,13 @@ for (const source of selected) {
   try {
     await source.update();
     console.log(`${source.label}: safe snapshot prepared`);
-  } catch {
+  } catch (error) {
     unavailableCount += 1;
     const fallback = await readFallback(source.file, {});
     await writeJson(source.file, unavailable(fallback));
-    console.warn(`${source.label}: unavailable; previous safe snapshot preserved`);
+    const message = error instanceof Error ? error.message : "";
+    const reason = /^Request failed with status \d+$/.test(message) ? message : "request failed";
+    console.warn(`${source.label}: unavailable (${reason}); previous safe snapshot preserved`);
   }
 }
 
