@@ -1,43 +1,43 @@
 {
-  "updatedAt": "2026-10-08T07:09:53.059Z",
-  "lastSuccessfulAt": "2026-10-08T07:09:53.059Z",
-  "lastAttemptAt": "2026-10-08T07:09:53.059Z",
+  "updatedAt": "2026-12-22T13:56:15.027Z",
+  "lastSuccessfulAt": "2026-12-22T13:56:15.027Z",
+  "lastAttemptAt": "2026-12-22T13:56:15.027Z",
   "source": "api",
   "status": "available",
   "stats": {
-    "totalHours": 5276.6,
-    "totalGames": 215
+    "totalHours": 5543.2,
+    "totalGames": 227
   },
   "profiles": [
     {
       "steamId": "76561199770575251",
       "nickname": "b1",
-      "avatarUrl": "https://avatars.steamstatic.com/4e4f820562c8a569908593a034950a4b9994d125_full.jpg",
-      "online": true,
+      "avatarUrl": "https://avatars.steamstatic.com/fd1afcb88a49cff18945016fd9a78ea00fbd0581_full.jpg",
+      "online": false,
       "currentGame": "",
       "currentGameId": "",
       "profileUrl": "https://steamcommunity.com/profiles/76561199770575251/",
-      "gameCount": 159,
-      "totalHours": 1862.4,
+      "gameCount": 171,
+      "totalHours": 2123.8,
       "games": [
         {
           "appId": 730,
           "name": "Counter-Strike 2",
-          "hours": 855.4,
-          "hours2w": 7.4,
+          "hours": 985.1,
+          "hours2w": 1.7,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/730/8dbc71957312bbd3baea65848b545be9eae2a355.jpg"
         },
         {
           "appId": 2073620,
           "name": "Arena Breakout: Infinite",
-          "hours": 168.9,
-          "hours2w": 31.5,
+          "hours": 181,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2073620/3c3cb9ae001821040f4a5c255bc577fb0143dadd.jpg"
         },
         {
           "appId": 1172620,
           "name": "Sea of Thieves",
-          "hours": 98.4,
+          "hours": 100.7,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172620/f95f362708fc326511c5d86566c447ee625bf776.jpg"
         },
@@ -51,7 +51,7 @@
         {
           "appId": 1808500,
           "name": "ARC Raiders",
-          "hours": 67.7,
+          "hours": 70.4,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1808500/c284e73b6f3321864805d66f99924a0da9f0b219.jpg"
         },
@@ -72,16 +72,44 @@
         {
           "appId": 1172470,
           "name": "Apex Legends",
-          "hours": 50.1,
-          "hours2w": 0,
+          "hours": 50.9,
+          "hours2w": 0.1,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172470/8986dd626da56db5f3fe09bc1b8871739de8b00d.jpg"
+        },
+        {
+          "appId": 1422450,
+          "name": "Deadlock",
+          "hours": 48.5,
+          "hours2w": 5.3,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1422450/f6da1420a173324d49bcd470fa3eee781ad0fa5e.jpg"
         },
         {
           "appId": 289070,
           "name": "Sid Meier's Civilization VI",
-          "hours": 34.2,
+          "hours": 38.8,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/289070/9dc914132fec244adcede62fb8e7524a72a7398c.jpg"
+        },
+        {
+          "appId": 526870,
+          "name": "Satisfactory",
+          "hours": 29.1,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/526870/ee3406fe5ec813b1987ad67e37e5cd6fb4f620e6.jpg"
+        },
+        {
+          "appId": 4935510,
+          "name": "Cellar Keeper",
+          "hours": 27.6,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4935510/8315ab443c4761dc6c13bd483f94887883dacb48.jpg"
+        },
+        {
+          "appId": 323190,
+          "name": "Frostpunk",
+          "hours": 24.3,
+          "hours2w": 10.5,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/323190/0561084dfe24c469c905fe0681da82aa31102836.jpg"
         },
         {
           "appId": 252490,
@@ -89,13 +117,6 @@
           "hours": 23.2,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/252490/820be4782639f9c4b64fa3ca7e6c26a95ae4fd1c.jpg"
-        },
-        {
-          "appId": 526870,
-          "name": "Satisfactory",
-          "hours": 23.2,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/526870/ee3406fe5ec813b1987ad67e37e5cd6fb4f620e6.jpg"
         },
         {
           "appId": 578080,
@@ -133,13 +154,6 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2357570/da42bd294c941d5947b1bc2c2b2efa1313d36a91.jpg"
         },
         {
-          "appId": 323190,
-          "name": "Frostpunk",
-          "hours": 13.8,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/323190/0561084dfe24c469c905fe0681da82aa31102836.jpg"
-        },
-        {
           "appId": 250900,
           "name": "The Binding of Isaac: Rebirth",
           "hours": 12.9,
@@ -154,6 +168,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3527290/b3a992fd5991bd2f4c956d58e062b0ce2988d6cd.jpg"
         },
         {
+          "appId": 3949040,
+          "name": "RV There Yet?",
+          "hours": 12.5,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3949040/cd01f1daaaa3fb022e9913dc2d66a23c5091b5d5.jpg"
+        },
+        {
           "appId": 2231380,
           "name": "Ghost Recon Breakpoint",
           "hours": 12.2,
@@ -163,16 +184,9 @@
         {
           "appId": 1818450,
           "name": "STALZONE",
-          "hours": 10.6,
-          "hours2w": 0,
+          "hours": 10.9,
+          "hours2w": 0.3,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1818450/8265f15e66aa2ee0bc0dbf0b96ba3911475239ea.jpg"
-        },
-        {
-          "appId": 3949040,
-          "name": "RV There Yet?",
-          "hours": 10.4,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3949040/cd01f1daaaa3fb022e9913dc2d66a23c5091b5d5.jpg"
         },
         {
           "appId": 3164500,
@@ -194,13 +208,6 @@
           "hours": 7.4,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1966720/80d2453285274e4723c884a671cdd3f8fe2f766f.jpg"
-        },
-        {
-          "appId": 4935510,
-          "name": "Cellar Keeper",
-          "hours": 6.5,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4935510/8315ab443c4761dc6c13bd483f94887883dacb48.jpg"
         },
         {
           "appId": 594650,
@@ -234,7 +241,7 @@
           "appId": 1304930,
           "name": "The Outlast Trials",
           "hours": 5.3,
-          "hours2w": 3.5,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1304930/159a7d66ffd179c920eefe07392e6a261e899965.jpg"
         },
         {
@@ -243,6 +250,13 @@
           "hours": 5.2,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/534380/4036cc941abaeeed5ee8bd433ca69388723f7f19.jpg"
+        },
+        {
+          "appId": 1517290,
+          "name": "Battlefield™ 2042",
+          "hours": 5,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1517290/dc805cd05c36a1b26f4eb57b64301e6708e20776.jpg"
         },
         {
           "appId": 2073850,
@@ -276,22 +290,29 @@
           "appId": 2507950,
           "name": "Delta Force",
           "hours": 4,
-          "hours2w": 3.5,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2507950/52bc6c4bf0c232cf30d66eb3d1638bf099bc6061.jpg"
         },
         {
           "appId": 431960,
           "name": "Wallpaper Engine",
           "hours": 3.9,
-          "hours2w": 1.1,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/431960/72edaed9d748c6cf7397ffb1c83f0b837b9ebd9d.jpg"
+        },
+        {
+          "appId": 518790,
+          "name": "theHunter: Call of the Wild™",
+          "hours": 3.9,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/518790/8cd121cb62c8f98019ed333716657449c8da2b81.jpg"
         },
         {
           "appId": 2807960,
           "name": "Battlefield™ 6",
           "hours": 3.7,
           "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2807960/195cfd006af0fc4ab13b35bbb0c1a4f46416d303.jpg"
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2807960/3059e94fb89816fe1929a238ac2b55e8be348408.jpg"
         },
         {
           "appId": 3326230,
@@ -357,13 +378,6 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/322330/a80aa6cff8eebc1cbc18c367d9ab063e1553b0ee.jpg"
         },
         {
-          "appId": 1517290,
-          "name": "Battlefield™ 2042",
-          "hours": 2.8,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1517290/dc805cd05c36a1b26f4eb57b64301e6708e20776.jpg"
-        },
-        {
           "appId": 2625420,
           "name": "Drive Beyond Horizons",
           "hours": 2.8,
@@ -399,6 +413,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2767030/839b4712925b95702ca56e0c4d399adf54f4d617.jpg"
         },
         {
+          "appId": 4940750,
+          "name": "Vealo - Clean Desktop",
+          "hours": 2.4,
+          "hours2w": 1.4,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4940750/7a421810271d9642fc38f5ad192750cebb8fe41b.jpg"
+        },
+        {
           "appId": 359550,
           "name": "Tom Clancy's Rainbow Six Siege",
           "hours": 2.3,
@@ -408,8 +429,8 @@
         {
           "appId": 1149460,
           "name": "Icarus",
-          "hours": 2.2,
-          "hours2w": 2.2,
+          "hours": 2.3,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1149460/3600ab7fb8dbc0898116ea1c0365de4f6d285d5a.jpg"
         },
         {
@@ -418,6 +439,20 @@
           "hours": 2.2,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3564740/531ce29af277670c3aedc30d3b0bef92ee1b18c4.jpg"
+        },
+        {
+          "appId": 4262460,
+          "name": "ROB RUN",
+          "hours": 2.1,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4262460/6925066dc70cf9453455a8c1db9539521a116f63.jpg"
+        },
+        {
+          "appId": 2141730,
+          "name": "Backrooms: Escape Together",
+          "hours": 2,
+          "hours2w": 1.2,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2141730/d4b430f9594dcad772f320fe8792b2c94cf99e06.jpg"
         },
         {
           "appId": 2794590,
@@ -434,11 +469,25 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/414700/f336155a1714d0d413dea897f63ef19ee1f7cf21.jpg"
         },
         {
+          "appId": 548430,
+          "name": "Deep Rock Galactic",
+          "hours": 1.9,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/548430/e033e23c29a192a17c16a7645a2b423ac64ff447.jpg"
+        },
+        {
           "appId": 304930,
           "name": "Unturned",
           "hours": 1.8,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/304930/e18009fb628b35953826efe47dc3be556b689f4c.jpg"
+        },
+        {
+          "appId": 386180,
+          "name": "Crossout Remastered",
+          "hours": 1.8,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/386180/e918b17b3cac48c661c6c885adef16467036a5e7.jpg"
         },
         {
           "appId": 2208920,
@@ -462,6 +511,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg"
         },
         {
+          "appId": 1341290,
+          "name": "We Were Here Forever",
+          "hours": 1.5,
+          "hours2w": 1.5,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1341290/a62e86221fc8e49864d779833460dcf9114fd433.jpg"
+        },
+        {
           "appId": 2369390,
           "name": "Far Cry 6",
           "hours": 1.5,
@@ -476,6 +532,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2827200/ce0fd329bf46fe88b8c617d833473c48edcb1823.jpg"
         },
         {
+          "appId": 1850570,
+          "name": "DEATH STRANDING DIRECTOR'S CUT",
+          "hours": 1.4,
+          "hours2w": 1.3,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1850570/dd1abd2566c95d1e89408570719657a663591f8f.jpg"
+        },
+        {
           "appId": 550,
           "name": "Left 4 Dead 2",
           "hours": 1.3,
@@ -486,7 +549,7 @@
           "appId": 397540,
           "name": "Borderlands 3",
           "hours": 1.3,
-          "hours2w": 1.3,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/397540/0ac7b8d98fad581f65b0533bbce63bf953d743ac.jpg"
         },
         {
@@ -495,13 +558,6 @@
           "hours": 1.3,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/648800/6a9ae357c4133b1b631b520edd25b1974f3afb68.jpg"
-        },
-        {
-          "appId": 1422450,
-          "name": "Deadlock",
-          "hours": 1.3,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1422450/f6da1420a173324d49bcd470fa3eee781ad0fa5e.jpg"
         },
         {
           "appId": 236390,
@@ -518,11 +574,25 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2138720/fe863eabc2365b3a7bce66297d95f843867cc483.jpg"
         },
         {
+          "appId": 3892270,
+          "name": "Gamble With Your Friends",
+          "hours": 1.2,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3892270/620adde61e9a7003f375bb5979fadde34eafa9d6.jpg"
+        },
+        {
           "appId": 230410,
           "name": "Warframe",
           "hours": 1,
-          "hours2w": 1,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/230410/22064646470f4c53388ba87774c7ac10f0a91ffa.jpg"
+        },
+        {
+          "appId": 4992070,
+          "name": "Sort Them Ducks",
+          "hours": 0.9,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4992070/65ff48a1bc908e8d3f9bb63584b2c0e126c87720.jpg"
         },
         {
           "appId": 105600,
@@ -537,6 +607,13 @@
           "hours": 0.8,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286690/353ea01a045c084215bca95519808eaa7319ce0c.jpg"
+        },
+        {
+          "appId": 2139460,
+          "name": "Once Human",
+          "hours": 0.8,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2139460/e1c29227c162232120c15edcf282df61ee35f091.jpg"
         },
         {
           "appId": 2695940,
@@ -581,24 +658,17 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/703080/68c7a610498955f547b0ece0aff081d23f2025b5.jpg"
         },
         {
-          "appId": 548430,
-          "name": "Deep Rock Galactic",
-          "hours": 0.4,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/548430/e033e23c29a192a17c16a7645a2b423ac64ff447.jpg"
-        },
-        {
           "appId": 714010,
           "name": "Aimlabs",
           "hours": 0.4,
           "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/714010/15347de11efc127539c388e585af9e92d10d5189.jpg"
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/714010/7f3b535e80a43dc0baadd4258d4b38c34c845f0c.jpg"
         },
         {
           "appId": 934700,
           "name": "Dead Island 2",
           "hours": 0.4,
-          "hours2w": 0.4,
+          "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/934700/07025c2a5e629a7a8200d7b2f736f2529c6d1b17.jpg"
         },
         {
@@ -607,6 +677,13 @@
           "hours": 0.4,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1326470/bd28fe592b339cff5a3eef743f31e3166c984c68.jpg"
+        },
+        {
+          "appId": 2221490,
+          "name": "Tom Clancy's The Division 2",
+          "hours": 0.4,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2221490/415d18aa79e74e33b58406d721110e6ef836fb14.jpg"
         },
         {
           "appId": 1557740,
@@ -644,13 +721,6 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/613100/4ab6e7c49f3f0c063dfe08ab85038c979301f6dd.jpg"
         },
         {
-          "appId": 1850570,
-          "name": "DEATH STRANDING DIRECTOR'S CUT",
-          "hours": 0.1,
-          "hours2w": 0.1,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1850570/dd1abd2566c95d1e89408570719657a663591f8f.jpg"
-        },
-        {
           "appId": 500,
           "name": "Left 4 Dead",
           "hours": 0,
@@ -666,7 +736,7 @@
         },
         {
           "appId": 7670,
-          "name": "BioShock",
+          "name": "BioShock (2007)",
           "hours": 0,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/7670/9a7c9f640a76e6a32592277dbbc36a0f6da05372.jpg"
@@ -740,6 +810,13 @@
           "hours": 0,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/202750/313aabf37ed0b521ad969d3fe21768d31300f1ca.jpg"
+        },
+        {
+          "appId": 204450,
+          "name": "Call of Juarez Gunslinger",
+          "hours": 0,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/204450/b9a00d132852719cd6e6c2be3f3d0fdf669ed7ce.jpg"
         },
         {
           "appId": 207610,
@@ -882,13 +959,6 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/503560/823158b3e81e69f1fb9c355c86f05655575e6317.jpg"
         },
         {
-          "appId": 518790,
-          "name": "theHunter: Call of the Wild™",
-          "hours": 0,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/518790/8cd121cb62c8f98019ed333716657449c8da2b81.jpg"
-        },
-        {
           "appId": 536220,
           "name": "The Walking Dead: A New Frontier",
           "hours": 0,
@@ -910,6 +980,13 @@
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/582660/bf5ccace0a692720984827bf042143d0d4b28a42.jpg"
         },
         {
+          "appId": 612880,
+          "name": "Wolfenstein II: The New Colossus",
+          "hours": 0,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/612880/fd5c894c47b49a7d5e46e7ed60d6f1fdf60d210d.jpg"
+        },
+        {
           "appId": 623990,
           "name": "Tom Clancy's Rainbow Six Siege - Test Server",
           "hours": 0,
@@ -929,6 +1006,13 @@
           "hours": 0,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/646910/c627b2fa24d61b4042afbd2b183f49b9ca59bc45.jpg"
+        },
+        {
+          "appId": 668580,
+          "name": "Atomic Heart",
+          "hours": 0,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/668580/2a9828aaf232ea5c4b2575212786c62166306390.jpg"
         },
         {
           "appId": 700580,
@@ -1006,6 +1090,13 @@
           "hours": 0,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1088850/8aec558b5e9c3aa185869d438f78200a2d4bf885.jpg"
+        },
+        {
+          "appId": 1091500,
+          "name": "Cyberpunk 2077",
+          "hours": 0,
+          "hours2w": 0,
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1091500/6897c3848f3e0350d512f59d5bae174a1e3739f9.jpg"
         },
         {
           "appId": 1110910,
@@ -1096,7 +1187,7 @@
           "name": "Buckshot Roulette",
           "hours": 0,
           "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2835570/81779afdc4209795d9ccf7948514b9a227acf601.jpg"
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2835570/b813298efcd6e936076f721365f20b192fbbe556.jpg"
         },
         {
           "appId": 2881650,
@@ -1125,13 +1216,6 @@
           "hours": 0,
           "hours2w": 0,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3432970/70ff37ff1627bc7fe2b24629dda158da59478262.jpg"
-        },
-        {
-          "appId": 3892270,
-          "name": "Gamble With Your Friends",
-          "hours": 0,
-          "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3892270/620adde61e9a7003f375bb5979fadde34eafa9d6.jpg"
         }
       ]
     },
@@ -1144,20 +1228,20 @@
       "currentGameId": "",
       "profileUrl": "https://steamcommunity.com/profiles/76561198165374024/",
       "gameCount": 75,
-      "totalHours": 3414.2,
+      "totalHours": 3419.4,
       "games": [
         {
           "appId": 730,
           "name": "Counter-Strike 2",
-          "hours": 2442.8,
-          "hours2w": 0,
+          "hours": 2443.7,
+          "hours2w": 0.8,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/730/8dbc71957312bbd3baea65848b545be9eae2a355.jpg"
         },
         {
           "appId": 1172470,
           "name": "Apex Legends",
-          "hours": 487.3,
-          "hours2w": 0,
+          "hours": 491.6,
+          "hours2w": 1.1,
           "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172470/8986dd626da56db5f3fe09bc1b8871739de8b00d.jpg"
         },
         {
@@ -1333,7 +1417,7 @@
           "name": "Pixel Strike 3D",
           "hours": 1.5,
           "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/915320/29a0ac3b8ee0428851469a16cf0b693c3504c3c7.jpg"
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/915320/ea6e2f29dbc357908eaeb1df8117561f2c12ef88.jpg"
         },
         {
           "appId": 1222670,
@@ -1424,7 +1508,7 @@
           "name": "Aimlabs",
           "hours": 0.4,
           "hours2w": 0,
-          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/714010/15347de11efc127539c388e585af9e92d10d5189.jpg"
+          "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/714010/7f3b535e80a43dc0baadd4258d4b38c34c845f0c.jpg"
         },
         {
           "appId": 761890,
@@ -1678,15 +1762,15 @@
     {
       "appId": 730,
       "name": "Counter-Strike 2",
-      "hours": 3298.2000000000003,
-      "hours2w": 7.4,
+      "hours": 3428.7999999999997,
+      "hours2w": 2.5,
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/730/8dbc71957312bbd3baea65848b545be9eae2a355.jpg"
     },
     {
       "appId": 1172470,
       "name": "Apex Legends",
-      "hours": 537.4,
-      "hours2w": 0,
+      "hours": 542.5,
+      "hours2w": 1.2000000000000002,
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172470/8986dd626da56db5f3fe09bc1b8871739de8b00d.jpg"
     },
     {
@@ -1699,14 +1783,14 @@
     {
       "appId": 2073620,
       "name": "Arena Breakout: Infinite",
-      "hours": 168.9,
-      "hours2w": 31.5,
+      "hours": 181,
+      "hours2w": 0,
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2073620/3c3cb9ae001821040f4a5c255bc577fb0143dadd.jpg"
     },
     {
       "appId": 1172620,
       "name": "Sea of Thieves",
-      "hours": 98.4,
+      "hours": 100.7,
       "hours2w": 0,
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1172620/f95f362708fc326511c5d86566c447ee625bf776.jpg"
     },
@@ -1727,7 +1811,7 @@
     {
       "appId": 1808500,
       "name": "ARC Raiders",
-      "hours": 67.7,
+      "hours": 70.4,
       "hours2w": 0,
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1808500/c284e73b6f3321864805d66f99924a0da9f0b219.jpg"
     },
@@ -1750,44 +1834,30 @@
     "730": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg?t=1789251637",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0/ss_9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0.1920x1080.jpg?t=1789251637",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/942c04efaa5bc87afb6f2a97dbf17ac614c8a84d/capsule_184x69.jpg?t=1789251637"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg?t=1793054556",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0/ss_9c8b8fd6ebb2c84a1c38541369e6c05db7f1fbe0.1920x1080.jpg?t=1793054556",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/942c04efaa5bc87afb6f2a97dbf17ac614c8a84d/capsule_184x69.jpg?t=1793054556"
     },
     "221100": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/header.jpg?t=1789982846",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/ss_bf0e5d5538d95a1cb943a7963489ba4df2782942.1920x1080.jpg?t=1789982846",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/capsule_184x69.jpg?t=1789982846"
-    },
-    "230410": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/1a3e7c2a05ce4e5cad5ac4c7e858cf5b0934704e/header.jpg?t=1790176468",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_2e4077f215eccde84171a4b8e0f2bc8a3264c776.1920x1080.jpg?t=1790176468",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/61226446133ca3229607bbc1b5cd386a85b7902c/capsule_184x69.jpg?t=1790176468"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/header.jpg?t=1792059745",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/ss_bf0e5d5538d95a1cb943a7963489ba4df2782942.1920x1080.jpg?t=1792059745",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221100/capsule_184x69.jpg?t=1792059745"
     },
     "252950": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/3abd9ab079c8896a4762dbe34a853d89b7f704df/header_alt_assets_17.jpg?t=1791210513",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/4fa01c320d22f31d78fd9fcb27dbd3bd8871b903/ss_4fa01c320d22f31d78fd9fcb27dbd3bd8871b903.1920x1080.jpg?t=1791210513",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/cb96e5338e74348cfc4640bc56f7bce313fcf7c3/capsule_184x69_alt_assets_17.jpg?t=1791210513"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/f7e14a6463d87a6820d25cdaff177b7ffe459dfc/header_alt_assets_18.jpg?t=1797529800",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/4fa01c320d22f31d78fd9fcb27dbd3bd8871b903/ss_4fa01c320d22f31d78fd9fcb27dbd3bd8871b903.1920x1080.jpg?t=1797529800",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/11bad46f52b2036e22dce28f036ff02e1979dbaa/capsule_184x69_alt_assets_18.jpg?t=1797529800"
     },
-    "397540": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/header.jpg?t=1750802377",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_9868ee40f39749a4c8222502cf86525ee32c1bef.1920x1080.jpg?t=1750802377",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/capsule_184x69.jpg?t=1750802377"
-    },
-    "431960": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/header.jpg?t=1779452230",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/ss_5aec3335b1ae2300aa91da990d7e24541ddcf68d.1920x1080.jpg?t=1779452230",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/capsule_184x69.jpg?t=1779452230"
+    "323190": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/abcd2bf3c275092d637d7dd98e0061dbdd2fd2da/header.jpg?t=1796730944",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/ss_98f6b65baef49d0557a04aa701c1b72b66b33c55.1920x1080.jpg?t=1796730944",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/45bfdc7f6b60b2acab44cc96c488f938219c42fd/capsule_184x69.jpg?t=1796730944"
     },
     "629520": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/629520/library_hero.jpg",
@@ -1799,79 +1869,86 @@
     "739630": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/c227a2855aba60f3657bc0c3a46515b8c41fb2b6/header.jpg?t=1789487643",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/ec30a770064ea10c2bcfb1b3002a3dbd086be516/ss_ec30a770064ea10c2bcfb1b3002a3dbd086be516.1920x1080.jpg?t=1789487643",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/0268c77668d5643d3f2c19e67e92e252fdfe6c7f/capsule_184x69.jpg?t=1789487643"
-    },
-    "934700": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/934700/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/934700/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/934700/header.jpg?t=1790170542",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/934700/ss_d0ac6f8e16e69a331d848b879f6a2384f4cd8acd.1920x1080.jpg?t=1790170542",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/934700/a247bbfb249b71dfed4d6e582e5bea2b1dbd4358/capsule_184x69.jpg?t=1790170542"
-    },
-    "1149460": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149460/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149460/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149460/header.jpg?t=1784744651",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149460/ss_71323ca651735d89764fa9e62c5d1756a9b64d4f.1920x1080.jpg?t=1784744651",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149460/capsule_184x69.jpg?t=1784744651"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/c227a2855aba60f3657bc0c3a46515b8c41fb2b6/header.jpg?t=1796737201",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/59dae9ceff1db372fe9b0f7f19c0e8bddce11c46/ss_59dae9ceff1db372fe9b0f7f19c0e8bddce11c46.1920x1080.jpg?t=1796737201",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/0268c77668d5643d3f2c19e67e92e252fdfe6c7f/capsule_184x69.jpg?t=1796737201"
     },
     "1172470": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/60fcaedb88ccf94df30281533d828b86c6ffb9b6/header_alt_assets_5.jpg?t=1790164440",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/3fc2dfcf0e8d7d7202a3ca32ae26c7afaec723e2/ss_3fc2dfcf0e8d7d7202a3ca32ae26c7afaec723e2.1920x1080.jpg?t=1790164440",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/0132a533f4429b907ba767a30215723170baa7c9/capsule_184x69_alt_assets_5.jpg?t=1790164440"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/4219c147f1e094297c726d537518babba7f3ae2d/header.jpg?t=1794958367",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/61bab081f3fdc1373da42fa962497ed2ea760890/ss_61bab081f3fdc1373da42fa962497ed2ea760890.1920x1080.jpg?t=1794958367",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/9fbf2ae1cf580d02297a15b2bc9bf3f5b4ad7701/capsule_184x69.jpg?t=1794958367"
     },
     "1172620": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/579c6d544424019a032f4add98e8f923925c1cef/header.jpg?t=1789650456",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/ss_ec623c77d75dfa098c622b547b1ab21ad4cae0a8.1920x1080.jpg?t=1789650456",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/5d210ce2851af775943157ce7e97dc5fc27e1d9d/capsule_184x69.jpg?t=1789650456"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/579c6d544424019a032f4add98e8f923925c1cef/header.jpg?t=1793617680",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/ss_ec623c77d75dfa098c622b547b1ab21ad4cae0a8.1920x1080.jpg?t=1793617680",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/5d210ce2851af775943157ce7e97dc5fc27e1d9d/capsule_184x69.jpg?t=1793617680"
     },
-    "1304930": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/65fbdba4ad0f1a7ed7a362a086c87042fa40fadc/header_alt_assets_3.jpg?t=1784123708",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/ss_dcf2a8284d687f9319ac91a02b534dc91971754c.1920x1080.jpg?t=1784123708",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/115ccc74cf2a3951184659a5f953c8db1a48e499/capsule_184x69_alt_assets_3.jpg?t=1784123708"
+    "1341290": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/header.jpg?t=1792416577",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/ss_1d11524ae8bd060494a77a5a9de467898af38337.1920x1080.jpg?t=1792416577",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/7176c2e34530b2d6996fbf000c87cae669f1d420/capsule_184x69.jpg?t=1792416577"
+    },
+    "1422450": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/aa249c5e8cc8f90941bd1dbdc311773cd1afe065/header.jpg?t=1790716179",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/fa25560cf85debe669f5d4acd76cf81b0943019b/ss_fa25560cf85debe669f5d4acd76cf81b0943019b.1920x1080.jpg?t=1790716179",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/88b400eca727f0547232b49b3e62827f07900c77/capsule_184x69.jpg?t=1790716179"
     },
     "1808500": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/04baafaf64a5aa5f46ecda5d71889a4848dc0628/header.jpg?t=1791401542",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/1763664f3ea80080867eafa751685b7feec950c8/ss_1763664f3ea80080867eafa751685b7feec950c8.1920x1080.jpg?t=1791401542",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/542a243d39bd7ed791359be9e96c82f419b81475/capsule_184x69.jpg?t=1791401542"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/04baafaf64a5aa5f46ecda5d71889a4848dc0628/header.jpg?t=1796894673",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/1763664f3ea80080867eafa751685b7feec950c8/ss_1763664f3ea80080867eafa751685b7feec950c8.1920x1080.jpg?t=1796894673",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/542a243d39bd7ed791359be9e96c82f419b81475/capsule_184x69.jpg?t=1796894673"
+    },
+    "1818450": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1818450/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1818450/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1818450/03ac3c6b881ac2c344fb465bfec8a707d24f33a9/header.jpg?t=1797021203",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1818450/39def7a64e5c7e2376c9dc3c59e3daf7953cbe2e/ss_39def7a64e5c7e2376c9dc3c59e3daf7953cbe2e.1920x1080.jpg?t=1797021203",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1818450/fd1772050e65effa6ec4d0dc698c41617b46042d/capsule_184x69.jpg?t=1797021203"
     },
     "1850570": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/header.jpg?t=1773400635",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/ss_f64a1140651ff5af30eb63bb6e5b41753d00a98e.1920x1080.jpg?t=1773400635",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/f98586104479ed55cdb3de18c42b0dc6120691fe/capsule_184x69.jpg?t=1773400635"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/header.jpg?t=1793287496",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/ss_f64a1140651ff5af30eb63bb6e5b41753d00a98e.1920x1080.jpg?t=1793287496",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/f98586104479ed55cdb3de18c42b0dc6120691fe/capsule_184x69.jpg?t=1793287496"
     },
     "1938090": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/23af6cf41e2d09620caa07700a4cb3288dbcbaa8/header.jpg?t=1790698535",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/ee5f6b6aebe4dc9e86b49c4e309d361b132df308/ss_ee5f6b6aebe4dc9e86b49c4e309d361b132df308.1920x1080.jpg?t=1790698535",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/0ac3cc02398b9db61c8db4fef2e3e1b4b8b66e4b/capsule_184x69.jpg?t=1790698535"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/23af6cf41e2d09620caa07700a4cb3288dbcbaa8/header.jpg?t=1797617946",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/ee5f6b6aebe4dc9e86b49c4e309d361b132df308/ss_ee5f6b6aebe4dc9e86b49c4e309d361b132df308.1920x1080.jpg?t=1797617946",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/0ac3cc02398b9db61c8db4fef2e3e1b4b8b66e4b/capsule_184x69.jpg?t=1797617946"
     },
     "2073620": {
       "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/library_hero.jpg",
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/eccc13f9398a6af599a78ec7a437d6540f43a3c5/header.jpg?t=1789712295",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/b992207904414c33d7870b7e4f1ab751ff91f4da/ss_b992207904414c33d7870b7e4f1ab751ff91f4da.1920x1080.jpg?t=1789712295",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/4d7e3b2a565f2606a0a95494e064664b6d6e6949/capsule_184x69.jpg?t=1789712295"
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/eccc13f9398a6af599a78ec7a437d6540f43a3c5/header.jpg?t=1797596315",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/10db71dcb6f3df176d3425ff88dd89c7f2db1ca1/ss_10db71dcb6f3df176d3425ff88dd89c7f2db1ca1.1920x1080.jpg?t=1797596315",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073620/4d7e3b2a565f2606a0a95494e064664b6d6e6949/capsule_184x69.jpg?t=1797596315"
     },
-    "2507950": {
-      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/library_hero.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/library_600x900.jpg",
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/09ef134458549352e5b5a06ed7f97cf00d729b62/header_alt_assets_14.jpg?t=1790238079",
-      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/6f153694ed0c1349d554890c2758050ea629f6f0/ss_6f153694ed0c1349d554890c2758050ea629f6f0.1920x1080.jpg?t=1790238079",
-      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/c28c15e52fc6dd75dbf52653a8123930ec399478/capsule_184x69_alt_assets_14.jpg?t=1790238079"
+    "2141730": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/header.jpg?t=1780282746",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/4caad38e0abc643fc2723b00aa70429fac2e5d16/ss_4caad38e0abc643fc2723b00aa70429fac2e5d16.1920x1080.jpg?t=1780282746",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141730/dcc2e9cc8d5c08bae8b72bc266592434ecd24425/capsule_184x69.jpg?t=1780282746"
+    },
+    "4940750": {
+      "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/library_hero.jpg",
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/library_600x900.jpg",
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/17d73b910051747a866c06d01449294af82597fd/header.jpg?t=1792980622",
+      "still": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/f8c9c95eb08a0765014c67f6e80611da4559533b/ss_f8c9c95eb08a0765014c67f6e80611da4559533b.1920x1080.jpg?t=1792980622",
+      "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4940750/ed4b30e26a848bee6172588482cc6f38fd269afc/capsule_184x69.jpg?t=1792980622"
     }
   }
 }
