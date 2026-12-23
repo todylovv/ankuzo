@@ -73,6 +73,12 @@ test('settling ignores tiny drift at a chapter and never enters the final profil
   assert.equal(motion.snapPhase(-.2,-1),0);
   assert.equal(motion.snapPhase(2.6,0),3);
 });
+test('short first swipes advance instead of snapping back',()=>{
+  assert.equal(motion.snapPhase(.04,1),1);
+  assert.equal(motion.snapPhase(.02,1),0);
+  assert.equal(motion.snapPhase(1.03,1),1);
+  assert.equal(motion.snapPhase(1.04,1),2);
+});
 
 
 test('Safari toolbar and keyboard height changes keep the same chapter scroll scale',()=>{

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deckCardPose, travellerPose } from '../src/art/motionFacts.js';
-import { connectThread, fibreOffset } from '../src/art/silkGeometry.js';
+import { deckCardPose, deckCardYaw, travellerPose } from '../src/art/motionFacts.js';
+import { connectThread, fibreOffset, cardAnchorEdges, travellerAnchorEdges } from '../src/art/silkGeometry.js';
 
 test('every handoff frame shares the same card position, dimensions and orientation',()=>{
   for(const [w,h] of [[1920,1080],[1280,720],[820,1180],[390,844],[375,667]]){
@@ -44,5 +44,30 @@ test('energy fibres converge exactly at both tied endpoints',()=>{
     assert.equal(Math.abs(fibreOffset(0,200,time,side)),0);
     assert.equal(Math.abs(fibreOffset(200,200,time,side)),0);
     assert.ok(Math.abs(fibreOffset(100,200,time,side))<=4);
+  }
+});
+test('rope handles are projected from pose geometry without DOM measurement',()=>{
+  for(const [w,h] of [[390,844],[1440,900]]){
+    for(let g=0;g<=1.72;g+=.08){
+      for(let i=0;i<5;i++){
+        const edges=cardAnchorEdges(deckCardPose(g,w,h,i),deckCardYaw(g,i),w,h,w/2,h/2);
+        assert.equal(edges.length,2);
+        for(const edge of edges){
+          assert.ok(edge.point.every(Number.isFinite));
+          assert.ok(edge.out.every(Number.isFinite));
+          assert.ok(Math.hypot(...edge.out)>0);
+        }
+        assert.ok(edges[0].point[0]<=edges[1].point[0]);
+      }
+    }
+    for(let g=1;g<=4;g+=.1){
+      const edges=travellerAnchorEdges(travellerPose(g,w,h),w,h);
+      assert.equal(edges.length,2);
+      for(const edge of edges){
+        assert.ok(edge.point.every(Number.isFinite));
+        assert.ok(edge.out.every(Number.isFinite));
+        assert.ok(Math.hypot(...edge.out)>0);
+      }
+    }
   }
 });

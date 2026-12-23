@@ -1,7 +1,7 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CHAPTER_SPAN, CHAPTERS, phaseAt, snapPhase, chapterViewportHeight, advancePhase, travellerPose, deckCardPose, aboutScrollRange, aboutScrollOffset } from './motionFacts.js';
+import { CHAPTER_SPAN, CHAPTERS, phaseAt, snapPhase, chapterViewportHeight, advancePhase, travellerPose, deckCardPose, deckCardYaw, aboutScrollRange, aboutScrollOffset } from './motionFacts.js';
 import { frameDue, frameClock } from './renderPolicy.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -46,6 +46,27 @@ export function mountArtMotion(root, drawSilk) {
     deckArtworkRequested=true;
     root.dispatchEvent(new Event('ankuzo:deck-artwork'));
   }
+  let deckWarm=0,deckWarmIdle=false;
+  const cancelDeckWarm=()=>{
+    if(!deckWarm)return;
+    if(deckWarmIdle)window.cancelIdleCallback?.(deckWarm);
+    else clearTimeout(deckWarm);
+    deckWarm=0;
+  };
+  function scheduleDeckWarm(){
+    if(deckArtworkRequested||reduced||deckWarm)return;
+    const run=()=>{deckWarm=0;if(!reduced&&!deckArtworkRequested)prepareDeckArtwork();};
+    if(typeof window.requestIdleCallback==='function'){
+      deckWarmIdle=true;deckWarm=window.requestIdleCallback(run,{timeout:1200});
+    }else{
+      deckWarmIdle=false;deckWarm=window.setTimeout(run,450);
+    }
+  }
+  const warmOnIntent=()=>{if(reduced)return;cancelDeckWarm();prepareDeckArtwork();};
+  for(const type of ['wheel','touchstart','keydown'])listen(window,type,warmOnIntent,{passive:true,once:true});
+  const warmAfterIntro=()=>{if((Number(root.dataset.phase)||0)<1.8)scheduleDeckWarm();};
+  if(document.body.classList.contains('intro-pending'))document.addEventListener('ankuzo:intro-complete',warmAfterIntro,{once:true,signal:life.signal});
+  else warmAfterIntro();
   function measureAbout(){
     aboutExtent=!reduced&&innerWidth<=760?aboutScrollRange(aboutCopy.offsetTop,aboutCopy.offsetHeight,innerHeight):0;
     root.style.setProperty('--about-overflow',`${aboutExtent}px`);
@@ -144,7 +165,7 @@ export function mountArtMotion(root, drawSilk) {
           el.style.left='0';el.style.top='0';el.style.width=`${pose.width}px`;
           el.style.zIndex=String([2,6,5,4,3][i]);
         }
-        el.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${i===1?0:(i-2)*-4*interval(deckPhase,.08,.9)}deg)`;
+        el.style.transform=`translate3d(${pose.x*w}px,${pose.y*h}px,0) translate(-50%,-50%) rotate(${pose.rotate}deg) rotateY(${deckCardYaw(deckPhase,i)}deg)`;
         el.style.opacity=i===1&&travelIn===1?'0':'1';
       });
       lastDeckPhase=deckPhase;
@@ -235,5 +256,5 @@ export function mountArtMotion(root, drawSilk) {
   }
   shown=phaseAt(scrollY,scrollHeight);
   render();
-    return ()=>{disposed=true;life.abort();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
+    return ()=>{disposed=true;life.abort();cancelDeckWarm();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
 }

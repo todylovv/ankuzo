@@ -82,6 +82,16 @@ function ArtArchive() {
   }, []);
 
   useEffect(() => {
+    if (!deckArtwork || !root.current) return;
+    root.current.querySelectorAll<HTMLImageElement>('.game-card img, .traveller-game img').forEach(image => {
+      void image.decode?.().catch(() => {});
+    });
+    const face = new Image();
+    face.src = `${import.meta.env.BASE_URL}art/card-back-display-v2.avif`;
+    void face.decode?.().catch(() => {});
+  }, [deckArtwork]);
+
+  useEffect(() => {
     if (!panel) return;
     const open = () => {
       if (!dialog.current?.open) dialog.current?.showModal();

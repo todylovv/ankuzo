@@ -5,7 +5,7 @@ export function phaseAt(scroll,height){return height>0?Math.max(0,Math.min(CHAPT
 export function snapPhase(phase,direction){
   const bounded=Math.max(0,Math.min(CHAPTERS.length-1,phase));
   const nearest=Math.round(bounded);
-  if(Math.abs(bounded-nearest)<.08)return nearest;
+  if(Math.abs(bounded-nearest)<=.031)return nearest;
   return direction>0?Math.ceil(bounded):direction<0?Math.floor(bounded):nearest;
 }
 export function aboutScrollRange(top,contentHeight,viewportHeight){return Math.max(0,top+contentHeight-viewportHeight);}
@@ -31,6 +31,9 @@ export function deckCardPose(g,w,h,i){
   return {x:(landscape?.72:.5)+xs[i]*fan*(landscape?.55:1)+(mobile||landscape?0:.035)+departure*(.7+Math.abs(i-1)*.08),
     y:(mobile?(h<=700?.55:.61):landscape?.46:.57)+ys[i]*fan+(1-enter)*.45+Math.abs(departure)*.08,
     width,rotate:angles[i]*fan+departure*18,scale:1,flip:0};
+}
+export function deckCardYaw(phase,i){
+  return i===1?0:(i-2)*-4*range(phase,.08,.9);
 }
 export function travellerPose(g,w,h){
   const mobile=w<=760,landscape=w>760&&w<=1000&&h<=500,travel=range(g,1.32,1.98);

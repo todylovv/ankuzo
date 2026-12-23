@@ -99,6 +99,8 @@ export function startIntro() {
     life.abort();
     scene.exit();
     overlay.classList.add('intro-exit');
+    // Release touch scrolling with the fade, while the inert app remains protected until close.
+    document.body.classList.remove('intro-pending');
     const close = () => {
       scene.dispose();
       stopAtmosphere();

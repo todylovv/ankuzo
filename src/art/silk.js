@@ -1,6 +1,6 @@
 import { requestSceneFrame, cancelSceneFrame } from './sceneClock.js';
-import { travellerPose } from './motionFacts.js';
-import { connectThread, fibreOffset, silkStrokeRuns, traceCubicPath, silkHighlight, silkEnergyGain } from './silkGeometry.js';
+import { deckCardPose, deckCardYaw, travellerPose } from './motionFacts.js';
+import { connectThread, fibreOffset, silkStrokeRuns, traceCubicPath, silkHighlight, silkEnergyGain, cardAnchorEdges, travellerAnchorEdges } from './silkGeometry.js';
 import { silkPixelRatio } from './renderPolicy.js';
 /* Tails and wraps share physical edge anchors on the currently visible card face. */
 export function mountSilk(root) {
@@ -105,24 +105,24 @@ export function mountSilk(root) {
     const band=`<svg class="card-band" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><path class="band-shadow" d="M 0 90 C 33 91 67 89 100 90"/><path class="band-body" d="M 0 90 C 33 91 67 89 100 90"/><path class="band-shine" d="M 0 90 C 33 91 67 89 100 90"/>${back?'':'<path class="band-knot" d="M 91 90 c 4 -4 6 -2 3 1 c -3 3 -5 0 -2 -2 M 94 91 l 3 4"/>'}</svg>`;
     el.insertAdjacentHTML('beforeend',band);
   }
-  function attach(el){
-    for(const side of ['left','right','left-inner','right-inner']){const pin=document.createElement('i');pin.className=`tie-anchor tie-${side}`;pin.setAttribute('aria-hidden','true');el.append(pin)}
-    return {left:el.querySelector('.tie-left'),right:el.querySelector('.tie-right'),leftInner:el.querySelector('.tie-left-inner'),rightInner:el.querySelector('.tie-right-inner')};
-  }
-  const anchors=cards.map(el=>{bindCard(el);return attach(el)});
+  cards.forEach(el=>bindCard(el));
   const front=flipper.querySelector('.traveller-front'),back=flipper.querySelector('.traveller-back');
   bindCard(front);bindCard(back,true);
-  const movingFront=attach(front),movingBack=attach(back),character=root.querySelector('.character');
-  let cw=0,ch=0,cdpr=0;
+  const character=root.querySelector('.character'),stage=root.querySelector('.stage');
+  let cw=0,ch=0,cdpr=0,perspX=0,perspY=0,characterBase=null;
   const mix=(a,b,t)=>a+(b-a)*t;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const ease=n=>{n=clamp(n);return n*n*(3-2*n)};
   const range=(n,a,b)=>ease((n-a)/(b-a));
-  const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
-  const edges=pins=>['left','right'].map(side=>{
-    const point=center(pins[side]),inner=center(pins[side+'Inner']);
-    return {point,out:point.map((v,k)=>v-inner[k])};
-  }).sort((a,b)=>a.point[0]-b.point[0]);
+  function measureLayout(g=0,mobile=innerWidth<=760){
+    const bounds=stage?.getBoundingClientRect();
+    perspX=bounds?bounds.left+bounds.width/2:innerWidth/2;
+    perspY=bounds?bounds.top+bounds.height/2:innerHeight/2;
+    if(!character){characterBase=null;return;}
+    const rect=character.getBoundingClientRect(),homeOffset=(0-g)*(mobile?34:65);
+    characterBase={left:rect.left,top:rect.top-homeOffset,width:rect.width,height:rect.height};
+  }
+  measureLayout();
   function curve(nodes,n=45){
     const out=[];
     for(let j=0;j<nodes.length-1;j+=3){
@@ -165,13 +165,14 @@ export function mountSilk(root) {
   const draw=(g,w,h)=>{
     energyPaths=[];glowDirty=true;
     const dpr=silkPixelRatio(w,devicePixelRatio||1,root.dataset.quality),mobile=w<=760;
-    if(cw!==w||ch!==h||cdpr!==dpr){cw=w;ch=h;cdpr=dpr;for(const layer of [canvas,leadCanvas]){layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);layer.style.width=w+'px';layer.style.height=h+'px'}glowDirty=true;}
+    if(cw!==w||ch!==h||cdpr!==dpr){cw=w;ch=h;cdpr=dpr;for(const layer of [canvas,leadCanvas]){layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);layer.style.width=w+'px';layer.style.height=h+'px'}measureLayout(g,mobile);glowDirty=true;}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     if(mobile){leadCtx.setTransform(dpr,0,0,dpr,0,0);leadCtx.clearRect(0,0,w,h);}
+    const homeOffset=(0-g)*(mobile?34:65);
+    const deckPhase=Math.min(g,1.72);
     const transfer=range(g,1.04,1.20),depart=range(g,1.18,1.70);
-    const deckEdges=g<1.70?anchors.map((pins,i)=>i===1&&transfer===1?null:edges(pins)):[];
-    const face=travellerPose(g,w,h).flip<=90?movingFront:movingBack;
-    const movingEdges=transfer>0?edges(face):null;
+    const deckEdges=g<1.70?cards.map((_,i)=>i===1&&transfer===1?null:cardAnchorEdges(deckCardPose(deckPhase,w,h,i),deckCardYaw(deckPhase,i),w,h,perspX,perspY)):[];
+    const movingEdges=transfer>0?travellerAnchorEdges(travellerPose(g,w,h),w,h):null;
     const selected=transfer===1?movingEdges:transfer===0?deckEdges[1]:deckEdges[1].map((edge,i)=>({
       point:edge.point.map((v,k)=>mix(v,movingEdges[i].point[k],transfer)),
       out:edge.out.map((v,k)=>mix(v,movingEdges[i].out[k],transfer)),
@@ -183,8 +184,8 @@ export function mountSilk(root) {
       const first=deckEdges[0][0];
       const settled=subdivideCubic([[-w*.1,h*.72],[w*.02,h*.82],[first.point[0]-w*.08,first.point[1]+h*.12],first.point]);
       let lead=settled;
-      if(g<.96){
-        const image=character.getBoundingClientRect(),hand=[image.left+image.width*.245,image.top+image.height*.282];
+      if(g<.96&&characterBase){
+        const hand=[characterBase.left+characterBase.width*.245,characterBase.top+characterBase.height*.282+homeOffset];
         const loop=subdivideCubic([hand,[hand[0]-w*(mobile?.42:.40),hand[1]+h*(mobile?.32:.04)],[first.point[0]-w*(mobile?.24:.30),first.point[1]+h*.16],first.point]);
         const uncoil=range(g,.12,.96),release=range(g,.59,.96);
         lead=loop.map((p,i)=>p.map((v,k)=>mix(v,settled[i][k],i<2?release:uncoil)));
