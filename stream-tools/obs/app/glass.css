@@ -168,7 +168,7 @@ body.studio-installed::after{
 .studio-brand{font:600 29px/1 Bodoni,Georgia,serif;letter-spacing:-.035em;padding:2px 8px;color:var(--g-text)}
 .studio-brand span{color:var(--g-accent)}
 .studio-kicker{margin:14px 9px 10px;font-size:9px;font-weight:600;letter-spacing:.18em;color:var(--g-faint)}
-.studio-nav{display:flex;flex-direction:column;align-items:stretch;align-self:auto;gap:3px;margin:0}
+.studio-nav{display:flex;flex-direction:column;align-items:stretch;align-self:auto;gap:8px;margin:4px 0 0}
 .studio-installed .studio-nav button{
   display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:42px;
   padding:9px 12px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:999px!important;
