@@ -169,6 +169,8 @@
     $('toggle-timer').textContent = time <= 0 ? 'Заново' : state.timer.running ? 'Пауза' : 'Запустить';
     $('timer-status').textContent = time <= 0 ? 'Время вышло' : state.timer.running ? 'Идёт отсчёт' : 'Ожидает запуска';
     $('timer-hint').textContent = state.settings.showTimer ? 'Таймер виден зрителям.' : state.timer.running ? 'Отсчёт идёт, таймер скрыт от зрителей.' : 'Запуск автоматически покажет таймер в кадре.';
+    const timerPanel = $('timer-panel');
+    if (timerPanel) timerPanel.dataset.state = time <= 0 ? 'finished' : state.timer.running ? 'running' : 'idle';
   }
   async function command(action, extra = {}) {
     if (inFlight) return null;
