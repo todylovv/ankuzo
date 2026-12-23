@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-23T06:04:39.108Z",
-  "lastSuccessfulAt": "2026-12-23T06:04:39.108Z",
-  "lastAttemptAt": "2026-12-23T06:04:39.108Z",
+  "updatedAt": "2026-12-23T13:52:56.927Z",
+  "lastSuccessfulAt": "2026-12-23T13:52:56.927Z",
+  "lastAttemptAt": "2026-12-23T13:52:56.927Z",
   "source": "api",
   "status": "available",
   "psnId": "ankkui",
@@ -166,7 +166,7 @@
       "platform": "PS5",
       "trophyProgress": 3,
       "trophyMatched": true,
-      "iconUrl": "https://image.api.playstation.com/sgst/prod/00/PPSA17668_00/app/info/223/fi_aef304c067602783f0c92f4ba977375f6a0d6ae2444d8d77aba33f38a235c8f7/icon0.png"
+      "iconUrl": "https://image.api.playstation.com/sgst/prod/00/PPSA17668_00/app/info/224/fi_11b4389e4df89abc2ef57902d1add200fbd5738fa419b05119751e3a580ef5ab/icon0.png"
     },
     {
       "title": "Lost In Random™",
