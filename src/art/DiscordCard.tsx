@@ -148,7 +148,7 @@ export function DiscordCard({ profile, copy }: { profile: DiscordProfile; copy: 
         </div>
         <div className="discord-heading">
           {(plateImage || plateVideo) && <Nameplate key={plateImage + plateVideo} image={plateImage} video={plateVideo} animated={animated} />}
-          <h3 data-font={profile.nameStyle.fontId} data-effect={animated ? profile.nameStyle.effectId : undefined}
+          <h3 data-font={mediaReady ? profile.nameStyle.fontId : undefined} data-effect={animated ? profile.nameStyle.effectId : undefined}
             className="discord-styled-name">{profile.displayName}</h3>
           <div className="discord-byline"><span>@{profile.username}</span>{appearance?.tagline && <em>{appearance.tagline}</em>}</div>
         </div>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Game } from '../data/games';
-import { filterArchive, safeExternalUrl, sortArchive } from '../data/artFacts';
+import { filterArchive, safeImageUrl, sortArchive } from '../data/artFacts';
 import type { ArchiveOrder } from '../data/artFacts';
 import './archive.css';
 
@@ -43,7 +43,7 @@ export function ArchiveCatalog({ games, loading, initialQuery, close }: Props) {
     {loading ? <p className="catalog-empty" role="status">Собираю твою коллекцию…</p> : library.length ? <div className="catalog-grid">
       {library.map(game => {
         const steam = game.platform === 'PC' && /^\d+$/.test(game.id);
-        const content = <><div className="catalog-art"><span className="catalog-fallback" aria-hidden="true">{game.title.slice(0, 1)}</span>{game.image && <img src={safeExternalUrl(game.image)} alt="" loading="lazy" width="460" height="215" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />}</div><div className="catalog-game-copy"><h3>{game.title}</h3><p>{game.platform} · {game.platform === 'PS5' ? 'В коллекции' : Number.isFinite(game.hours) ? `${Math.round(game.hours).toLocaleString('ru-RU')} ч` : 'Время неизвестно'}</p>{steam && <span className="catalog-game-arrow"><Arrow /></span>}</div></>;
+        const content = <><div className="catalog-art"><span className="catalog-fallback" aria-hidden="true">{game.title.slice(0, 1)}</span>{game.image && <img src={safeImageUrl(game.image)} alt="" loading="lazy" width="460" height="215" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />}</div><div className="catalog-game-copy"><h3>{game.title}</h3><p>{game.platform} · {game.platform === 'PS5' ? 'В коллекции' : Number.isFinite(game.hours) ? `${Math.round(game.hours).toLocaleString('ru-RU')} ч` : 'Время неизвестно'}</p>{steam && <span className="catalog-game-arrow"><Arrow /></span>}</div></>;
         return <article className="catalog-game" key={`${game.platform}-${game.id}`}>{steam ? <a href={`https://store.steampowered.com/app/${game.id}/`} target="_blank" rel="noopener noreferrer" aria-label={`${game.title} — открыть в Steam`}>{content}</a> : <div>{content}</div>}</article>;
       })}
     </div> : <div className="catalog-empty"><h3>{games.length ? 'Ничего не нашлось.' : 'Коллекция пока недоступна.'}</h3><p>{games.length ? 'Попробуй другое название или выбери все платформы.' : 'Попробуй обновить страницу немного позже.'}</p>{games.length > 0 && <button className="outline" onClick={reset}>Сбросить поиск <Arrow /></button>}</div>}

@@ -31,7 +31,7 @@
 @media(max-width:760px) and (max-height:680px){.about-copy{top:31%}.bio{margin:10px 0}.platforms a,.platforms button{min-height:36px;padding:5px 0}.more-links{margin-top:8px}.copy-status{margin-top:4px}.data-details{margin-top:9px}}
 @media(max-width:760px){.bio{font-size:14px}.platforms a,.platforms button{min-height:44px}.platforms span{font-size:12px}.story-link{font-size:12px}.faceit dl{gap:24px}.header nav a,.menu-button{min-height:44px;display:flex;align-items:center}}
 @media(max-width:760px) and (max-height:680px){.bio{font-size:12px}.platforms a,.platforms button{min-height:39px}}
-:root{color-scheme:dark;scrollbar-color:#6e3c50 #09070a;scrollbar-width:thin}.archive-dialog{scrollbar-color:#6e3c50 #09070a;scrollbar-width:thin}
+:root{color-scheme:dark;scrollbar-gutter:stable;scrollbar-color:#6e3c50 #09070a;scrollbar-width:thin}.archive-dialog{scrollbar-color:#6e3c50 #09070a;scrollbar-width:thin}
 
 /* Refinement: long transitions, woven material, and provider profile surfaces. */
 .scroll-track>div{height:var(--chapter-span,120vh)}.scroll-track>div:last-child{height:100vh}
@@ -215,4 +215,7 @@
 @media(max-width:760px) and (max-height:700px){
  .deck-picker{bottom:max(12%,76px)}
 }
+/* Card-back texture is deferred until the archive deck is approaching. */
+.game-card,.traveller-game,.traveller-back,.faceit-on-card:before{background-image:url('/art/card-back-texture-448.webp')}
+.art-root.deck-artwork .game-card,.art-root.deck-artwork .traveller-game,.art-root.deck-artwork .traveller-back,.art-root.deck-artwork .faceit-on-card:before{background-image:url('/art/card-back-display-v2.webp')}
 @media(prefers-reduced-motion:reduce){.outline,.header nav a,.next svg{transition:none}.next:hover svg{transform:none}}

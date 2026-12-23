@@ -3,6 +3,7 @@ import { toDiscordProfile, type DiscordProfile } from './discordProfile';
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { recentSteamGames, seasonPeaks, isCurrentSnapshot } from "./snapshotFacts";
 import { artFromMap, steamCdn, type GameArt } from "./gameArt";
+import { loadJsonCached } from "./liveSnapshots";
 import {
   type ArchiveStats,
   type Game,
@@ -260,16 +261,14 @@ function toNowPlaying(yandex: YandexMusicSnapshot | null): NowPlaying {
   };
 }
 
-async function loadJson<T>(file: string): Promise<T | null> {
-  try {
-    // The server serves snapshots with max-age=60; let the browser reuse them instead of
-    // refetching ~150 KB on every visit while still picking up updates within a minute.
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${file}`, { cache: "default", signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) return null;
-    return (await response.json()) as T;
-  } catch {
-    return null;
-  }
+function loadLiveSnapshots() {
+  return Promise.all([
+    loadJsonCached<SteamSnapshot>("steam.json"),
+    loadJsonCached<FaceitSnapshot>("faceit.json"),
+    loadJsonCached<DiscordSnapshot>("discord.json"),
+    loadJsonCached<PsnSnapshot>("psn.json"),
+    loadJsonCached<YandexMusicSnapshot>("yandex-music.json"),
+  ]);
 }
 
 function normalizeTitle(title: string) {
@@ -404,7 +403,20 @@ function buildActivity(
   }).slice(0, 4);
 }
 
+const LOCAL_GAME_ART: Readonly<Record<string, string>> = {
+  "730": "art/games/730.webp",
+  "1172470": "art/games/1172470.webp",
+  "1341290": "art/games/1341290.webp",
+  "1422450": "art/games/1422450.webp",
+  "1818450": "art/games/1818450.webp",
+  "1850570": "art/games/1850570.webp",
+  "323190": "art/games/323190.webp",
+  "4940750": "art/games/4940750.webp",
+};
+
 function cardImage(game: SteamGame, art?: Record<string, GameArt>) {
+  const local = game.appId ? LOCAL_GAME_ART[String(game.appId)] : undefined;
+  if (local) return `${import.meta.env.BASE_URL}${local}`;
   if (game.appId) {
     const stored = artFromMap(game.appId, art);
     return stored.header || steamCdn(game.appId).header;
@@ -509,13 +521,7 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    Promise.all([
-      loadJson<SteamSnapshot>("steam.json"),
-      loadJson<FaceitSnapshot>("faceit.json"),
-      loadJson<DiscordSnapshot>("discord.json"),
-      loadJson<PsnSnapshot>("psn.json"),
-      loadJson<YandexMusicSnapshot>("yandex-music.json"),
-    ])
+    loadLiveSnapshots()
       .then(([steam, faceit, discord, psn, yandex]) => {
         if (cancelled) return;
 

@@ -6,9 +6,8 @@ export function mountAtmosphere(root) {
   const canvas = root.querySelector('.velvet-field'), ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const life = new AbortController();
-  const texture = new Image(); texture.src = `${import.meta.env.BASE_URL}art/card-back-display-v2.webp`;
-  // Crop the printed face from the 768 × 1152 display texture.
-  const cardFace = [81, 92.25, 606, 954];
+  const texture = new Image(); texture.src = `${import.meta.env.BASE_URL}art/card-back-texture-448.webp`;
+  // Pre-cropped card face for the soft background canvas.
   let raf = 0, disposed = false, w = 0, h = 0, last = 0, lastDpr = 0, previous = 0, elapsed = 0;
   const sprites=new Map();
   function clearSprites(){for(const sprite of sprites.values()){sprite.canvas.width=1;sprite.canvas.height=1;}sprites.clear();}
@@ -18,7 +17,7 @@ export function mountAtmosphere(root) {
     const layer=document.createElement('canvas');layer.width=Math.ceil((width+padding*2)*lastDpr);layer.height=Math.ceil((height+padding*2)*lastDpr);
     const paint=layer.getContext('2d');if(!paint)return null;
     paint.setTransform(lastDpr,0,0,lastDpr,0,0);paint.filter=`blur(${blur}px)`;
-    paint.drawImage(texture,...cardFace,padding,padding,width,height);
+    paint.drawImage(texture,padding,padding,width,height);
     const sprite={canvas:layer,padding,width:width+padding*2,height:height+padding*2};sprites.set(card,sprite);return sprite;
   }
   let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0, pointerUntil = 0;
@@ -46,7 +45,7 @@ export function mountAtmosphere(root) {
     const sprite=card.blur?blurredSprite(card,width,height,mobile):null;
     ctx.filter='none';
     if(sprite)ctx.drawImage(sprite.canvas,-width/2-sprite.padding,-height/2-sprite.padding,sprite.width,sprite.height);
-    else ctx.drawImage(texture,...cardFace,-width/2,-height/2,width,height);
+    else ctx.drawImage(texture,-width/2,-height/2,width,height);
     if(card.tied){
       ctx.strokeStyle='#c93661';ctx.lineWidth=.7;
       ctx.beginPath();ctx.moveTo(-width*.49,-height*.23);ctx.quadraticCurveTo(0,-height*.20,width*.49,-height*.23);ctx.stroke();

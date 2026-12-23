@@ -54,9 +54,17 @@ export function startIntro() {
   const requestedFrame = import.meta.env.DEV ? new URLSearchParams(location.search).get('intro-review') : null;
   const reviewTime = requestedFrame !== null && Number.isFinite(Number(requestedFrame)) ? Math.max(0,Number(requestedFrame)) : null;
   overlay.dataset.quality = staticGraphics ? 'off' : 'motion';
-  const stopAtmosphere = mountSmokeBackground(overlay, overlay.querySelector('.intro-atmosphere'));
   const scene = mountIntroScene(overlay, { staticGraphics, reviewTime });
   const life = new AbortController();
+  let stopAtmosphere = () => {};
+  const startAtmosphere = () => {
+    if (life.signal.aborted) return;
+    stopAtmosphere = mountSmokeBackground(overlay, overlay.querySelector('.intro-atmosphere'));
+  };
+  // Building the WebGL smoke surface is the heaviest synchronous step; paint the
+  // inline intro first so the visitor sees it immediately.
+  if (staticGraphics) startAtmosphere();
+  else requestAnimationFrame(() => setTimeout(startAtmosphere, 0));
   const skip = overlay.querySelector('button');
   const bar = overlay.querySelector('.intro-progress i');
   const status = overlay.querySelector('[role="status"]');

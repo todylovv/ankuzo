@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LiveDataProvider, useLiveData } from '../data/useLiveData';
-import { formatMetric, safeExternalUrl, selectDeck } from '../data/artFacts';
+import { formatMetric, safeExternalUrl, safeImageUrl, selectDeck } from '../data/artFacts';
 import { mountArtMotion } from './motion.js';
 import { mountSilk } from './silk.js';
 import { mountAtmosphere } from './atmosphere.js';
@@ -13,6 +13,9 @@ import { ArchiveCatalog } from './ArchiveCatalog';
 import { PlayStationScene, PlayStationCatalog } from './PlayStation';
 
 const isPsnRoute = () => /\/playstation\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('playstation');
+
+const FACEIT_AVATAR_URL = 'https://distribution.faceit-cdn.net/images/bed06c68-3dd0-4922-acd5-083ced22fc69.jpg';
+const LOCAL_FACEIT_AVATAR = `${import.meta.env.BASE_URL}art/faceit/avatar.webp`;
 
 const ranks = ['A', 'K', 'Q', 'J', '10'];
 const suits = ['♥', '♠', '♦', '♣', '♥'];
@@ -39,11 +42,12 @@ function ArtArchive() {
   const steam = live.profileCards.find(card => card.id === 'steam');
   const discord = live.discordProfile;
   const recent = live.recentlyPlayed.length > 0;
+  const faceitAvatar = faceit.avatarUrl === FACEIT_AVATAR_URL ? LOCAL_FACEIT_AVATAR : safeExternalUrl(faceit.avatarUrl);
 
   const faceitCard = <article className="faceit faceit-on-card" aria-label="Профиль FACEIT">
           <p className="faceit-edition">FACEIT <span>·</span> PLAYER CARD</p>
           <a className="faceit-player" href={safeExternalUrl(faceit.profileUrl)} target="_blank" rel="noopener noreferrer">
-            <span className="faceit-avatar"><span aria-hidden="true">{faceit.nickname.slice(0,1)}</span>{faceit.avatarUrl ? <img src={safeExternalUrl(faceit.avatarUrl)} alt={`Аватар ${faceit.nickname} в FACEIT`} width="64" height="64" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : null}</span>
+            <span className="faceit-avatar"><span aria-hidden="true">{faceit.nickname.slice(0,1)}</span>{faceitAvatar ? <img src={faceitAvatar} alt={`Аватар ${faceit.nickname} в FACEIT`} width="64" height="64" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : null}</span>
             <span><strong>{faceit.nickname}</strong><small>FACEIT · {faceit.gameLabel} ↗</small></span>
           </a>
           <div className="faceit-rank">{available('faceit') && faceit.level === 10 ? <img src={`${import.meta.env.BASE_URL}art/faceit-level-10.png`} alt="FACEIT, уровень 10" width="38" height="38" /> : <span className="rank-number">{metric(faceit.level,'faceit')}</span>}<span><strong>{metric(faceit.elo,'faceit')} <small>ELO</small></strong><small>Уровень {metric(faceit.level,'faceit')}</small></span></div>
@@ -60,24 +64,11 @@ function ArtArchive() {
     const silk = mountSilk(el);
     const stopAtmosphere = mountAtmosphere(el);
     let stopSmoke: (() => void) | undefined;
-    let idleWarm: number | undefined;
-    const idleScope = window as unknown as {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-    const warmDeckArtwork = () => {
-      // Fetch/decode the cards while the visitor reads the opening chapter, not mid-transition.
-      const reveal = () => setDeckArtwork(true);
-      if (idleScope.requestIdleCallback) idleWarm = idleScope.requestIdleCallback(reveal, { timeout: 1500 });
-      else idleWarm = window.setTimeout(reveal, 600);
-    };
     const startSmoke = () => { stopSmoke = mountSmokeBackground(el); };
     if (document.body.classList.contains('intro-pending')) {
       document.addEventListener('ankuzo:intro-complete', startSmoke, { once: true });
-      document.addEventListener('ankuzo:intro-complete', warmDeckArtwork, { once: true });
     } else {
       startSmoke();
-      warmDeckArtwork();
     }
     const showDeckArtwork = () => setDeckArtwork(true);
     el.addEventListener('ankuzo:deck-artwork', showDeckArtwork, { once: true });
@@ -85,11 +76,6 @@ function ArtArchive() {
     document.dispatchEvent(new Event('ankuzo:app-ready'));
     return () => {
       document.removeEventListener('ankuzo:intro-complete', startSmoke);
-      document.removeEventListener('ankuzo:intro-complete', warmDeckArtwork);
-      if (idleWarm !== undefined) {
-        if (idleScope.cancelIdleCallback) idleScope.cancelIdleCallback(idleWarm);
-        else window.clearTimeout(idleWarm);
-      }
       el.removeEventListener('ankuzo:deck-artwork', showDeckArtwork);
       stop(); silk.dispose(); stopAtmosphere(); stopSmoke?.(); stopQuality(); stopActivity();
     };
@@ -149,7 +135,7 @@ function ArtArchive() {
     catch { setCopyStatus(`${service}: ${name} — выдели и скопируй имя.`); }
   }
 
-  return <div className="art-root" ref={root}>
+  return <div className={`art-root${deckArtwork ? ' deck-artwork' : ''}`} ref={root}>
     <a className="skip" href="#view-games">К игровому архиву</a>
     <header className="header">
       <a className="brand" href="#home" aria-label="Ankuzo, начало">22<span /></a>
@@ -179,7 +165,7 @@ function ArtArchive() {
         <div className="deck" aria-label="Игры из библиотеки">
           {deck.map((game, i) => <button className="game-card" key={i} onClick={() => openArchive(game?.title)} aria-label={game ? `${game.title} — открыть в архиве` : 'Открыть архив'}>
             <span className="corner" aria-hidden="true">{ranks[i]}<br /><b>{suits[i]}</b></span>
-            {deckArtwork && game?.image && <img src={safeExternalUrl(game.image)} alt="" decoding="async" fetchPriority="low" width="460" height="215" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}
+            {deckArtwork && game?.image && <img src={safeImageUrl(game.image)} alt="" decoding="async" fetchPriority="low" width="460" height="215" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}
             <span className="game-copy"><strong>{game?.title ?? (live.loading ? 'Загрузка…' : 'Из моей колоды')}</strong><small>{game ? `${Math.round(recent ? game.hours2w ?? 0 : game.hours)} ч` : '♠'}</small></span><span className="card-foot" aria-hidden="true">{suits[i]}</span>
           </button>)}
         </div>
@@ -211,7 +197,7 @@ function ArtArchive() {
           </div>
         </div>
       </section>
-      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{deckArtwork && selected?.image && <img src={safeExternalUrl(selected.image)} alt="" decoding="async" fetchPriority="low" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back" /></div></div>
+      <div className="traveller" inert aria-hidden="true"><div className="flipper"><i className="traveller-edge edge-left" /><i className="traveller-edge edge-right" /><div className="traveller-front"><span>22<br />♠</span><b aria-hidden="true">♠</b><span>22<br />♠</span>{faceitCard}<div className="traveller-game" aria-hidden="true">{deckArtwork && selected?.image && <img src={safeImageUrl(selected.image)} alt="" decoding="async" fetchPriority="low" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />}<span className="corner">{ranks[1]}<br /><b>{suits[1]}</b></span><span className="game-copy"><strong>{selected?.title}</strong><small>{selected ? `${Math.round(recent ? selected.hours2w ?? 0 : selected.hours)} ч` : suits[1]}</small></span><span className="card-foot">{suits[1]}</span></div></div><div className="traveller-back" /></div></div>
       <svg className="thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow"><feGaussianBlur stdDeviation="3" /></filter></defs><path className="thread-glow" /><path className="thread-main" /><path className="thread-light" /></svg><div className="thread-bead" aria-hidden="true" /><canvas className="silk" aria-hidden="true" />
     </main>
     <div className="scroll-track" aria-hidden="true"><div id="home" /><div id="games" /><div id="stats" /><div id="playstation" /><div id="about" /></div>

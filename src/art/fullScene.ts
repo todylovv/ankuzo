@@ -40,13 +40,11 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
   if (signal?.aborted) { cleanup(); throw new DOMException('Cancelled', 'AbortError'); }
   const loader = new THREE.TextureLoader();
   let cardTexture: THREE.Texture;
-  try { cardTexture = await loader.loadAsync(`${import.meta.env.BASE_URL}art/card-back-display-v2.webp`); if (disposed) cardTexture.dispose(); else textures.push(cardTexture); }
+  try { cardTexture = await loader.loadAsync(`${import.meta.env.BASE_URL}art/card-back-texture-448.webp`); if (disposed) cardTexture.dispose(); else textures.push(cardTexture); }
   catch (error) { cleanup(); throw error; }
   if (disposed) throw new DOMException('Cancelled', 'AbortError');
   try {
-    // The source includes a backdrop. Sample only the actual flat card face.
     cardTexture.colorSpace = THREE.SRGBColorSpace;
-    cardTexture.offset.set(.105, .092); cardTexture.repeat.set(.79, .828);
     cardTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const screenCamera = new THREE.Camera();
     const plane = new THREE.PlaneGeometry(2, 2); geometries.push(plane);

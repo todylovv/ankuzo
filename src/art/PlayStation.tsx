@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState, useId } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState, useId } from 'react';
 import { useLiveData } from '../data/useLiveData';
 import { safeExternalUrl } from '../data/artFacts';
 import { featuredPsnGames, filterPsnGames, snapshotAgeLabel, type PsnGame, type PsnProfile, type PsnVersion } from './psnFacts.js';
@@ -32,10 +32,23 @@ function GameCover({game,version}:{game:PsnGame;version:PsnVersion}){
 export function PlayStationScene({open}:{open:(id?:string)=>void}){
   const {psnProfile,loading}=useLiveData();
   const games=useMemo(()=>featuredPsnGames(psnProfile.games),[psnProfile.games]);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{
+    const root=document.querySelector<HTMLElement>('.art-root');
+    const check=()=>{
+      const chapter=root?.dataset.chapter;
+      const direct=location.hash.includes('playstation')||location.search.includes('playstation')||/\/playstation\/?$/.test(location.pathname);
+      if(direct||root?.classList.contains('motion-off')||chapter==='stats'||chapter==='playstation')setReady(true);
+    };
+    check();
+    const observer=new MutationObserver(check);
+    if(root)observer.observe(root,{attributes:true,attributeFilter:['data-chapter','class']});
+    return ()=>observer.disconnect();
+  },[]);
   return <section className="scene playstation-scene" id="view-playstation" aria-labelledby="playstation-title">
-    <img className="ps-static-card" src={`${import.meta.env.BASE_URL}art/card-back-display-v2.webp`} alt="" aria-hidden="true" />
+    <div className="ps-static-card" aria-hidden="true" />
     <div className="ps-console-floor" aria-hidden="true"/>
-    <img className="ps-console" src={`${import.meta.env.BASE_URL}art/ps5-slim.webp`} width="1448" height="1086" alt="PlayStation 5 Slim и DualSense с красной боковой подсветкой" loading="lazy" decoding="async"/>
+    {ready&&<img className="ps-console" src={`${import.meta.env.BASE_URL}art/ps5-slim.webp`} width="1448" height="1086" alt="PlayStation 5 Slim и DualSense с красной боковой подсветкой" loading="lazy" decoding="async"/>}
     <div className="ps-scene-copy"><h2 id="playstation-title">PlayStation<span>.</span></h2><p className="ps-id">PSN · {psnProfile.psnId}</p><p className="subtle">Игры и трофеи</p><button className="outline" onClick={()=>open()}>Вся библиотека <span>↗</span></button></div>
     <div className="ps-content"><div className="ps-scene-trophies"><TrophySummary profile={psnProfile}/><SnapshotNote profile={psnProfile}/></div>
     <div className="ps-featured"><div className="ps-featured-heading"><h3>В библиотеке</h3><button onClick={()=>open()}>Все игры <span>↗</span></button></div>

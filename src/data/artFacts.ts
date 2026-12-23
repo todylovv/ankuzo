@@ -14,6 +14,10 @@ export function safeExternalUrl(url: string, fallback = ''): string {
   try { const parsed = new URL(url); return parsed.protocol === 'https:' ? parsed.href : fallback; }
   catch { return fallback; }
 }
+export function safeImageUrl(url: string, fallback = ''): string {
+  if (/^\/(?!\/)/.test(url)) return url;
+  return safeExternalUrl(url, fallback);
+}
 export function formatMetric(value: number, available: boolean): string {
   return available && Number.isFinite(value) ? Math.round(value).toLocaleString('ru-RU') : '—';
 }
