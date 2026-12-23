@@ -25,8 +25,8 @@ function SnapshotNote({profile}:{profile:PsnProfile}){
   return <p className="ps-snapshot">{profile.state==='saved'?'Сохранённый снимок':profile.state==='fresh'?'Обновлено':'Синхронизация недоступна'}{date?<><span> · </span><time dateTime={profile.updatedAt!}>{date}</time><span> · {snapshotAgeLabel(profile.updatedAt)}</span></>:<span> · Дата неизвестна</span>}</p>;
 }
 
-function GameCover({game,version}:{game:PsnGame;version:PsnVersion}){
-  return <div className="ps-cover"><span className="ps-cover-fallback" aria-hidden="true">♠</span>{version.image&&<img src={safeExternalUrl(version.image)} alt={game.title} loading="lazy" decoding="async" onError={event=>{event.currentTarget.hidden=true}}/>}<span className="ps-cover-shade"/><span className="ps-platform">{version.platform}</span><span className="ps-cover-progress">{version.progress===null?'В библиотеке':`${version.progress}% трофеев`}</span></div>;
+function GameCover({game,version,ready=true}:{game:PsnGame;version:PsnVersion;ready?:boolean}){
+  return <div className="ps-cover"><span className="ps-cover-fallback" aria-hidden="true">♠</span>{ready&&version.image&&<img src={safeExternalUrl(version.image)} alt={game.title} loading="lazy" decoding="async" onError={event=>{event.currentTarget.hidden=true}}/>}<span className="ps-cover-shade"/><span className="ps-platform">{version.platform}</span><span className="ps-cover-progress">{version.progress===null?'В библиотеке':`${version.progress}% трофеев`}</span></div>;
 }
 
 export function PlayStationScene({open}:{open:(id?:string)=>void}){
@@ -52,7 +52,7 @@ export function PlayStationScene({open}:{open:(id?:string)=>void}){
     <div className="ps-scene-copy"><h2 id="playstation-title">PlayStation<span>.</span></h2><p className="ps-id">PSN · {psnProfile.psnId}</p><p className="subtle">Игры и трофеи</p><button className="outline" onClick={()=>open()}>Вся библиотека <span>↗</span></button></div>
     <div className="ps-content"><div className="ps-scene-trophies"><TrophySummary profile={psnProfile}/><SnapshotNote profile={psnProfile}/></div>
     <div className="ps-featured"><div className="ps-featured-heading"><h3>В библиотеке</h3><button onClick={()=>open()}>Все игры <span>↗</span></button></div>
-      {loading?<p className="ps-loading" role="status">Загружаю библиотеку…</p>:games.length?<div className="ps-featured-grid">{games.map(game=><button className="ps-featured-game" key={game.id} onClick={()=>open(game.id)} aria-label={`${game.title} — раскрыть игру`}><GameCover game={game} version={game.versions[0]}/><span className="ps-game-title">{game.title}<span aria-hidden="true">↗</span></span></button>)}</div>:<p className="ps-loading">Библиотека пока недоступна. Попробуй зайти позже.</p>}
+      {loading?<p className="ps-loading" role="status">Загружаю библиотеку…</p>:games.length?<div className="ps-featured-grid">{games.map(game=><button className="ps-featured-game" key={game.id} onClick={()=>open(game.id)} aria-label={`${game.title} — раскрыть игру`}><GameCover game={game} version={game.versions[0]} ready={ready}/><span className="ps-game-title">{game.title}<span aria-hidden="true">↗</span></span></button>)}</div>:<p className="ps-loading">Библиотека пока недоступна. Попробуй зайти позже.</p>}
     </div></div>
   </section>;
 }
