@@ -48,3 +48,26 @@ OBS-виджеты в кадре не менялись.
 - Откат: образ `ankuzo-music:before-glass-20261223` (равен прежнему), остановленный
   контейнер `ankuzo-music-before-glass-20261223`, бэкап app-файлов OBS и музыки.
 - Основной контейнер `ankuzo` не пересоздавался (running/healthy) и его файлы не менялись.
+
+## Догон 2 — поля без «градиента в чёрное»
+
+- Причина: у полей ввода и вторичных контролов был диагональный `linear-gradient(165deg, …)`
+  с тёмным концом `rgba(10,4,8,.64)`; на широком невысоком инпуте диагональ превращалась в
+  заметный переход слева-направо к почти чёрному.
+- Исправлено в `stream-tools/music/public/shared.css` и `stream-tools/obs/app/glass.css`:
+  поля — ровная тёмно-сливовая стеклянная подложка `rgba(26,11,21,.52)` с вертикальным
+  верхним бликом; кнопки/вторичные контролы — вертикальный блик без тёмного конца.
+  `select` сохраняет подложку, поверх неё рисуется стрелка.
+- Версия ассетов поднята до `glass-20261223c` в `control.html`, `follow-control.html`,
+  `layout.html`, `stream-tools/music/public/index.html`.
+- Локально: `npm run lint`, `npm test`, OBS 66/66, музыка 33/33, `music run check`,
+  `npm run build` — успешно; скриншоты настроек музыки и OBS-пульта показывают ровные поля.
+- Production OBS: обновлены `glass.css` и три HTML-версии (без перезапуска контейнера),
+  `glass.css` 55090 байт, `scene.html` по-прежнему без темы, `/auth/account` — 303.
+- Production музыка: образ `ankuzo-music:glass-20261223c` (поверх `ankuzo-music:glass-20261223`,
+  только `public/index.html`, `public/shared.css`, `public/glass.css`), контейнер `ankuzo-music`
+  пересоздан с прежним HostConfig (`hostconfig_diff={}`), состояние `playing=true`, Twitch/Яндекс/VK
+  подключены, очередь 10; `/glass.css` 33824 байт, `/shared.css` 9204 байта, оба без `165deg`;
+  host-копия `/opt/ankuzo-music-20261023/app/public/` синхронизирована. Бэкапы этого шага —
+  `/opt/ankuzo-backups/glass-20261223/round3/`; откат — остановленный
+  `ankuzo-music-before-glassc-20261223` и образ `ankuzo-music:glass-20261223`.
