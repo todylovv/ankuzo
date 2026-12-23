@@ -6,7 +6,9 @@ export function mountAtmosphere(root) {
   const canvas = root.querySelector('.velvet-field'), ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const life = new AbortController();
-  const texture = new Image(); texture.src = `${import.meta.env.BASE_URL}art/card-back-texture-448.webp`;
+  const texture = new Image();
+  texture.src = `${import.meta.env.BASE_URL}art/card-back-texture-448.avif`;
+  texture.addEventListener('error', () => { texture.src = `${import.meta.env.BASE_URL}art/card-back-texture-448.webp`; }, { once: true });
   // Pre-cropped card face for the soft background canvas.
   let raf = 0, disposed = false, w = 0, h = 0, last = 0, lastDpr = 0, previous = 0, elapsed = 0;
   const sprites=new Map();

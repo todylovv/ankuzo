@@ -40,7 +40,11 @@ export async function mountFullScene(root: HTMLElement, onFailure: () => void, s
   if (signal?.aborted) { cleanup(); throw new DOMException('Cancelled', 'AbortError'); }
   const loader = new THREE.TextureLoader();
   let cardTexture: THREE.Texture;
-  try { cardTexture = await loader.loadAsync(`${import.meta.env.BASE_URL}art/card-back-texture-448.webp`); if (disposed) cardTexture.dispose(); else textures.push(cardTexture); }
+  try {
+    try { cardTexture = await loader.loadAsync(`${import.meta.env.BASE_URL}art/card-back-texture-448.avif`); }
+    catch { cardTexture = await loader.loadAsync(`${import.meta.env.BASE_URL}art/card-back-texture-448.webp`); }
+    if (disposed) cardTexture.dispose(); else textures.push(cardTexture);
+  }
   catch (error) { cleanup(); throw error; }
   if (disposed) throw new DOMException('Cancelled', 'AbortError');
   try {

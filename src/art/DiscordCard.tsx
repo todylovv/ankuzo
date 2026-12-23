@@ -27,6 +27,18 @@ const portraitBadges = [
   ['Игровое время · Serious', 'badge-game-time.svg'],
 ] as const;
 
+let webmVideoSupport: boolean | null = null;
+function supportsWebmVideo() {
+  if (webmVideoSupport !== null) return webmVideoSupport;
+  try {
+    const probe = document.createElement('video');
+    webmVideoSupport = Boolean(probe.canPlayType && probe.canPlayType('video/webm; codecs="vp9"'));
+  } catch {
+    webmVideoSupport = false;
+  }
+  return webmVideoSupport;
+}
+
 const publicBadges: Readonly<Record<string, readonly [string, string]>> = {
   HOUSE_BRAVERY: ['HypeSquad Bravery', 'badge-bravery.svg'],
   NITRO: ['Nitro', 'badge-nitro.svg'],
@@ -78,6 +90,8 @@ export function DiscordCard({ profile, copy }: { profile: DiscordProfile; copy: 
   const card = useRef<HTMLElement>(null);
   const [mediaReady, setMediaReady] = useState(false);
   const [animated, setAnimated] = useState(false);
+  const [webmSupport] = useState(() => supportsWebmVideo());
+  const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
     const el = card.current;
@@ -121,6 +135,8 @@ export function DiscordCard({ profile, copy }: { profile: DiscordProfile; copy: 
   const decoration = animated && staticDecoration === assets + 'avatar-decoration-static.webp'
     ? assets + 'avatar-decoration.webp'
     : staticDecoration;
+  const bannerVideo = webmSupport && !videoFailed && animated && staticBanner === assets + 'banner.webp';
+  const decorationVideo = webmSupport && !videoFailed && animated && staticDecoration === assets + 'avatar-decoration-static.webp';
   const plateImage = mediaReady ? mediaUrl(profile.nameplate?.imageUrl ?? '') : '';
   const plateVideo = mediaReady ? mediaUrl(profile.nameplate?.videoUrl ?? '') : '';
 
@@ -130,14 +146,18 @@ export function DiscordCard({ profile, copy }: { profile: DiscordProfile; copy: 
     </div>}
     <div className="discord-profile-surface">
       <div className="discord-banner">
-        <DiscordMedia key={banner} src={banner} alt="Баннер профиля Discord" width={600} height={240} />
+        {bannerVideo
+          ? <video src={assets + 'banner-motion.webm'} poster={staticBanner || undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onError={() => setVideoFailed(true)} />
+          : <DiscordMedia key={banner} src={banner} alt="Баннер профиля Discord" width={600} height={240} />}
       </div>
       <div className="discord-body">
         <div className="discord-profile-top">
           <div className="discord-avatar">
             <span aria-hidden="true">{profile.displayName.slice(0, 1)}</span>
             <DiscordMedia key={`avatar:${avatar}`} src={avatar} className="avatar-image" width={80} height={80} alt={`Аватар ${profile.username}`} />
-            <DiscordMedia key={`decoration:${decoration}`} src={decoration} className="avatar-decoration" width={96} height={96} />
+            {decorationVideo
+              ? <video className="avatar-decoration" src={assets + 'avatar-decoration.webm'} poster={staticDecoration || undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onError={() => setVideoFailed(true)} />
+              : <DiscordMedia key={`decoration:${decoration}`} src={decoration} className="avatar-decoration" width={96} height={96} />}
             {presence !== 'unknown' && <span className={`discord-presence ${presence}`} role="img" title={presenceLabel} aria-label={presenceLabel} />}
           </div>
           {status && <p className="discord-custom-status">{status}

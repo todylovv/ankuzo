@@ -19,7 +19,7 @@
 .ps-platform,.ps-cover-progress{position:absolute;z-index:3;bottom:10px;font-size:10px;line-height:1.2;color:#f2f0ef}.ps-platform{left:12px;padding:4px 6px;border:1px solid #ffffff66;background:#0505067d;border-radius:3px}.ps-cover-progress{right:12px}
 .ps-game-title{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;font-size:11px;line-height:1.4;font-weight:500;min-height:40px;overflow-wrap:anywhere}.ps-game-title>span{color:#d992ac;flex:none}
 .ps-loading{font-size:13px;line-height:1.7;color:var(--muted);padding:15px 0}
-.ps-static-card{display:none;aspect-ratio:606/954;background:#0b090b url('/art/card-back-texture-448.webp') center/cover no-repeat}.motion-off .ps-static-card{display:block;position:absolute;left:54%;top:10%;width:12%;transform:rotate(-14deg);pointer-events:none}
+.ps-static-card{display:none;aspect-ratio:606/954;background:#0b090b url('/art/card-back-texture-448.webp') center/cover no-repeat;background-image:url('/art/card-back-texture-448.webp');background-image:image-set(url('/art/card-back-texture-448.avif') type('image/avif'),url('/art/card-back-texture-448.webp') type('image/webp'))}.motion-off .ps-static-card{display:block;position:absolute;left:54%;top:10%;width:12%;transform:rotate(-14deg);pointer-events:none}
 .motion-off .playstation-scene{min-height:900px;height:100svh}.motion-off .ps-featured{top:75%}
 .ps-dialog{width:min(1240px,calc(100% - 48px));background:#09070a}.ps-dialog .panel-heading{margin-bottom:22px}.ps-dialog .panel-heading h2{font-size:clamp(44px,5.6vw,82px)}
 .ps-dialog .ps-trophy-summary{padding:10px 0 12px}.ps-dialog .ps-snapshot{padding-bottom:20px;border-bottom:1px solid #51303f}

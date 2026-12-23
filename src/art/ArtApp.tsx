@@ -158,7 +158,7 @@ function ArtArchive() {
       <canvas className="velvet-field" aria-hidden="true" /><div className="ambient" aria-hidden="true" /><div className="ghost" aria-hidden="true">22</div>
       <section className="scene entrance" id="view-home" aria-labelledby="home-title">
         <div className="hero-copy"><h1 id="home-title">Ankuzo<span>.</span></h1><p className="subtle">цифровой архив / игры / я</p><a className="outline" href="#games" data-jump="1">Смотреть архив <span>↗</span></a></div>
-        <img className="character" src={`${import.meta.env.BASE_URL}art/character-display-v2.webp`} alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" />
+        <picture><source type="image/avif" srcSet={`${import.meta.env.BASE_URL}art/character-display-v2.avif`} /><img className="character" src={`${import.meta.env.BASE_URL}art/character-display-v2.webp`} alt="Ankuzo в белой маске: левый рог целый, правый сломан" width="1024" height="1536" fetchPriority="high" /></picture>
       </section>
       <section className="scene archive" id="view-games" tabIndex={-1} aria-labelledby="games-title">
         <div className="archive-copy"><h2 id="games-title">Моя <br />колода<span>.</span></h2><p className="subtle">{live.loading ? 'Загружаю библиотеку…' : recent ? 'Играл недавно · за 2 недели' : 'Из моей библиотеки'}</p><button className="outline" onClick={() => openArchive()}>Весь архив <span>↗</span></button></div>
