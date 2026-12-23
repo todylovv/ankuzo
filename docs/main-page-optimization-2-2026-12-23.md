@@ -169,3 +169,26 @@ phase), готовить `deckArtwork` заранее (до начала скр�
   games→stats), `prefers-reduced-motion`, 800×720 (регрессия узких экранов).
 - Ошибок страницы нет; единственный 404 в локальном preview — `/monitor/tracker.js` (его нет
   локально, на production он есть).
+
+## Production
+
+- Коммит `f65b52f` («Fix short-viewport Discord and mobile FACEIT card, add AVIF and WebM
+  assets») запушен в `origin/main`; `/opt/ankuzo` синхронизирован на этот коммит.
+- Образ `ankuzo:latest` пересобран: `sha256:683999a3a8b86d0fa3028df178c197ae522be830893a5ec12af09a5e8a5c7b55`;
+  контейнер `ankuzo` пересоздан в compose-проекте `deploy`, статус `running healthy`.
+- `HostConfig` сохранён (отличается только порядком bind-монтирований); те же
+  `/opt/ankuzo-data/*.json`, сеть `edge`.
+- Проверено с edge-IP контейнера:
+  - `/` — 200, gzip 2563 Б, в HTML AVIF-preload hero и новый `main`;
+  - `ArtApp-c3o2bvlF.css` — 200, gzip 18 932 Б (88 676 Б decoded), есть AVIF `image-set` и
+    компактные Discord-правила, у `.traveller-front` нет `backface-visibility`;
+  - все новые AVIF (4 файла) и WebM (2 файла) — 200 с `image/avif` / `video/webm`;
+  - `/data/steam.json` — 200 gzip.
+- Проверено в production Chromium: desktop 1536×733 (карточка Discord целиком, все три WebM
+  играют, внутреннего скролла нет), mobile 390×844 (hero загружается AVIF; после перехода
+  games→stats карточка FACEIT видна, `backfaceVisibility` = `visible`, фон — AVIF `image-set`).
+- В WebKit-сборке Playwright без поддержки AVIF `<picture>` корректно выбрал
+  `character-display-v2.webp` (fallback работает).
+- Откат: образ `ankuzo:before-perf2-20261223`; бэкапы `/opt/ankuzo-backups/perf2-20261223/`
+  (`ankuzo-inspect-before.json`, `build.log`). Предыдущий пакет: `ankuzo:before-perf-20261223`,
+  `/opt/ankuzo-backups/perf-20261223{,b}`.
