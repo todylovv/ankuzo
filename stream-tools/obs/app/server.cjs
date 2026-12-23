@@ -17,6 +17,7 @@ const publicFiles = new Map([
   ['/mapcover.html',['mapcover.html','text/html']],['/mapcover.css',['mapcover.css','text/css']],['/mapcover.js',['mapcover.js','text/javascript']],
   ['/layout.html', ['layout.html', 'text/html']], ['/layout.css', ['layout.css', 'text/css']], ['/layout.js', ['layout.js', 'text/javascript']],
   ['/scene.js', ['scene.js', 'text/javascript']], ['/control.css', ['control.css', 'text/css']],
+  ['/glass.css', ['glass.css', 'text/css']],
   ['/smoke.js', ['smoke.js', 'text/javascript']],
   ['/control.js', ['control.js', 'text/javascript']], ['/timer.js', ['timer.js', 'text/javascript']],
   ['/speech-control.js', ['speech-control.js', 'text/javascript']], ['/speech.css', ['speech.css', 'text/css']],

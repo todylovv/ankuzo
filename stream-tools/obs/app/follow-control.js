@@ -139,3 +139,17 @@
   void load(); void loadLink();
   setInterval(() => { if (!document.hidden && !busy && !uploadBusy && !dirty && !(kind==='donation'?$('da-details'):$('app-details')).open) void load(); }, 10000);
 })();
+
+// Console preview only: keep the transparent alert stage on a dark canvas instead of the light iframe base.
+(() => {
+  const frame = document.getElementById('preview');
+  if (!frame) return;
+  const paintDarkCanvas = () => {
+    try {
+      const doc = frame.contentDocument;
+      if (doc && doc.documentElement) doc.documentElement.style.colorScheme = 'dark';
+    } catch {}
+  };
+  frame.addEventListener('load', paintDarkCanvas);
+  paintDarkCanvas();
+})();

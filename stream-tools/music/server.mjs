@@ -74,7 +74,7 @@ export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https
    if(mediaMatch&&!mutation){const item=queue.item(mediaMatch[1]);if(!item.filename||!['playing','ready','played'].includes(item.status))return json(res,404,{error:'Файл не готов'});const file=join(mediaDirectory,item.filename);if(dirname(file)!==mediaDirectory||!existsSync(file))return json(res,404,{error:'Файл недоступен'});return serve(req,res,file);}
    if(mutation)return json(res,404,{error:'Адрес не найден'});
    const name=pathname==='/'?(viewer?'overlay.html':'index.html'):pathname.slice(1);
-   const allowed=new Set(['index.html','local-audio.js','motion.js','control.js','control.css','shared.css','overlay.html','overlay.js','overlay.css','assets/onest-cyrillic.woff2','assets/onest-latin.woff2','assets/bodoni-0.woff2']);
+   const allowed=new Set(['index.html','local-audio.js','motion.js','control.js','control.css','shared.css','glass.css','overlay.html','overlay.js','overlay.css','assets/onest-cyrillic.woff2','assets/onest-latin.woff2','assets/bodoni-0.woff2']);
    if(!allowed.has(name))return json(res,404,{error:'Адрес не найден'});const file=join(ROOT,'public',name);if(!existsSync(file))return json(res,404,{error:'Файл не найден'});serve(req,res,file);
   }catch(error){if(!res.headersSent)json(res,400,{error:error.message||'Не удалось выполнить действие'});else res.destroy();}
  });
