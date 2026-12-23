@@ -15,6 +15,7 @@
     ]
   },
   "ignorePatterns": [
-    "stream-tools/obs/app/vendor/**"
+    "stream-tools/obs/app/vendor/**",
+    "src/components/liquid-glass/**"
   ]
 }

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -63,12 +64,18 @@ function optionalAssetsPlugin(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [react(), optionalAssetsPlugin()],
+  plugins: [react(), tailwindcss(), optionalAssetsPlugin()],
+  resolve: {
+    alias: {
+      "@": path.join(rootDir, "src"),
+    },
+  },
   build: {
     rolldownOptions: {
       input: {
         main: path.join(rootDir, "index.html"),
         thread: path.join(rootDir, "prototypes/thread/index.html"),
+        "liquid-glass-music": path.join(rootDir, "prototypes/liquid-glass-music/index.html"),
       },
     },
   },
