@@ -71,6 +71,18 @@ input[readonly]{color:#f6e6ea}
 select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--g-muted) 50%),linear-gradient(135deg,var(--g-muted) 50%,transparent 50%);background-position:calc(100% - 19px) calc(50% - 2px),calc(100% - 13px) calc(50% - 2px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;cursor:pointer}
 select option,select optgroup{background:#1a0a14;color:var(--g-text)}
 textarea{resize:vertical}
+/* The studio shell's legacy control.css paints fields solid #10050a with higher specificity; keep them glass. */
+.studio-installed input:not([type=checkbox]):not([type=range]),.studio-installed textarea{
+  border-color:var(--g-line);border-radius:14px;
+  background:rgba(60,26,46,.5) linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.045) 46%,rgba(255,255,255,.025) 100%);
+}
+.studio-installed select{
+  border-color:var(--g-line);border-radius:14px;padding-right:36px;
+  background-color:rgba(60,26,46,.5);
+  background-image:linear-gradient(45deg,transparent 50%,var(--g-muted) 50%),linear-gradient(135deg,var(--g-muted) 50%,transparent 50%);
+  background-position:calc(100% - 19px) calc(50% - 2px),calc(100% - 13px) calc(50% - 2px);
+  background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+}
 
 input[type=checkbox]{
   appearance:none;-webkit-appearance:none;
@@ -319,7 +331,7 @@ body.studio-installed::after{
 .studio-scene-grid #settings-form{margin-top:14px;padding:0}
 .studio-scene-grid #settings-form h2{margin-bottom:8px}
 .studio-scene-grid .controls label:not(.switch){display:block;margin:9px 0 5px;font-size:12px;font-weight:500;color:var(--g-muted)}
-.studio-installed .studio-scene-grid input:not([type=checkbox]):not([type=range]),.studio-installed .studio-scene-grid select{min-height:42px;padding:9px 13px;font-size:13px;border-radius:14px!important;border-color:var(--g-line)!important;background-color:rgba(26,11,21,.56)}
+.studio-installed .studio-scene-grid input:not([type=checkbox]):not([type=range]),.studio-installed .studio-scene-grid select{min-height:42px;padding:9px 13px;font-size:13px;border-radius:14px!important;border-color:var(--g-line)!important;background-color:rgba(60,26,46,.5)}
 .studio-installed .studio-scene-grid select{padding-right:36px}
 .studio-scene-grid .controls .field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .studio-scene-grid .controls .field-pair>div{min-width:0}
