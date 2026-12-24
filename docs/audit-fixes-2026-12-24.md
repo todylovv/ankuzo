@@ -44,4 +44,17 @@
 
 ## Production и GitHub Pages
 
-Финальная проверка после деплоя фиксируется отдельным обновлением этого документа.
+- Код задеплоен из коммита `2e35667` (`Refine deploy redirect, lazy-load catalogs and tighten checks`) поверх `65c5773`.
+- Образ: `sha256:a6b89c081102b135d529dc56b668b42a0cf7be01d74837acdc367638ee56d55a`; контейнер `ankuzo` — `running healthy`, `readonly=true`, `capdrop=[ALL]`, `capadd=[CAP_CHOWN CAP_SETGID CAP_SETUID]`, `security_opt=[no-new-privileges:true]`.
+- Бэкап перед деплоем: `/opt/ankuzo-backups/perf6-20261224/` (`ankuzo-inspect-before.json`, `build.log`, `data-before/`); rollback-тег `ankuzo:before-perf6-20261224`. Более ранние теги `ankuzo:before-perf5-20261224` и бэкапы `perf5-20261224` не перезаписаны.
+- Проверка production по HTTPS:
+  - `/` — 200, `Cache-Control: no-cache`, HSTS, CSP с `connect-src https://ankuzo.online`, canonical/OG в HTML, трекер подключён.
+  - `/playstation` — 200; `/playstation/` — 301 с относительным `Location: /playstation` (без внутреннего `:3000`).
+  - `/unknown-audit-prod` — 404 с страницей «Страница не найдена»; `/server-backup/about.txt`, `/prototypes/thread/index.html`, `/images/22.png`, `/fonts/helvetiker_bold.typeface.json`, `/art/prata-regular.ttf` — 404.
+  - `/monitor/tracker.js` — 200 (2710 байт, `application/javascript`), `/robots.txt` и `/sitemap.xml` — 200.
+  - `/data/steam.json`, `faceit.json`, `psn.json` — `status=available`, `updatedAt` 2026-12-24T07:41:30Z/34Z/36Z; `discord.json` — `available` (2026-12-22T13:45:16Z). Данные совпадают с `public/data` из `origin/main`.
+  - В контейнере есть `monitor/tracker.js`, `robots.txt`, `sitemap.xml`, `404.html`; отсутствуют `server-backup`, `prototypes`, `images`, `models`, `fonts`, `art/prata-regular.ttf`. Серверные untracked `public/server-backup/` и `public/art/prata-regular.ttf` сохранены.
+  - `ankuzo-data-sync.timer` — `active`, `enabled`; ручной запуск `ankuzo-data-sync.service` прошёл без ошибок и без лишних перезаписей (inode/таймстампы данных сохранены).
+- Браузерная проверка production (Chrome/Playwright): главная на 1440×900 в режиме `full`, skip-link переводит на `#games` с фокусом `view-games` без изменения `localStorage`/качества; `/playstation` открывает ленивый каталог (25 карточек); на 390×844 сцена PlayStation `featured bottom=760`, футер `top=776`, ошибок консоли нет.
+- GitHub Actions на `2e35667`: `Project checks` и `Deploy GitHub Pages` — `success`; в `checks.yml` прошли `npm audit`, проверка состава `dist`, `sh -n`, compose-валидация и сборка обоих образов.
+- Проверка GitHub Pages (`https://todylovv.github.io/ankuzo/`): главная 200 с `/ankuzo/assets/main-CEiA0Apv.js`, `/ankuzo/monitor/tracker.js` — 200, favicon/предзагрузки идут с префиксом `/ankuzo/`; skip-link работает, ошибок консоли нет. `/ankuzo/playstation` отдаёт 404.html, который сразу переводит на `/ankuzo/index.html?playstation=1` и открывает каталог PlayStation (25 карточек); неизвестный путь и `/ankuzo/foo/playstation` остаются 404 без редиректа. Начальный статус 404 у `/ankuzo/playstation` — штатное поведение GitHub Pages для SPA-маршрута через `404.html`.
