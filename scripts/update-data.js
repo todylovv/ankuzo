@@ -155,10 +155,7 @@ async function updateSteam() {
         appId: game.appid,
         name: game.name || `App ${game.appid}`,
         hours: Math.round((game.playtime_forever || 0) / 6) / 10,
-        hours2w: Math.round((game.playtime_2weeks || 0) / 6) / 10,
-        iconUrl: game.img_icon_url
-          ? `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg`
-          : ""
+        hours2w: Math.round((game.playtime_2weeks || 0) / 6) / 10
       }))
       .sort((a, b) => b.hours - a.hours);
 

@@ -1,0 +1,25 @@
+{
+  "name": "Ankuzo — личный игровой архив",
+  "short_name": "Ankuzo",
+  "description": "Личный игровой архив ANKUZO: коллекция, статистика и игровые профили.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050506",
+  "theme_color": "#09050a",
+  "icons": [
+    {
+      "src": "favicon-head-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

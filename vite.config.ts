@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -12,6 +13,21 @@ const base = (() => {
   const rooted = raw.startsWith("/") ? raw : `/${raw}`;
   return rooted.endsWith("/") ? rooted : `${rooted}/`;
 })();
+
+function precompressDist() {
+  const extensions = new Set([".html", ".css", ".js", ".json", ".svg", ".xml", ".txt"]);
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const file = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(file) : [file];
+    });
+  for (const file of walk(path.join(rootDir, "dist"))) {
+    if (!extensions.has(path.extname(file))) continue;
+    const source = fs.readFileSync(file);
+    if (source.length < 512) continue;
+    fs.writeFileSync(`${file}.gz`, gzipSync(source, { level: 9 }));
+  }
+}
 
 function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
   // Masters, old revisions, legacy pages/prototypes and server-side leftovers
@@ -45,6 +61,7 @@ function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
         if (keepPrototypeAssets && prototypeAssets.has(rel)) continue;
         fs.rmSync(path.join(rootDir, "dist", rel), { recursive: true, force: true });
       }
+      precompressDist();
     },
   };
 }

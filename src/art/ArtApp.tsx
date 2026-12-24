@@ -48,7 +48,7 @@ function ArtArchive() {
   const faceitCard = <article className="faceit faceit-on-card" aria-label="Профиль FACEIT">
           <p className="faceit-edition">FACEIT <span>·</span> PLAYER CARD</p>
           <a className="faceit-player" href={safeExternalUrl(faceit.profileUrl)} target="_blank" rel="noopener noreferrer">
-            <span className="faceit-avatar"><span aria-hidden="true">{faceit.nickname.slice(0,1)}</span>{faceitAvatar ? <img src={faceitAvatar} alt={`Аватар ${faceit.nickname} в FACEIT`} width="64" height="64" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : null}</span>
+            <span className="faceit-avatar"><span aria-hidden="true">{faceit.nickname.slice(0,1)}</span>{faceitAvatar ? <img src={faceitAvatar} alt={`Аватар ${faceit.nickname} в FACEIT`} width="64" height="64" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} /> : null}</span>
             <span><strong>{faceit.nickname}</strong><small>FACEIT · {faceit.gameLabel} ↗</small></span>
           </a>
           <div className="faceit-rank">{available('faceit') && faceit.level === 10 ? <img src={`${import.meta.env.BASE_URL}art/faceit-level-10.png`} alt="FACEIT, уровень 10" width="38" height="38" /> : <span className="rank-number">{metric(faceit.level,'faceit')}</span>}<span><strong>{metric(faceit.elo,'faceit')} <small>ELO</small></strong><small>Уровень {metric(faceit.level,'faceit')}</small></span></div>

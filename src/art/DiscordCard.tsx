@@ -72,7 +72,7 @@ function DiscordMedia({ src, alt = '', className, width, height }: {
   const [failed, setFailed] = useState(false);
   if (!src || failed) return null;
   return <img src={src} alt={alt} className={className} width={width} height={height}
-    decoding="async" onError={() => setFailed(true)} />;
+    loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
 function Nameplate({ image, video, animated }: { image: string; video: string; animated: boolean }) {

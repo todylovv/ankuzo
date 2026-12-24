@@ -10,6 +10,7 @@ const required = [
   '404.html',
   'robots.txt',
   'sitemap.xml',
+  'site.webmanifest',
   'monitor/tracker.js',
 ];
 const forbidden = [
@@ -49,7 +50,7 @@ const corpus = walk(dist)
 const artDir = path.join(dist, 'art');
 for (const file of walk(artDir)) {
   const rel = path.relative(dist, file).replaceAll('\\', '/');
-  if (rel.endsWith('.txt')) continue;
+  if (rel.endsWith('.txt') || rel.endsWith('.gz')) continue;
   const base = path.basename(file);
   if (!corpus.includes(base) && !corpus.includes(rel)) problems.push(`unreferenced art asset: ${rel}`);
 }
