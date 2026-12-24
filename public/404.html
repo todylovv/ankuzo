@@ -17,8 +17,9 @@
         // every other unknown path keeps its 404 status and shows the link below.
         var base = location.pathname.indexOf('/ankuzo/') === 0 ? '/ankuzo/' : '/';
         var path = location.pathname.replace(/\/+$/, '');
-        if (/\/playstation$/.test(path)) {
-          location.replace(base + 'index.html?playstation=1' + location.search + location.hash);
+        if (path === '/playstation' || path === '/ankuzo/playstation') {
+          var query = location.search ? '&' + location.search.slice(1) : '';
+          location.replace(base + 'index.html?playstation=1' + query + location.hash);
         }
       })();
     </script>

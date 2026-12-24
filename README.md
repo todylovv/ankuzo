@@ -69,14 +69,14 @@ docker compose -f deploy/ankuzo.yml build ankuzo
 docker compose -f deploy/ankuzo.yml up -d --no-deps ankuzo
 ```
 
-Контейнер доступен существующему Caddy по сети `edge` на порту 3000. Публичные снимки монтируются отдельно и не заменяются при сборке. Проверить HTTPS, здоровье контейнера и таймер обновления. Для отката пометить сохранённый образ как `ankuzo:latest` и пересоздать только `ankuzo` с `--no-deps --force-recreate`.
+Контейнер доступен существующему Caddy по сети `edge` на порту 3000. Он работает с read-only rootfs, tmpfs для nginx, `cap_drop: [ALL]` с минимальными `CHOWN/SETUID/SETGID` и `no-new-privileges`. Перед обновлением сохраните текущий образ (`docker tag ankuzo:latest ankuzo:before-...`) и бэкап `/opt/ankuzo-data`; после `up -d` проверьте HTTPS, `docker inspect` (healthy), `/data/steam.json` и активный `ankuzo-data-sync.timer`. Публичные снимки монтируются отдельно и не заменяются при сборке. Для отката пометить сохранённый образ как `ankuzo:latest` и пересоздать только `ankuzo` с `--no-deps --force-recreate`.
 
 GitHub Pages workflow собирает статический сайт с `VITE_BASE=/ankuzo/`: `vite.config.ts` передаёт базу в сборку, активные runtime-пути к `public` используют `BASE_URL`, а `public/404.html` перенаправляет на `index.html?playstation=1` только маршрут `/playstation`; остальные неизвестные адреса остаются 404.
 
 Всё внутри `public` доступно посетителям. Токены, приватные идентификаторы и полная история присутствия туда не помещаются. Неотслеживаемые серверные файлы, старые `public/images`, `public/models` и мастера исключены из образа через `.dockerignore` и build-prune. CSP и `no-referrer` сохранены. Тяжёлые неиспользуемые исходники остаются в `source-assets`.
 
 
-Подробный план текущей итерации: [PLAN-refinement.md](PLAN-refinement.md). `src/art/atmosphere.js` и `fullScene.ts` отвечают за анимированный фон; `src/data/discordProfile.ts` адаптирует оформление Discord. Все сборки и проверки этой итерации выполняются на сервере.
+Автономные проверки: `npm run test:all`, `npm run lint`, `npm audit --audit-level=high`, `npm run build` и `VITE_BASE=/ankuzo/ npm run build` (Pages), плюс `sh -n deploy/update-data.sh deploy/sync-public-data.sh` и `docker compose -f deploy/ankuzo.yml config --quiet`. Workflow `checks.yml` выполняет их в CI; Actions закреплены по SHA. Развёртывание и актуальные доказательства — в [docs/audit-fixes-2026-12-24.md](docs/audit-fixes-2026-12-24.md). `src/art/atmosphere.js` и `fullScene.ts` отвечают за анимированный фон; `src/data/discordProfile.ts` адаптирует оформление Discord. Все сборки и проверки этой итерации выполняются на сервере.
 
 FACEIT показан на лицевой стороне движущейся карты; в режиме без анимации доступна отдельная статичная версия этой же карты.
 

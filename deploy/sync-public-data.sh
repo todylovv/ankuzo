@@ -16,10 +16,11 @@ BRANCH=${BRANCH:-main}
 [ -d "$DATA" ] || { echo "data directory $DATA is missing" >&2; exit 1; }
 
 git -C "$REPO" fetch --quiet "$REMOTE" "$BRANCH"
+REV=$(git -C "$REPO" rev-parse FETCH_HEAD)
 
 for name in steam faceit discord psn; do
   tmp=$(mktemp)
-  if git -C "$REPO" show "FETCH_HEAD:public/data/$name.json" > "$tmp" 2>/dev/null \
+  if git -C "$REPO" show "$REV:public/data/$name.json" > "$tmp" 2>/dev/null \
     && python3 -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); assert d.get("status") == "available"' "$tmp" 2>/dev/null; then
     if ! cmp -s "$tmp" "$DATA/$name.json"; then
       cat "$tmp" > "$DATA/$name.json"

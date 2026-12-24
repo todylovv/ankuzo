@@ -9,8 +9,9 @@ import { mountQuality } from './quality.js';
 import { mountRenderActivity } from './renderActivity.js';
 import './art.css';
 import { DiscordCard } from './DiscordCard';
-import { PlayStationScene, PlayStationCatalog } from './PlayStation';
+import { PlayStationScene } from './PlayStation';
 const ArchiveCatalog = lazy(() => import('./ArchiveCatalog').then(module => ({ default: module.ArchiveCatalog })));
+const PlayStationCatalog = lazy(() => import('./PlayStationCatalog').then(module => ({ default: module.PlayStationCatalog })));
 
 const isPsnRoute = () => /\/playstation\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('playstation');
 
@@ -214,7 +215,7 @@ function ArtArchive() {
     <footer className="chapter-footer"><a className="next" href="#games">Листай дальше <span>↓</span></a><div className="chapter-count"><span>01</span><i />05</div></footer><div className="progress" aria-hidden="true"><i /></div>
     <dialog className={`archive-dialog${panel === 'playstation' ? ' ps-dialog' : ''}${panel === 'archive' ? ' library-dialog' : ''}`} ref={dialog} onClose={closePanel} aria-labelledby="panel-title">
       {panel !== 'archive' && <div className="panel-heading"><h2 id="panel-title">{panel === 'playstation' ? 'PlayStation' : 'За цифрами'}<span>.</span></h2><button className="close-panel" aria-label="Закрыть" onClick={() => dialog.current?.close()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>}
-      {panel === 'playstation' ? <PlayStationCatalog initialGame={psGame} key={psGame} /> : panel === 'archive' ? <Suspense fallback={<p className="archive-summary" role="status">Загружаю архив…</p>}><ArchiveCatalog games={live.archiveGames} loading={live.loading} initialQuery={query} close={() => dialog.current?.close()} /></Suspense> : <>
+      {panel === 'playstation' ? <Suspense fallback={<p className="ps-loading" role="status">Загружаю библиотеку…</p>}><PlayStationCatalog initialGame={psGame} key={psGame} /></Suspense> : panel === 'archive' ? <Suspense fallback={<p className="archive-summary" role="status">Загружаю архив…</p>}><ArchiveCatalog games={live.archiveGames} loading={live.loading} initialQuery={query} close={() => dialog.current?.close()} /></Suspense> : <>
         <dl className="detail-numbers"><div><dt>PC / Steam</dt><dd>{metric(live.archiveStats.pcCount, 'steam')} игр</dd></div><div><dt>PS5 с данными о трофеях</dt><dd>{metric(stats.psGames, 'psn')} игр</dd></div><div><dt>Матчей FACEIT</dt><dd>{metric(faceit.matches, 'faceit')}</dd></div><div><dt>Winrate FACEIT</dt><dd>{metric(faceit.winRate, 'faceit')}{available('faceit') ? '%' : ''}</dd></div><div><dt>K/D FACEIT</dt><dd>{available('faceit') ? faceit.kd.toFixed(2) : '—'}</dd></div><div><dt>ADR / HS</dt><dd>{available('faceit') ? `${faceit.adr} / ${faceit.hs}%` : '—'}</dd></div></dl>
         <h3>Пики ELO по сезонам</h3>{faceit.seasonPeaks.length ? <ul className="season-list">{faceit.seasonPeaks.map(season => <li key={season.label}><span>{season.label}</span><strong>{season.elo}</strong></li>)}</ul> : <p className="archive-summary">История ELO пока недоступна.</p>}
         <h3>Обновления</h3><ul className="source-list">{live.sources.map(source => <li key={source.id}><strong>{source.label}</strong><span>{sourceLabels[source.state]}{source.updatedAt && Number.isFinite(Date.parse(source.updatedAt)) ? ` · ${new Date(source.updatedAt).toLocaleString('ru-RU')}` : ''}{source.hasData && source.state === 'unavailable' ? ' · показаны сохранённые данные' : ''}</span></li>)}</ul>
