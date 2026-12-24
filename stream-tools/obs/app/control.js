@@ -1,6 +1,11 @@
 (() => {
   'use strict';
   const { formatTime } = window.AnkuzoTimer;
+  function emitStudioLog(source, level, text) {
+    const entry = { time: Date.now(), source, level, text: String(text).slice(0, 240) };
+    if (typeof window.AnkuzoStudioLog === 'function') window.AnkuzoStudioLog(entry);
+    else (window.__ankuzoLogPending = window.__ankuzoLogPending || []).push(entry);
+  }
   const $ = id => document.getElementById(id);
   const form = $('settings-form');
   let state = null;
@@ -172,6 +177,7 @@
     const timerPanel = $('timer-panel');
     if (timerPanel) timerPanel.dataset.state = time <= 0 ? 'finished' : state.timer.running ? 'running' : 'idle';
   }
+  const actionLabels = { settings: 'Настройки сцены сохранены', start: 'Таймер запущен', pause: 'Таймер на паузе', reset: 'Таймер сброшен', add: 'Добавлена минута', visibility: 'Показ таймера переключён' };
   async function command(action, extra = {}) {
     if (inFlight) return null;
     inFlight = true;
@@ -182,9 +188,12 @@
       if (!response.ok) throw new Error('Не удалось сохранить настройки на сервере. Повтори действие.');
       const next = await response.json();
       apply(next, action === 'settings');
+      emitStudioLog('scenes', 'ok', actionLabels[action] || 'Действие сцены выполнено');
       return next;
     } catch (error) {
-      feedback(error.name === 'TypeError' || error.name === 'TimeoutError' ? 'Сервер временно недоступен. Проверь соединение и повтори действие.' : error.message, true);
+      const networkError = error.name === 'TypeError' || error.name === 'TimeoutError';
+      emitStudioLog('scenes', 'error', (actionLabels[action] || 'Действие сцены') + ' — ' + (networkError ? 'сервер временно недоступен' : error.message));
+      feedback(networkError ? 'Сервер временно недоступен. Проверь соединение и повтори действие.' : error.message, true);
       return null;
     } finally {
       inFlight = false;
@@ -277,6 +286,7 @@
       $('scene-url').value = url.href;syncSourceLink();
       closeReplace();
       linkFeedback(replace ? 'Ссылка заменена. Скопируй новую и вставь в OBS.' : 'Ссылка готова. Скопируй её один раз — она сохранится для следующих эфиров.');
+      if (replace) emitStudioLog('scenes', 'ok', 'OBS-ссылка заменена');
       if (replace) $('copy-url').focus();
     } catch (error) {
       // A timed-out replacement may have committed; disable stale copies until refreshed.
@@ -285,6 +295,7 @@
       const networkError = ['TypeError', 'TimeoutError', 'AbortError'].includes(error.name);
       retryRead = networkError && !replace && retries > 0;
       linkFeedback(networkError ? retryRead ? 'Нет ответа от сервера. Повторяем загрузку ссылки…' : 'Нет ответа от сервера. Повтори загрузку, чтобы получить действующую ссылку.' : error.message, true);
+      if (!retryRead) emitStudioLog('scenes', 'error', 'OBS-ссылка: ' + (networkError ? 'нет ответа сервера' : error.message));
       $('retry-link').hidden = false;
     } finally {
       linkBusy = false;
@@ -348,6 +359,7 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(pollTimer); pollTimer = 0; } else resumePoll(); });
   addEventListener('online', resumePoll);
+  addEventListener('ankuzo:retry', () => { resumePoll(); if (!$('scene-url').value) loadLink(); });
   setInterval(tick, 100);
   async function chatStatusPoll(){
     if(!document.hidden&&selectedScene==='mapcover'&&$('cover-chat').checked){try{const r=await fetch(new URL('api/chat',apiBase),{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error();const s=await r.json();$('cover-chat-status').textContent=s.status==='connected'?'Чат ankuzo подключён. Ждём сообщения зрителей.':'Чат переподключается; миникарта остаётся закрытой.';}catch{$('cover-chat-status').textContent='Чат временно недоступен; миникарта остаётся закрытой.';}}
@@ -418,13 +430,13 @@
   rail.innerHTML=`<a class="studio-brand" href="./" aria-label="Ankuzo — студия">Ankuzo<span>.</span></a>
     <span class="studio-kicker">СТУДИЯ СТРИМА</span>
     <nav class="studio-nav" aria-label="Управление стримом">${Object.keys(labels).filter(key=>!['background','playback'].includes(key)).map(key=>`<button type="button" data-studio-view="${key}" aria-controls="studio-${key==='rewards'?'music':key}">${svg(key)}<span>${labels[key]}</span>${key==='speech'?'<span id="studio-mic-dot" class="studio-mic-dot" hidden aria-label="Микрофон включён"></span>':''}</button>`).join('')}</nav>
-    <div class="studio-rail-bottom"><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
+    <div class="studio-rail-bottom"><button type="button" id="studio-log-open"><span aria-hidden="true">≡</span> Журнал событий</button><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
   const top = document.createElement('header');
   top.className='studio-top';
   top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div></div>';
   if(sceneLink)top.querySelector('.studio-top-right').append(sceneLink);
   const more=document.createElement('details');more.id='studio-more';more.className='studio-more';
-  more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
+  more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-log">Журнал событий</button><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
   top.querySelector('.studio-top-right').append(more);
   more.addEventListener('keydown',event=>{if(event.key==='Escape'){more.open=false;more.querySelector('summary').focus();}});
   document.addEventListener('click',event=>{if(more.open&&!more.contains(event.target))more.open=false;});
@@ -444,7 +456,7 @@
     const view=document.createElement('section');view.id='studio-'+kind;view.className='studio-view studio-embedded-view';view.hidden=true;view.setAttribute('aria-label',titles[kind]);
     const loading=document.createElement('div');loading.className='studio-frame-loading';loading.setAttribute('role','status');loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
     const frame=document.createElement('iframe');frame.id='studio-'+kind+'-frame';frame.title=titles[kind];frame.setAttribute('allow','autoplay; clipboard-write');frame.className='studio-content-frame';frame.hidden=true;
-    view.append(loading,frame);main.append(view);frames[kind]={frame,view,loading,loaded:false,timer:null,observers:[]};
+    view.append(loading,frame);main.append(view);frames[kind]={frame,view,loading,loaded:false,failed:false,timer:null,observers:[]};
     frame.addEventListener('load',()=>{if(frames[kind].loaded)prepareFrame(kind);});
   }
   const dock=document.createElement('div');dock.className='studio-music-dock';dock.hidden=true;
@@ -453,24 +465,74 @@
   const skip=document.createElement('a');skip.href='#studio-main';skip.className='studio-skip';skip.textContent='К управлению';
   let active='scenes';
   const offline=document.createElement('div');
-  offline.id='studio-offline';offline.className='studio-offline';offline.setAttribute('role','alert');offline.hidden=true;main.prepend(offline);
+  offline.id='studio-offline';offline.className='studio-offline';offline.setAttribute('role','alert');offline.hidden=true;
+  offline.innerHTML='<span id="studio-offline-text"></span><button type="button" id="studio-offline-retry" class="studio-offline-retry">Проверить сейчас</button>';
+  main.prepend(offline);
   const health={scenes:null,music:undefined,alerts:undefined};
   const healthNames={scenes:'Сцена',music:'Музыка',alerts:'Оповещения'};
   const healthItems={};
   for(const item of top.querySelectorAll('[data-health]'))healthItems[item.dataset.health]=item;
+  const LOG_KEY='ankuzo-studio-log-v1';
+  const logSources={scenes:'Сцена',music:'Музыка',alerts:'Оповещения',studio:'Студия'};
+  const logLevels=new Set(['info','ok','warn','error']);
+  const logClock=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const logStamp=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  let logEntries=[];
+  try{
+    const saved=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');
+    if(Array.isArray(saved))logEntries=saved.filter(entry=>entry&&typeof entry.text==='string'&&Number.isFinite(entry.time)&&Object.hasOwn(logSources,entry.source)).slice(-80).map(entry=>({time:entry.time,source:entry.source,level:logLevels.has(entry.level)?entry.level:'info',text:entry.text.slice(0,240)}));
+  }catch{}
+  let logUnread=false,logDialog=null,logList=null,logSummary=null,logEmpty=null,logFeedback=null,logOpener=null;
+  const logOpenButtons=[];
+  const healthLogged={};
+  function saveLog(){try{localStorage.setItem(LOG_KEY,JSON.stringify(logEntries.slice(-80)));}catch{}}
+  function renderLog(){
+    if(!logList)return;
+    if(logSummary){
+      const parts=Object.keys(health).filter(key=>health[key]!==undefined).map(key=>`${healthNames[key]}: ${health[key]===true?'связь есть':health[key]===false?'нет связи':'проверяем…'}`);
+      logSummary.textContent=parts.join(' · ')||'Состояние сервисов уточняется…';
+    }
+    const rows=[...logEntries].reverse().map(entry=>{
+      const li=document.createElement('li');li.dataset.level=entry.level;
+      const date=new Date(entry.time),time=document.createElement('time');
+      time.dateTime=date.toISOString();time.textContent=logClock.format(date);time.title=logStamp.format(date);
+      const source=document.createElement('span');source.className='studio-log-source';source.textContent=logSources[entry.source];
+      const text=document.createElement('span');text.className='studio-log-text';text.textContent=entry.text;
+      li.append(time,source,text);return li;
+    });
+    logList.replaceChildren(...rows);
+    if(logEmpty)logEmpty.hidden=rows.length>0;
+  }
+  function appendLog(entry){
+    if(!entry||typeof entry.text!=='string')return;
+    const item={time:Number.isFinite(entry.time)?entry.time:Date.now(),source:Object.hasOwn(logSources,entry.source)?entry.source:'studio',level:logLevels.has(entry.level)?entry.level:'info',text:entry.text.slice(0,240)};
+    logEntries.push(item);if(logEntries.length>80)logEntries=logEntries.slice(-80);
+    saveLog();
+    if(logDialog?.open)renderLog();
+    else if(item.level==='error'||item.level==='warn'){logUnread=true;for(const button of logOpenButtons)button.classList.add('has-alert');}
+  }
+  window.AnkuzoStudioLog=appendLog;
+  if(Array.isArray(window.__ankuzoLogPending)){const pending=window.__ankuzoLogPending;window.__ankuzoLogPending=[];for(const entry of pending)appendLog(entry);}
+  function noteHealth(key,value){
+    if(value===undefined||value===null)return;
+    const previous=healthLogged[key];if(previous===value)return;healthLogged[key]=value;
+    if(value===false)appendLog({source:key,level:'error',text:`Нет связи: ${healthNames[key]}`});
+    else if(previous===false)appendLog({source:key,level:'ok',text:`Связь восстановлена: ${healthNames[key]}`});
+    else if(previous===undefined)appendLog({source:key,level:'info',text:`${healthNames[key]}: связь есть`});
+  }
   function renderHealth(){
     for(const key of Object.keys(health)){
       const value=health[key],item=healthItems[key];if(!item)continue;
       item.hidden=value===undefined;
-      if(value===undefined)continue;
-      item.dataset.online=value===true?'true':value===false?'false':'unknown';
-      const label=healthNames[key]+': '+(value===true?'связь есть':value===false?'нет связи':'проверяем…');
-      item.title=label;item.setAttribute('aria-label',label);
+      if(value!==undefined){item.dataset.online=value===true?'true':value===false?'false':'unknown';const label=healthNames[key]+': '+(value===true?'связь есть':value===false?'нет связи':'проверяем…');item.title=label;item.setAttribute('aria-label',label);}
+      noteHealth(key,value);
     }
     const down=Object.keys(health).filter(key=>health[key]===false).map(key=>healthNames[key]);
     const text=down.length?`Нет связи: ${down.join(', ')}. Переподключаемся…`:'';
-    if(offline.textContent!==text)offline.textContent=text;
+    const offlineText=document.getElementById('studio-offline-text');
+    if(offlineText&&offlineText.textContent!==text)offlineText.textContent=text;
     offline.hidden=!down.length;
+    if(logDialog?.open)renderLog();
   }
   renderHealth();
   addEventListener('message',event=>{
@@ -480,8 +542,38 @@
     if(event.source!==frames[kind]?.frame.contentWindow)return;
     health[kind]=event.data.online;renderHealth();
   });
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||!event.data||event.data.type!=='ankuzo:panel-log')return;
+    const kind=event.data.panel;
+    if((kind!=='music'&&kind!=='alerts')||typeof event.data.text!=='string')return;
+    if(event.source!==frames[kind]?.frame.contentWindow)return;
+    appendLog({source:kind,level:event.data.level,text:event.data.text});
+  });
   oldHeader.remove();oldMain.remove();document.querySelector('.page-footer')?.remove();document.body.prepend(skip,rail,top,main);
   const utilities=document.createElement('div');utilities.className='studio-utilities';utilities.append(more);rail.append(utilities);
+  logDialog=document.createElement('dialog');
+  logDialog.id='studio-log-dialog';logDialog.className='studio-log-dialog';logDialog.setAttribute('aria-labelledby','studio-log-title');
+  logDialog.innerHTML=`<div class="studio-log-head"><div><span class="studio-log-kicker">СТУДИЯ</span><h2 id="studio-log-title">Журнал событий</h2></div><button type="button" id="studio-log-close" class="studio-log-close" aria-label="Закрыть журнал">×</button></div><p id="studio-log-summary" class="studio-log-summary"></p><ol id="studio-log-list" class="studio-log-list"></ol><p id="studio-log-empty" class="studio-log-empty" hidden>Событий пока нет. Здесь появятся подключения, ошибки и действия пульта.</p><div class="studio-log-actions"><button type="button" id="studio-log-copy">Скопировать журнал</button><button type="button" id="studio-log-clear">Очистить</button><span id="studio-log-feedback" class="studio-log-feedback" role="status"></span></div>`;
+  document.body.append(logDialog);
+  logList=$('studio-log-list');logSummary=$('studio-log-summary');logEmpty=$('studio-log-empty');logFeedback=$('studio-log-feedback');
+  function copyLogText(text){try{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();return ok;}catch{return false;}}
+  function openLog(opener){
+    logOpener=opener||null;logUnread=false;for(const button of logOpenButtons)button.classList.remove('has-alert');
+    renderLog();if(!logDialog.open)logDialog.showModal();$('studio-log-close')?.focus();
+  }
+  $('studio-log-close').addEventListener('click',()=>logDialog.close());
+  logDialog.addEventListener('click',event=>{if(event.target===logDialog)logDialog.close();});
+  logDialog.addEventListener('close',()=>{if(logFeedback)logFeedback.textContent='';if(logOpener?.isConnected)logOpener.focus();});
+  $('studio-log-clear').addEventListener('click',()=>{logEntries=[];saveLog();logUnread=false;for(const button of logOpenButtons)button.classList.remove('has-alert');renderLog();if(logFeedback)logFeedback.textContent='Журнал очищен';});
+  $('studio-log-copy').addEventListener('click',async()=>{
+    const lines=logEntries.map(entry=>`${logStamp.format(new Date(entry.time))} · ${logSources[entry.source]} · ${entry.text}`);
+    const text=['Ankuzo — журнал студии',...(lines.length?lines:['Событий пока нет'])].join('\n');
+    let ok=false;try{await navigator.clipboard.writeText(text);ok=true;}catch{ok=copyLogText(text);}
+    if(!ok)ok=copyLogText(text);
+    if(logFeedback)logFeedback.textContent=ok?'Журнал скопирован':'Не удалось скопировать';
+  });
+  for(const id of ['studio-log-open','studio-mobile-log']){const button=$(id);if(!button)continue;logOpenButtons.push(button);if(logUnread)button.classList.add('has-alert');button.addEventListener('click',()=>{more.open=false;openLog(button);});}
+  appendLog({source:'studio',level:'info',text:'Пульт студии открыт'});
   const musicLinks=document.createElement('nav');musicLinks.className='studio-music-links';musicLinks.hidden=true;musicLinks.setAttribute('aria-label','Разделы музыки');
   for(const [target,label] of [['player-surface','Плеер'],['queue-heading','Очередь'],['background-panel','Мой фон'],['settings','Настройки и сервисы']]){
     const link=document.createElement('button');link.type='button';link.textContent=label;link.dataset.musicAnchor=target;link.addEventListener('click',()=>{show(target==='background-panel'?'background':target==='settings'?'playback':'music');if(target==='queue-heading')requestAnimationFrame(()=>frames.music.frame.contentDocument?.getElementById(target)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));});musicLinks.append(link);
@@ -544,7 +636,7 @@
   }
   function frameFailure(kind){
     health[kind]=false;renderHealth();
-    const item=frames[kind];clearTimeout(item.timer);item.frame.hidden=true;item.loading.hidden=false;
+    const item=frames[kind];item.failed=true;clearTimeout(item.timer);item.frame.hidden=true;item.loading.hidden=false;
     item.loading.replaceChildren();
     const text=document.createElement('p');text.textContent='Не удалось загрузить '+(kind==='music'?'музыку':'оповещения')+'. Проверь соединение и повтори.';
     const retry=document.createElement('button');retry.type='button';retry.id='studio-'+kind+'-retry';retry.textContent='Повторить загрузку';retry.addEventListener('click',()=>loadFrame(kind));
@@ -553,7 +645,7 @@
   }
   function loadFrame(kind){
     health[kind]=null;renderHealth();
-    const item=frames[kind];clearTimeout(item.timer);for(const observer of item.observers)observer.disconnect();item.observers=[];
+    const item=frames[kind];item.failed=false;clearTimeout(item.timer);for(const observer of item.observers)observer.disconnect();item.observers=[];
     item.loaded=true;item.frame.hidden=true;item.loading.hidden=false;item.loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
     item.timer=setTimeout(()=>frameFailure(kind),12000);
     item.frame.src=kind==='music'?'/obs/music/?workspace=1':new URL('follow-control.html?workspace=1',location.href).href;
@@ -562,7 +654,7 @@
     const item=frames[kind];let doc;
     try{doc=item.frame.contentDocument;if(!doc?.body)return;}catch{frameFailure(kind);return;}
     if(!doc.getElementById(kind==='music'?'play':'alert-kind')){frameFailure(kind);return;}
-    clearTimeout(item.timer);
+    item.failed=false;clearTimeout(item.timer);
     if(doc.querySelector('input[type="password"]')&&doc.title.toLowerCase().includes('вход')){
       item.loading.textContent='Нужно войти в аккаунт. Открой раздел по ссылке.';
       const link=document.createElement('a');link.href=item.frame.src;link.textContent='Открыть '+titles[kind].toLowerCase();link.className='studio-fallback-link';item.loading.append(link);return;
@@ -595,6 +687,16 @@
       const musicObserver=new MutationObserver(syncMusic);musicObserver.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','aria-label']});item.observers.push(musicObserver);syncMusic();
     }
   }
+  function retryNow(){
+    appendLog({source:'studio',level:'info',text:'Ручная проверка связи'});
+    dispatchEvent(new CustomEvent('ankuzo:retry'));
+    for(const kind of ['music','alerts']){
+      const item=frames[kind];if(!item?.loaded)continue;
+      if(item.failed)loadFrame(kind);
+      else{try{item.frame.contentWindow?.postMessage({type:'ankuzo:refresh'},location.origin);}catch{}}
+    }
+  }
+  $('studio-offline-retry').addEventListener('click',retryNow);
   function syncStatus(){
     const status=$('connection'),text=status?.textContent||'';
     health.scenes=status?.classList.contains('error')?false:text.startsWith('Пульт подключён')?true:null;

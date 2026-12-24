@@ -15,6 +15,10 @@ function notifyParent(online){
  lastParentStatus=online;
  try{window.parent.postMessage({type:'ankuzo:panel-status',panel:'music',online},location.origin);}catch{}
 }
+function notifyLog(text,level='info'){
+ if(window.parent===window)return;
+ try{window.parent.postMessage({type:'ankuzo:panel-log',panel:'music',level,text:String(text).slice(0,240)},location.origin);}catch{}
+}
 const personalAudio=new PersonalAudio(()=>{if(state)render(state);});
 let dragging=null,libraryLoaded=false,lastMode=null,rewardRetryAt=0,libraryRetryAt=0,searchSerial=0;
 const searchScopes={track:{label:'Поиск треков',placeholder:'Исполнитель или название',empty:'Треки не найдены',hint:'Выберите трек для фона. Один трек будет повторяться.'},playlist:{label:'Поиск плейлистов',placeholder:'Название или тема плейлиста',empty:'Плейлисты не найдены',hint:'Выберите плейлист для фона. Он будет повторяться по кругу.'}};
@@ -32,7 +36,15 @@ async function busy(button,fn,feedback='feedback'){
  if(button.disabled)return;button.disabled=true;button.setAttribute('aria-busy','true');message(feedback,'');
  try{await fn();}catch(error){message(feedback,error.message,true);}finally{button.disabled=false;button.removeAttribute('aria-busy');}
 }
-async function command(action,values={}){const result=await api('control',{action,...values});if(result.items)render(result);return result;}
+const commandLabels={play:'Воспроизведение запущено',pause:'Музыка на паузе',skip:'Трек пропущен',move:'Очередь изменена',remove:'Трек убран из очереди',refund:'Возврат баллов выполнен',complete:'Заказ отмечен выполненным',settings:'Настройки музыки сохранены',seek:'Позиция воспроизведения изменена',add:'Трек добавлен в очередь'};
+async function command(action,values={}){
+ try{
+  const result=await api('control',{action,...values});if(result.items)render(result);
+  notifyLog(commandLabels[action]||'Действие музыки выполнено','ok');return result;
+ }catch(error){
+  notifyLog((commandLabels[action]||'Действие музыки')+' — ошибка: '+error.message,'error');throw error;
+ }
+}
 function button(text,action,id,extra=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.action=action;b.dataset.id=id;b.className=extra;return b;}
 function trackRow(item,history=false){
  const li=document.createElement('li');li.dataset.id=item.id;const copy=document.createElement('div');const title=document.createElement('strong');title.textContent=item.title;copy.append(title);
@@ -133,14 +145,14 @@ $('show-video').addEventListener('change',()=>command('settings',{settings:{show
 document.addEventListener('click',event=>{const target=event.target.closest('button[data-action]');if(target)busy(target,async()=>{if(target.dataset.action.startsWith('move-')){await moveTrack(target.dataset.id,target.dataset.action==='move-up'?-1:1);return;}await command(target.dataset.action,{id:target.dataset.id});message('feedback',target.dataset.action==='refund'?'Баллы возвращены':'Готово');});});
 $('current-refund').addEventListener('click',()=>busy($('current-refund'),async()=>{await command('refund',{id:$('current-refund').dataset.id});message('feedback','Баллы возвращены');}));
 $('copy').addEventListener('click',()=>busy($('copy'),async()=>{try{await navigator.clipboard.writeText(new URL(overlayUrl,location.href).href);message('copy-feedback','Ссылка скопирована. Вставьте её в источник «Браузер» OBS');}catch{$('overlay-url').value=new URL(overlayUrl,location.href).href;$('overlay-url').select();message('copy-feedback','Ссылка выделена — нажмите Ctrl+C');}},'copy-feedback'));
-$('connect').addEventListener('click',()=>busy($('connect'),async()=>{await api('twitch/connect',{});await poll();}));
+$('connect').addEventListener('click',()=>busy($('connect'),async()=>{await api('twitch/connect',{});notifyLog('Twitch: запрос подключения выполнен','info');await poll();}));
 $('settings-form').addEventListener('submit',event=>{event.preventDefault();busy($('save-settings'),async()=>{await command('settings',{settings:{maxDuration:Number($('max-duration').value)*60,maxQueue:Number($('max-queue').value),allowSearch:$('allow-search').checked}});message('settings-feedback','Настройки сохранены');},'settings-feedback');});
 $('refund-policy-form').addEventListener('submit',event=>{event.preventDefault();busy($('save-refund-policy'),async()=>{await command('settings',{settings:{autoRefund:$('auto-refund').checked}});message('refund-policy-feedback','Правило возврата сохранено');},'refund-policy-feedback');});
-$('reward-form').addEventListener('submit',event=>{event.preventDefault();busy($('create-reward'),async()=>{await command('settings',{settings:{rewardTitle:$('reward-title').value.trim(),rewardCost:Number($('reward-cost').value)}});await api('twitch/reward',{});message('reward-feedback','Награда создана. Зрители могут заказывать треки');rewardsLoaded=false;await poll();},'reward-feedback');});
+$('reward-form').addEventListener('submit',event=>{event.preventDefault();busy($('create-reward'),async()=>{await command('settings',{settings:{rewardTitle:$('reward-title').value.trim(),rewardCost:Number($('reward-cost').value)}});await api('twitch/reward',{});notifyLog('Награда Twitch создана','ok');message('reward-feedback','Награда создана. Зрители могут заказывать треки');rewardsLoaded=false;await poll();},'reward-feedback');});
 async function loadRewards(){rewardsLoaded=true;try{const {rewards}=await api('twitch/rewards');const options=rewards.map(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.title+' · '+x.cost+' баллов';return option;});const blank=document.createElement('option');blank.value='';blank.textContent='Выберите награду';$('reward-select').replaceChildren(blank,...options);$('reward-select').value=state.twitch.rewardId||'';$('reward-select-wrap').hidden=!rewards.length;}catch(error){message('reward-feedback',error.message,true);rewardsLoaded=false;rewardRetryAt=Date.now()+30000;}}
-$('select-reward').addEventListener('click',()=>busy($('select-reward'),async()=>{if(!$('reward-select').value)throw Error('Выберите награду');await api('twitch/reward',{id:$('reward-select').value});message('reward-feedback','Награда подключена');await poll();},'reward-feedback'));
-$('connect-yandex').addEventListener('click',()=>busy($('connect-yandex'),async()=>{await api('yandex/connect',{});await poll();},'yandex-feedback'));
-for(const id of ['connect-vk','refresh-vk'])$(id).addEventListener('click',()=>busy($(id),async()=>{await api('vk/connect',{});vkQRStamp='';await poll();},'vk-feedback'));
+$('select-reward').addEventListener('click',()=>busy($('select-reward'),async()=>{if(!$('reward-select').value)throw Error('Выберите награду');await api('twitch/reward',{id:$('reward-select').value});notifyLog('Награда Twitch выбрана','ok');message('reward-feedback','Награда подключена');await poll();},'reward-feedback'));
+$('connect-yandex').addEventListener('click',()=>busy($('connect-yandex'),async()=>{await api('yandex/connect',{});notifyLog('Яндекс Музыка: запрос подключения выполнен','info');await poll();},'yandex-feedback'));
+for(const id of ['connect-vk','refresh-vk'])$(id).addEventListener('click',()=>busy($(id),async()=>{await api('vk/connect',{});notifyLog('VK: запрос подключения выполнен','info');vkQRStamp='';await poll();},'vk-feedback'));
 
 function seekPreview(){if(pendingPreviewSeek!==null&&Number.isFinite(preview.duration)){const position=pendingPreviewSeek;pendingPreviewSeek=null;if(Math.abs(preview.currentTime-position)>.4)preview.currentTime=Math.max(0,Math.min(position,preview.duration));}}
 async function previewTick(){
@@ -158,23 +170,32 @@ addEventListener('pagehide',()=>{preview.pause();fetch('api/preview-player',{met
 
 $('compact-cover').addEventListener('error',()=>{$('compact-cover').hidden=true;$('compact-mark').hidden=false;});
 applySearchScope();
-let pollTimer=0,previewTimer=0,pollFailures=0;
+let pollTimer=0,previewTimer=0,pollFailures=0,pollEpoch=0;
 async function pollLoop(){
- pollTimer=0;if(document.hidden)return;
+ pollTimer=0;const epoch=pollEpoch;if(document.hidden)return;
  const ok=await poll();
+ if(epoch!==pollEpoch)return;
  pollFailures=ok?0:Math.min(6,pollFailures+1);
  if(!document.hidden)pollTimer=setTimeout(pollLoop,Math.min(12000,1500*Math.pow(1.65,pollFailures)));
+}
+function kickPoll(){
+ pollEpoch++;clearTimeout(pollTimer);pollTimer=0;
+ if(!document.hidden)void pollLoop();
 }
 function previewLoop(){
  previewTimer=0;if(document.hidden)return;
  previewTick();previewTimer=setTimeout(previewLoop,750);
 }
 document.addEventListener('visibilitychange',()=>{
- clearTimeout(pollTimer);clearTimeout(previewTimer);pollTimer=previewTimer=0;
+ clearTimeout(pollTimer);clearTimeout(previewTimer);pollTimer=previewTimer=0;pollEpoch++;
  if(document.hidden)return;
  pollFailures=0;void pollLoop();previewLoop();
 });
-addEventListener('online',()=>{if(document.hidden)return;clearTimeout(pollTimer);pollFailures=0;void pollLoop();});
+addEventListener('online',()=>{if(document.hidden)return;pollFailures=0;kickPoll();});
+addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='ankuzo:refresh')return;
+ pollFailures=0;kickPoll();
+});
 void pollLoop();previewLoop();
 
 async function moveTrack(id,direction){const items=state.items.filter(x=>['ready','resolving'].includes(x.status));const index=items.findIndex(x=>x.id===id);if(index<0)return;const beforeId=direction<0?items[index-1]?.id:items[index+2]?.id||null;if(direction<0&&!beforeId)return;await command('move',{id,beforeId});message('feedback','Порядок очереди сохранён');}

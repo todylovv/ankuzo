@@ -13,6 +13,10 @@
     lastParentStatus = online;
     try { window.parent.postMessage({ type: 'ankuzo:panel-status', panel: 'alerts', online }, location.origin); } catch {}
   }
+  function notifyLog(text, level = 'info') {
+    if (window.parent === window) return;
+    try { window.parent.postMessage({ type: 'ankuzo:panel-log', panel: 'alerts', level, text: String(text).slice(0, 240) }, location.origin); } catch {}
+  }
   const text = (id, message, error = false) => { $(id).textContent = message; $(id).classList.toggle('error', error); };
   async function api(route, body) {
     const response = await fetch(new URL('api/follow/' + route, base), { cache: 'no-store', signal: AbortSignal.timeout(route==='audio'?30000:15000), ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Ankuzo-Control': '1' }, body: JSON.stringify(body) }) });
@@ -87,19 +91,19 @@
   async function save() {
     if (!$('settings-form').reportValidity() || busy) return false;
     busy = true;$('alert-kind').disabled=true; $('save-settings').disabled = true;
-    try { render(await api('settings', values()), true); dirty = false; text('settings-feedback', 'Применено. Ссылка OBS остаётся прежней.'); return true; }
-    catch (error) { text('settings-feedback', error.message, true); return false; }
+    try { render(await api('settings', values()), true); dirty = false; notifyLog('Настройки оповещений сохранены', 'ok'); text('settings-feedback', 'Применено. Ссылка OBS остаётся прежней.'); return true; }
+    catch (error) { notifyLog('Оповещения: ошибка сохранения — ' + error.message, 'error'); text('settings-feedback', error.message, true); return false; }
     finally { busy = false;$('alert-kind').disabled=false; $('save-settings').disabled = false; }
   }
   $('settings-form').addEventListener('submit', event => { event.preventDefault(); void save(); });
   $('scene-selector').addEventListener('change', async event => { const next = event.target.value; if (dirty && !await save()) { event.target.value = 'follow'; return; } location.href = new URL('./?scene=' + encodeURIComponent(next), base); });
   $('app-form').addEventListener('submit', async event => {
     event.preventDefault(); const button = $('save-app'); button.disabled = true;
-    try { render(await api('twitch/app', { clientId: $('client-id').value.trim(), clientSecret: $('client-secret').value.trim() })); $('client-secret').value = ''; text('app-feedback', 'Сохранено. Нажми «Подключить Twitch» выше.'); $('app-details').open = false; $('connect').focus(); }
-    catch (error) { text('app-feedback', error.message, true); }
+    try { render(await api('twitch/app', { clientId: $('client-id').value.trim(), clientSecret: $('client-secret').value.trim() })); notifyLog('Приложение Twitch сохранено', 'ok'); $('client-secret').value = ''; text('app-feedback', 'Сохранено. Нажми «Подключить Twitch» выше.'); $('app-details').open = false; $('connect').focus(); }
+    catch (error) { notifyLog('Приложение Twitch: ошибка сохранения — ' + error.message, 'error'); text('app-feedback', error.message, true); }
     finally { button.disabled = false; }
   });
-  $('disconnect').addEventListener('click', async () => { $('disconnect').disabled = true; try { render(await api('twitch/disconnect', {})); } catch (error) { text('twitch-status', error.message, true); } finally { $('disconnect').disabled = false; } });
+  $('disconnect').addEventListener('click', async () => { $('disconnect').disabled = true; try { render(await api('twitch/disconnect', {})); notifyLog('Twitch отключён', 'warn'); } catch (error) { notifyLog('Twitch: ошибка отключения — ' + error.message, 'error'); text('twitch-status', error.message, true); } finally { $('disconnect').disabled = false; } });
   $('audio-file').addEventListener('change', async () => {
     const file = $('audio-file').files[0]; if (!file) return;
     if (file.size > 5 * 1024 * 1024) { text('audio-feedback', 'Файл слишком большой. Максимум 5 МБ.', true); $('audio-file').value = ''; return; }
@@ -107,16 +111,16 @@
     $('audio-file').disabled = true; text('audio-feedback', 'Загружаем звук…');
     try {
       const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('Не удалось прочитать файл.')); reader.readAsDataURL(file); });
-      render(await api('audio', {kind, name: file.name, data })); text('audio-feedback', 'Звук сохранён. Нажми «Показать пример».');
-    } catch (error) { text('audio-feedback', error.message, true); }
+      render(await api('audio', {kind, name: file.name, data })); notifyLog('Звук оповещения прикреплён', 'ok'); text('audio-feedback', 'Звук сохранён. Нажми «Показать пример».');
+    } catch (error) { notifyLog('Звук оповещения: ошибка загрузки — ' + error.message, 'error'); text('audio-feedback', error.message, true); }
     finally { uploadBusy=false;$('alert-kind').disabled=false;$('audio-file').disabled = false; $('audio-file').value = ''; }
   });
-  $('remove-audio').addEventListener('click', async () => { $('remove-audio').disabled = true; try { render(await api('audio', {kind, remove: true })); text('audio-feedback', 'Звук убран.'); } catch (error) { text('audio-feedback', error.message, true); } finally { $('remove-audio').disabled = false; } });
+  $('remove-audio').addEventListener('click', async () => { $('remove-audio').disabled = true; try { render(await api('audio', {kind, remove: true })); notifyLog('Звук оповещения убран', 'ok'); text('audio-feedback', 'Звук убран.'); } catch (error) { notifyLog('Звук оповещения: ошибка удаления — ' + error.message, 'error'); text('audio-feedback', error.message, true); } finally { $('remove-audio').disabled = false; } });
   $('broadcast-test').addEventListener('click', async () => {
     if (dirty && !await save()) return;
     $('broadcast-test').disabled = true;
-    try { if(kind==='donation'&&$('example-message-type').value==='audio'&&!exampleVoice)throw new Error('Прикрепи запись для теста.');await api('test', {kind,...example(),...(kind==='donation'&&$('example-message-type').value==='audio'?{voiceData:exampleVoice.data}:{}), name: $('test-name').value.trim() || 'Новый_зритель' }); text('test-feedback', 'Тест в очереди OBS. Он появится после текущего оповещения.'); }
-    catch (error) { text('test-feedback', error.message, true); }
+    try { if(kind==='donation'&&$('example-message-type').value==='audio'&&!exampleVoice)throw new Error('Прикрепи запись для теста.');await api('test', {kind,...example(),...(kind==='donation'&&$('example-message-type').value==='audio'?{voiceData:exampleVoice.data}:{}), name: $('test-name').value.trim() || 'Новый_зритель' }); notifyLog('Тест оповещения отправлен в OBS', 'ok'); text('test-feedback', 'Тест в очереди OBS. Он появится после текущего оповещения.'); }
+    catch (error) { notifyLog('Тест оповещения не отправлен: ' + error.message, 'error'); text('test-feedback', error.message, true); }
     finally { $('broadcast-test').disabled = !activeProfile()?.settings.enabled; }
   });
   async function loadLink() {
@@ -138,10 +142,10 @@
   }
   $('da-form').addEventListener('submit',async event=>{
     event.preventDefault();$('da-save').disabled=true;
-    try{renderDonation(await api('donationalerts/app',{clientId:$('da-client').value.trim(),clientSecret:$('da-secret').value.trim()}));$('da-secret').value='';$('da-details').open=false;text('da-feedback','Сохранено. Подключи аккаунт выше.');$('da-connect').focus();}
-    catch(error){text('da-feedback',error.message,true);}finally{$('da-save').disabled=false;}
+    try{renderDonation(await api('donationalerts/app',{clientId:$('da-client').value.trim(),clientSecret:$('da-secret').value.trim()}));notifyLog('Приложение DonationAlerts сохранено','ok');$('da-secret').value='';$('da-details').open=false;text('da-feedback','Сохранено. Подключи аккаунт выше.');$('da-connect').focus();}
+    catch(error){notifyLog('Приложение DonationAlerts: ошибка сохранения — '+error.message,'error');text('da-feedback',error.message,true);}finally{$('da-save').disabled=false;}
   });
-  $('da-disconnect').addEventListener('click',async()=>{ $('da-disconnect').disabled=true;try{renderDonation(await api('donationalerts/disconnect',{}));}catch(error){text('da-status',error.message,true);}finally{$('da-disconnect').disabled=false;} });
+  $('da-disconnect').addEventListener('click',async()=>{ $('da-disconnect').disabled=true;try{renderDonation(await api('donationalerts/disconnect',{}));notifyLog('DonationAlerts отключён','warn');}catch(error){notifyLog('DonationAlerts: ошибка отключения — '+error.message,'error');text('da-status',error.message,true);}finally{$('da-disconnect').disabled=false;} });
   $('da-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('da-callback').value);$('da-copy').textContent='Адрес скопирован';}catch{$('da-callback').select();$('da-copy').textContent='Скопируй выделенный адрес';}});
   let statusTimer = 0, statusBusy = false;
   function canPollStatus() { return !document.hidden && !busy && !uploadBusy && !dirty && !(kind === 'donation' ? $('da-details') : $('app-details')).open; }
@@ -156,6 +160,10 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !statusBusy) { clearTimeout(statusTimer); void pollStatus(true); } });
   addEventListener('online', () => { if (!document.hidden && !statusBusy) { clearTimeout(statusTimer); void pollStatus(true); } });
+  addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'ankuzo:refresh') return;
+    if (!statusBusy) { clearTimeout(statusTimer); void pollStatus(true); }
+  });
   void pollStatus(true); void loadLink();
 })();
 

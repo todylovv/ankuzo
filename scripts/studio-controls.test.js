@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(join(root, file), 'utf8');
-const STUDIO_VERSION = 'studio-health-20261224';
+const STUDIO_VERSION = 'studio-log-20261224';
 const STUDIO_PAGES = [
   ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css']],
   ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js']],
@@ -69,4 +69,23 @@ test('mobile studio navigation and touch floors stay in the final style layer', 
   assert.match(obsGlass, /\.studio-installed \.studio-rail \.studio-music-links\{[^}]*flex-wrap:nowrap/);
   assert.match(obsGlass, /@media\(max-width:980px\),\(pointer:coarse\)\{[\s\S]*?min-height:44px/);
   assert.match(musicGlass, /@media\(max-width:800px\),\(pointer:coarse\)\{[\s\S]*?\.connection button[\s\S]*?min-height:44px/);
+});
+
+test('studio diagnostics keep journal, retry and child refresh wiring', () => {
+  const shell = read('stream-tools/obs/app/control.js');
+  const follow = read('stream-tools/obs/app/follow-control.js');
+  const music = read('stream-tools/music/public/control.js');
+  const glass = read('stream-tools/obs/app/glass.css');
+  assert.match(shell, /id="studio-offline-retry"/);
+  assert.match(shell, /studio-log-dialog/);
+  assert.match(shell, /ankuzo:panel-log/);
+  assert.match(shell, /ankuzo:retry/);
+  assert.match(shell, /postMessage\(\{type:'ankuzo:refresh'/);
+  for (const child of [follow, music]) {
+    assert.match(child, /ankuzo:panel-log/);
+    assert.match(child, /ankuzo:refresh/);
+  }
+  assert.match(music, /pollEpoch/);
+  assert.match(glass, /\.studio-log-dialog\{/);
+  assert.match(glass, /\.studio-installed \.studio-offline-retry\{/);
 });
