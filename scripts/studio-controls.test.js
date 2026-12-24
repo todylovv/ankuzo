@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = file => readFileSync(join(root, file), 'utf8');
+const STUDIO_VERSION = 'studio-health-20261224';
+const STUDIO_PAGES = [
+  ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css']],
+  ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js']],
+  ['stream-tools/obs/app/layout.html', ['glass.css']],
+  ['stream-tools/music/public/index.html', ['control.css', 'glass.css', 'control.js']],
+];
+
+test('studio pages reference existing assets with current cache markers', () => {
+  for (const [page, assets] of STUDIO_PAGES) {
+    const html = read(page);
+    for (const asset of assets) {
+      assert.ok(existsSync(join(root, dirname(page), asset)), `${page}: missing ${asset}`);
+      const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const marker = html.match(new RegExp(`(?:href|src)="${escaped}\\?v=([^"]+)"`));
+      assert.ok(marker, `${page}: ${asset} needs a cache marker`);
+      assert.equal(marker[1], STUDIO_VERSION, `${page}: stale marker for ${asset}`);
+    }
+  }
+});
+
+test('studio shell exposes one health surface and child panels report into it', () => {
+  const shell = read('stream-tools/obs/app/control.js');
+  assert.doesNotMatch(shell, /\$\('studio-status'\)|getElementById\('studio-status'\)/);
+  assert.match(shell, /id="studio-health"/);
+  assert.match(shell, /offline\.id='studio-offline'|id="studio-offline"/);
+  assert.match(shell, /ankuzo:panel-status/);
+  for (const panel of ['scenes', 'music', 'alerts']) assert.match(shell, new RegExp(`data-health="${panel}"`));
+  for (const [file, panel] of [
+    ['stream-tools/obs/app/follow-control.js', 'alerts'],
+    ['stream-tools/music/public/control.js', 'music'],
+  ]) {
+    const source = read(file);
+    assert.match(source, new RegExp(`panel:\\s*'${panel}'`));
+    assert.match(source, /postMessage\(\{\s*type:\s*'ankuzo:panel-status'/);
+  }
+});
+
+test('live panels pause when hidden and resume on visibility or reconnect', () => {
+  for (const file of [
+    'stream-tools/obs/app/control.js',
+    'stream-tools/obs/app/follow-control.js',
+    'stream-tools/music/public/control.js',
+  ]) {
+    const source = read(file);
+    assert.match(source, /visibilitychange/, `${file}: visibility handling`);
+    assert.match(source, /addEventListener\('online'/, `${file}: reconnect handling`);
+    assert.match(source, /document\.hidden/, `${file}: hidden pause`);
+  }
+});
+
+test('mobile studio navigation and touch floors stay in the final style layer', () => {
+  const obsControl = read('stream-tools/obs/app/control.css');
+  const obsGlass = read('stream-tools/obs/app/glass.css');
+  const musicGlass = read('stream-tools/music/public/glass.css');
+  assert.match(obsControl, /\.studio-health\{/);
+  assert.match(obsControl, /\.studio-offline\{/);
+  assert.match(obsGlass, /\.studio-installed \.studio-health\{/);
+  assert.match(obsGlass, /\.studio-installed \.studio-offline\{/);
+  assert.match(obsGlass, /\.studio-installed \.studio-rail \.studio-nav\{[^}]*position:fixed/);
+  assert.match(obsGlass, /\.studio-installed \.studio-rail \.studio-music-links\{[^}]*flex-wrap:nowrap/);
+  assert.match(obsGlass, /@media\(max-width:980px\),\(pointer:coarse\)\{[\s\S]*?min-height:44px/);
+  assert.match(musicGlass, /@media\(max-width:800px\),\(pointer:coarse\)\{[\s\S]*?\.connection button[\s\S]*?min-height:44px/);
+});

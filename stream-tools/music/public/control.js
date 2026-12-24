@@ -9,6 +9,12 @@ document.querySelector('.music-section-nav').addEventListener('click',event=>{
 const preview=$('preview-video'),previewPlayer=crypto.randomUUID();let scrubbing=false;let previewOwner=false,previewBusy=false,previewEvent=null,previewSync=true,lastPreviewEpoch=null,pendingPreviewSeek=null;
 let adjustingVolume=false;
 let state=null,lastRows='',lastSettings='',overlayUrl='',rewardsLoaded=false,pollBusy=false,vkQRStamp='';
+let lastParentStatus=null;
+function notifyParent(online){
+ if(window.parent===window||lastParentStatus===online)return;
+ lastParentStatus=online;
+ try{window.parent.postMessage({type:'ankuzo:panel-status',panel:'music',online},location.origin);}catch{}
+}
 const personalAudio=new PersonalAudio(()=>{if(state)render(state);});
 let dragging=null,libraryLoaded=false,lastMode=null,rewardRetryAt=0,libraryRetryAt=0,searchSerial=0;
 const searchScopes={track:{label:'Поиск треков',placeholder:'Исполнитель или название',empty:'Треки не найдены',hint:'Выберите трек для фона. Один трек будет повторяться.'},playlist:{label:'Поиск плейлистов',placeholder:'Название или тема плейлиста',empty:'Плейлисты не найдены',hint:'Выберите плейлист для фона. Он будет повторяться по кругу.'}};
@@ -99,7 +105,19 @@ function render(next){
  }
  if(twitch.connected&&!rewardsLoaded&&Date.now()>=rewardRetryAt)loadRewards();
 }
-async function poll(){if(pollBusy)return;pollBusy=true;try{render(await api('state'));if($('feedback').dataset.network==='1'){message('feedback','');delete $('feedback').dataset.network;}}catch{message('feedback','Нет связи с сервером. Переподключаемся…',true);$('feedback').dataset.network='1';}finally{pollBusy=false;}}
+async function poll(){
+ if(pollBusy)return true;
+ if(document.hidden)return true;
+ pollBusy=true;
+ try{
+  render(await api('state'));
+  if($('feedback').dataset.network==='1'){message('feedback','');delete $('feedback').dataset.network;}
+  notifyParent(true);return true;
+ }catch{
+  message('feedback','Нет связи с сервером. Переподключаемся…',true);
+  $('feedback').dataset.network='1';notifyParent(false);return false;
+ }finally{pollBusy=false;}
+}
 $('add-form').addEventListener('submit',event=>{event.preventDefault();busy($('add'),async()=>{await command('add',{url:$('url').value.trim()});$('url').value='';message('add-feedback','Добавлено. Готовим трек на сервере');await poll();},'add-feedback');});
 $('play').addEventListener('click',()=>busy($('play'),()=>command(state.playing?'pause':'play')));
 $('skip').addEventListener('click',()=>busy($('skip'),()=>command('skip')));
@@ -140,7 +158,24 @@ addEventListener('pagehide',()=>{preview.pause();fetch('api/preview-player',{met
 
 $('compact-cover').addEventListener('error',()=>{$('compact-cover').hidden=true;$('compact-mark').hidden=false;});
 applySearchScope();
-poll();previewTick();setInterval(poll,1500);setInterval(previewTick,750);
+let pollTimer=0,previewTimer=0,pollFailures=0;
+async function pollLoop(){
+ pollTimer=0;if(document.hidden)return;
+ const ok=await poll();
+ pollFailures=ok?0:Math.min(6,pollFailures+1);
+ if(!document.hidden)pollTimer=setTimeout(pollLoop,Math.min(12000,1500*Math.pow(1.65,pollFailures)));
+}
+function previewLoop(){
+ previewTimer=0;if(document.hidden)return;
+ previewTick();previewTimer=setTimeout(previewLoop,750);
+}
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(pollTimer);clearTimeout(previewTimer);pollTimer=previewTimer=0;
+ if(document.hidden)return;
+ pollFailures=0;void pollLoop();previewLoop();
+});
+addEventListener('online',()=>{if(document.hidden)return;clearTimeout(pollTimer);pollFailures=0;void pollLoop();});
+void pollLoop();previewLoop();
 
 async function moveTrack(id,direction){const items=state.items.filter(x=>['ready','resolving'].includes(x.status));const index=items.findIndex(x=>x.id===id);if(index<0)return;const beforeId=direction<0?items[index-1]?.id:items[index+2]?.id||null;if(direction<0&&!beforeId)return;await command('move',{id,beforeId});message('feedback','Порядок очереди сохранён');}
 $('queue').addEventListener('dragstart',event=>{const row=event.target.closest('li');if(!row||event.target.closest('button')){event.preventDefault();return;}dragging=row.dataset.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',dragging);row.classList.add('dragging');});

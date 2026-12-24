@@ -316,24 +316,41 @@
       linkFeedback('Ссылка выделена. Скопируй её вручную: Ctrl+C или удержание на телефоне.');
     }
   });
+  let pollDelay = 500, pollTimer = 0, polling = false;
   async function poll() {
+    clearTimeout(pollTimer); pollTimer = 0;
+    if (document.hidden || polling) return;
+    polling = true;
     const requestedScene = selectedScene;
     try {
       const response = await fetch(apiUrl('api/state', requestedScene), { cache: 'no-store', signal: AbortSignal.timeout(4000) });
       if (!response.ok) throw new Error('Connection failed');
       const next = await response.json();
       if (!inFlight && requestedScene === selectedScene) apply(next);
+      pollDelay = 500;
     } catch {
       if (requestedScene === selectedScene) {
         $('connection').textContent = 'Нет связи с сервером · переподключаемся…';
         $('connection').classList.add('error');
+        pollDelay = Math.min(5000, Math.max(1000, pollDelay * 2));
       }
+    } finally {
+      polling = false;
+      clearTimeout(pollTimer); pollTimer = 0;
+      if (!document.hidden) pollTimer = setTimeout(poll, pollDelay);
     }
-    setTimeout(poll, 500);
   }
+  function resumePoll() {
+    if (document.hidden) return;
+    pollDelay = 500;
+    if (polling) return;
+    clearTimeout(pollTimer); pollTimer = 0; void poll();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(pollTimer); pollTimer = 0; } else resumePoll(); });
+  addEventListener('online', resumePoll);
   setInterval(tick, 100);
   async function chatStatusPoll(){
-    if(selectedScene==='mapcover'&&$('cover-chat').checked){try{const r=await fetch(new URL('api/chat',apiBase),{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error();const s=await r.json();$('cover-chat-status').textContent=s.status==='connected'?'Чат ankuzo подключён. Ждём сообщения зрителей.':'Чат переподключается; миникарта остаётся закрытой.';}catch{$('cover-chat-status').textContent='Чат временно недоступен; миникарта остаётся закрытой.';}}
+    if(!document.hidden&&selectedScene==='mapcover'&&$('cover-chat').checked){try{const r=await fetch(new URL('api/chat',apiBase),{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error();const s=await r.json();$('cover-chat-status').textContent=s.status==='connected'?'Чат ankuzo подключён. Ждём сообщения зрителей.':'Чат переподключается; миникарта остаётся закрытой.';}catch{$('cover-chat-status').textContent='Чат временно недоступен; миникарта остаётся закрытой.';}}
     setTimeout(chatStatusPoll,3000);
   }
   updateSceneView();
@@ -404,7 +421,7 @@
     <div class="studio-rail-bottom"><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
   const top = document.createElement('header');
   top.className='studio-top';
-  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><span id="studio-status" class="studio-status" role="status">Подключаемся…</span></div>';
+  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div></div>';
   if(sceneLink)top.querySelector('.studio-top-right').append(sceneLink);
   const more=document.createElement('details');more.id='studio-more';more.className='studio-more';
   more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
@@ -431,12 +448,40 @@
     frame.addEventListener('load',()=>{if(frames[kind].loaded)prepareFrame(kind);});
   }
   const dock=document.createElement('div');dock.className='studio-music-dock';dock.hidden=true;
-  dock.innerHTML=`<img id="studio-dock-cover" class="studio-dock-cover" width="56" height="56" alt="" hidden>${svg('music')}<button class="studio-dock-track" type="button" id="studio-dock-track"><span>МУЗЫКА</span><strong id="studio-dock-title">Плеер</strong></button><span id="studio-dock-time" class="studio-dock-time"></span><button type="button" id="studio-dock-play" aria-label="Воспроизвести или приостановить музыку">Пауза / пуск</button><button type="button" id="studio-dock-skip" aria-label="Следующий трек">Следующий ↗</button>`;
+  dock.innerHTML=`<img id="studio-dock-cover" class="studio-dock-cover" width="56" height="56" alt="" hidden>${svg('music')}<button class="studio-dock-track" type="button" id="studio-dock-track"><span id="studio-dock-label">МУЗЫКА</span><strong id="studio-dock-title">Плеер</strong></button><span id="studio-dock-time" class="studio-dock-time"></span><button type="button" id="studio-dock-play" aria-label="Воспроизвести или приостановить музыку">Пауза / пуск</button><button type="button" id="studio-dock-skip" aria-label="Следующий трек">Следующий ↗</button>`;
   main.append(dock);dock.querySelector('#studio-dock-cover').addEventListener('error',()=>{$('studio-dock-cover').hidden=true;});
   const skip=document.createElement('a');skip.href='#studio-main';skip.className='studio-skip';skip.textContent='К управлению';
   let active='scenes';
+  const offline=document.createElement('div');
+  offline.id='studio-offline';offline.className='studio-offline';offline.setAttribute('role','alert');offline.hidden=true;main.prepend(offline);
+  const health={scenes:null,music:undefined,alerts:undefined};
+  const healthNames={scenes:'Сцена',music:'Музыка',alerts:'Оповещения'};
+  const healthItems={};
+  for(const item of top.querySelectorAll('[data-health]'))healthItems[item.dataset.health]=item;
+  function renderHealth(){
+    for(const key of Object.keys(health)){
+      const value=health[key],item=healthItems[key];if(!item)continue;
+      item.hidden=value===undefined;
+      if(value===undefined)continue;
+      item.dataset.online=value===true?'true':value===false?'false':'unknown';
+      const label=healthNames[key]+': '+(value===true?'связь есть':value===false?'нет связи':'проверяем…');
+      item.title=label;item.setAttribute('aria-label',label);
+    }
+    const down=Object.keys(health).filter(key=>health[key]===false).map(key=>healthNames[key]);
+    const text=down.length?`Нет связи: ${down.join(', ')}. Переподключаемся…`:'';
+    if(offline.textContent!==text)offline.textContent=text;
+    offline.hidden=!down.length;
+  }
+  renderHealth();
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||!event.data||event.data.type!=='ankuzo:panel-status')return;
+    const kind=event.data.panel;
+    if((kind!=='music'&&kind!=='alerts')||typeof event.data.online!=='boolean')return;
+    if(event.source!==frames[kind]?.frame.contentWindow)return;
+    health[kind]=event.data.online;renderHealth();
+  });
   oldHeader.remove();oldMain.remove();document.querySelector('.page-footer')?.remove();document.body.prepend(skip,rail,top,main);
-  const utilities=document.createElement('div');utilities.className='studio-utilities';utilities.append(more);rail.append(utilities);top.querySelector('.studio-top-right').append($('studio-status'));
+  const utilities=document.createElement('div');utilities.className='studio-utilities';utilities.append(more);rail.append(utilities);
   const musicLinks=document.createElement('nav');musicLinks.className='studio-music-links';musicLinks.hidden=true;musicLinks.setAttribute('aria-label','Разделы музыки');
   for(const [target,label] of [['player-surface','Плеер'],['queue-heading','Очередь'],['background-panel','Мой фон'],['settings','Настройки и сервисы']]){
     const link=document.createElement('button');link.type='button';link.textContent=label;link.dataset.musicAnchor=target;link.addEventListener('click',()=>{show(target==='background-panel'?'background':target==='settings'?'playback':'music');if(target==='queue-heading')requestAnimationFrame(()=>frames.music.frame.contentDocument?.getElementById(target)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));});musicLinks.append(link);
@@ -498,6 +543,7 @@
     const quick=doc.getElementById('bg-quick'),background=doc.getElementById('background-panel'),player=doc.querySelector('.player-column');if(quick&&background&&player){if(pane==='background')background.querySelector('.workspace-section-title').after(quick);else player.append(quick);}frames.music.view.setAttribute('aria-label',frames.music.frame.title);
   }
   function frameFailure(kind){
+    health[kind]=false;renderHealth();
     const item=frames[kind];clearTimeout(item.timer);item.frame.hidden=true;item.loading.hidden=false;
     item.loading.replaceChildren();
     const text=document.createElement('p');text.textContent='Не удалось загрузить '+(kind==='music'?'музыку':'оповещения')+'. Проверь соединение и повтори.';
@@ -506,6 +552,7 @@
     item.loading.append(text,retry,link);
   }
   function loadFrame(kind){
+    health[kind]=null;renderHealth();
     const item=frames[kind];clearTimeout(item.timer);for(const observer of item.observers)observer.disconnect();item.observers=[];
     item.loaded=true;item.frame.hidden=true;item.loading.hidden=false;item.loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
     item.timer=setTimeout(()=>frameFailure(kind),12000);
@@ -521,6 +568,7 @@
       const link=document.createElement('a');link.href=item.frame.src;link.textContent='Открыть '+titles[kind].toLowerCase();link.className='studio-fallback-link';item.loading.append(link);return;
     }
     doc.body.classList.add('workspace-embedded');if(kind==='music')applyMusicPane();
+    if(health[kind]!==false)health[kind]=true;renderHealth();
     item.frame.hidden=false;item.loading.hidden=true;
     item.fit=()=>{
       if(item.view.hidden)return;
@@ -532,6 +580,8 @@
       function syncMusic(){
         const title=doc.getElementById('track-title')?.textContent||'';
         $('studio-dock-title').textContent=title||'Очередь пуста';
+        const queued=Number(doc.getElementById('queue-count')?.textContent)||0;
+        $('studio-dock-label').textContent=queued>0?'МУЗЫКА · ОЧЕРЕДЬ '+queued:'МУЗЫКА';
         const art=doc.getElementById('compact-cover'),cover=$('studio-dock-cover');
         const image=art&&!art.hidden&&art.getAttribute('src')?new URL(art.getAttribute('src'),doc.baseURI).href:'';
         cover.hidden=!image;if(image&&cover.getAttribute('src')!==image)cover.src=image;
@@ -546,9 +596,9 @@
     }
   }
   function syncStatus(){
-    const status=$('connection');const label=status?.textContent||'Подключаемся…';
-    if($('studio-status').textContent!==label)$('studio-status').textContent=label;
-    $('studio-status').classList.toggle('is-error',status?.classList.contains('error'));
+    const status=$('connection'),text=status?.textContent||'';
+    health.scenes=status?.classList.contains('error')?false:text.startsWith('Пульт подключён')?true:null;
+    renderHealth();
     $('studio-mic-dot').hidden=$('speech-stop')?.disabled??true;
   }
   if($('connection'))new MutationObserver(syncStatus).observe($('connection'),{subtree:true,childList:true,characterData:true,attributes:true});

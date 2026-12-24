@@ -228,3 +228,15 @@ body.studio-installed{--radius-control:12px;--radius-panel:20px;--border:#65404e
 @media(max-width:360px){.studio-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-nav button{font-size:12px}}
 .studio-music-links button[aria-current=page]{color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:5px}
 @media(max-width:820px){.studio-rail .studio-music-links:not([hidden]){display:flex!important;grid-column:1/-1;grid-row:3;flex-wrap:wrap;gap:4px 18px;padding:4px 0 12px;margin:0;border-top:0}.studio-music-links button{font-size:12px;min-height:36px;padding:4px 0}}
+
+/* Unified studio service health and offline banner. */
+.studio-health{display:flex;align-items:center;gap:12px}
+.studio-health-item{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#c3b7c8;white-space:nowrap}
+.studio-health-item::before{content:'';width:6px;height:6px;border-radius:50%;background:#807584;flex:none}
+.studio-health-item[data-online=true]::before{background:#74e8b0;box-shadow:0 0 8px rgba(116,232,176,.55)}
+.studio-health-item[data-online=false]{color:#ffc0d2}
+.studio-health-item[data-online=false]::before{background:#ff7fa4;box-shadow:0 0 8px rgba(255,127,164,.6)}
+.studio-health-item[data-online=unknown]{color:#a99daa}
+.studio-offline{margin:0 0 16px;padding:11px 16px;border:1px solid rgba(255,127,164,.5);border-radius:16px;background:linear-gradient(160deg,rgba(132,25,56,.72),rgba(60,12,29,.8));color:#ffe1ea;font-size:12.5px;line-height:1.55}
+.studio-offline::before{content:'';display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:#ff7fa4;box-shadow:0 0 10px rgba(255,127,164,.8);vertical-align:1px}
+@media(max-width:360px){.studio-health-item>span{display:none}}

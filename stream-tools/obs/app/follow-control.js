@@ -7,6 +7,12 @@
   const activeProfile=()=>kind==='donation'?state.donation:kind==='subscription'?state.subscription:state;
   let exampleVoice=null,voiceFileEpoch=0;
   let state = null, dirty = false, ready = false, initialExample = false, busy = false, link = '';
+  let lastParentStatus = null;
+  function notifyParent(online) {
+    if (window.parent === window || lastParentStatus === online) return;
+    lastParentStatus = online;
+    try { window.parent.postMessage({ type: 'ankuzo:panel-status', panel: 'alerts', online }, location.origin); } catch {}
+  }
   const text = (id, message, error = false) => { $(id).textContent = message; $(id).classList.toggle('error', error); };
   async function api(route, body) {
     const response = await fetch(new URL('api/follow/' + route, base), { cache: 'no-store', signal: AbortSignal.timeout(route==='audio'?30000:15000), ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Ankuzo-Control': '1' }, body: JSON.stringify(body) }) });
@@ -34,7 +40,8 @@
     for (const id of ['enabled','message','duration','motion','volume','audio-file','save-settings','preview-play']) $(id).disabled = false;
     if (!initialExample && ready) { initialExample = true; preview(false); }
   }
-  async function load() { try { render(await api('status'), !state); if (!dirty) text('settings-feedback', 'Настройки сохранены на сервере.'); } catch { text('settings-feedback', 'Не удалось загрузить настройки. Обнови страницу.', true); } }
+  let statusDelay = 10000;
+  async function load() { try { render(await api('status'), !state); statusDelay = 10000; notifyParent(true); if (!dirty) text('settings-feedback', 'Настройки сохранены на сервере.'); return true; } catch { statusDelay = 3000; notifyParent(false); text('settings-feedback', 'Не удалось загрузить настройки. Обнови страницу.', true); return false; } }
   function preview(withSound = true) {
     if (!ready || !state) return;
     if(kind==='donation'&&$('example-message-type').value==='audio'&&!exampleVoice){text('preview-note','Прикрепи запись для примера ниже типа сообщения.',true);return;}
@@ -136,8 +143,20 @@
   });
   $('da-disconnect').addEventListener('click',async()=>{ $('da-disconnect').disabled=true;try{renderDonation(await api('donationalerts/disconnect',{}));}catch(error){text('da-status',error.message,true);}finally{$('da-disconnect').disabled=false;} });
   $('da-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('da-callback').value);$('da-copy').textContent='Адрес скопирован';}catch{$('da-callback').select();$('da-copy').textContent='Скопируй выделенный адрес';}});
-  void load(); void loadLink();
-  setInterval(() => { if (!document.hidden && !busy && !uploadBusy && !dirty && !(kind==='donation'?$('da-details'):$('app-details')).open) void load(); }, 10000);
+  let statusTimer = 0, statusBusy = false;
+  function canPollStatus() { return !document.hidden && !busy && !uploadBusy && !dirty && !(kind === 'donation' ? $('da-details') : $('app-details')).open; }
+  async function pollStatus(force = false) {
+    if (statusBusy) return;
+    statusBusy = true;
+    try { if (force || canPollStatus()) await load(); }
+    finally {
+      statusBusy = false; clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => { void pollStatus(); }, document.hidden ? 5000 : statusDelay);
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !statusBusy) { clearTimeout(statusTimer); void pollStatus(true); } });
+  addEventListener('online', () => { if (!document.hidden && !statusBusy) { clearTimeout(statusTimer); void pollStatus(true); } });
+  void pollStatus(true); void loadLink();
 })();
 
 // Console preview only: keep the transparent alert stage on a dark canvas instead of the light iframe base.

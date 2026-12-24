@@ -587,3 +587,20 @@ body.workspace-embedded[data-workspace-pane=rewards] .points-workspace .refund-p
   .provider-row{flex-wrap:wrap}
   .provider-row button{min-height:40px}
 }
+/* Touch target floor: phones and touch laptops get at least 44px controls. */
+@media(max-width:800px),(pointer:coarse){
+  .masthead nav a,.music-section-nav a,.connection button,.now-playing button,.sound-unlock,
+  .bg-quick button,.library-row button,.provider-row button,.background-heading button,
+  .obs-setup .url-row button,.obs-setup .url-row a,.obs-setup .url-row input,
+  .settings-grid button,.settings-grid .twitch-settings>div>button,.points-workspace button,
+  .device .button,.track-list button,.history-actions button,
+  .queue-column .check,.level-control .check,.settings-grid .check,.refund-policy>.check,
+  .search-scope label.search-option{min-height:44px}
+  .connection button,.now-playing button{padding:8px 13px}
+  .music-section-nav a,.masthead nav a{display:inline-flex;align-items:center}
+  .bg-quick button:first-child,.bg-quick button:nth-child(2){min-width:44px}
+  .track-list .move-button{min-width:44px;max-width:44px;min-height:44px}
+  .transport .icon-button{width:44px;min-width:44px;min-height:44px}
+  .queue-column .check,.level-control .check{gap:8px}
+  input[type=range]{min-height:44px}
+}
