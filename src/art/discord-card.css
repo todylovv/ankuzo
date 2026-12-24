@@ -316,10 +316,13 @@
     padding: 0;
   }
   .art-root .identity h2 { font-size: clamp(42px, 7vh, 58px); line-height: 1; }
+  /* The compact layout puts the card over the giant ghost digit, which then
+     reads as a cut-off dark rectangle below the card. Keep it out of About. */
+  .art-root[data-chapter='about'] .ghost { opacity: 0 !important; }
   .art-root .bio { margin: 6px 0 8px; font-size: 13px; line-height: 1.45; }
   .art-root .about-profile-layout { gap: clamp(16px, 2vw, 26px); }
   .art-root .about-profile-links { padding-top: 0; }
-  .art-root .discord-frame { height: clamp(48px, 7.5svh, 68px); }
+  /* Keep the full wing image visible above the compact card. */
   .art-root .discord-frame + .discord-profile-surface .discord-banner,
   .art-root .discord-banner { height: clamp(64px, 9svh, 88px); }
   .art-root .discord-body { padding-bottom: 7px; }
@@ -339,7 +342,6 @@
 @media (min-width: 1280px) and (max-height: 780px) {
   .art-root .identity h2 { font-size: clamp(38px, 6.6vh, 52px); }
   .art-root .bio { margin: 4px 0 6px; font-size: 12.5px; line-height: 1.38; }
-  .art-root .discord-frame { height: 46px; }
   .art-root .discord-frame + .discord-profile-surface .discord-banner,
   .art-root .discord-banner { height: 56px; }
   .art-root .discord-body { padding: 0 16px 6px; }

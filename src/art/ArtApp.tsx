@@ -190,7 +190,7 @@ function ArtArchive() {
       </section>
       <PlayStationScene open={openPsn} />
       <section className="scene identity" id="view-about" aria-labelledby="about-title">
-        <div className="about-copy"><h2 id="about-title">Обо мне<span>.</span></h2><p className="bio">25. Кибербезопасность, анализ больших данных и ИИ. Всегда становлюсь лучше.</p>
+        <div className="about-copy"><h2 id="about-title">Обо мне<span>.</span></h2>
           <div className="about-profile-layout">
             <DiscordCard profile={discord} copy={() => void copyName(discord.username,'Discord')} />
             <div className="about-profile-links">
