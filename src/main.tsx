@@ -1,8 +1,5 @@
 import { startIntro } from "./art/intro.js";
-import { preloadSnapshots } from "./data/liveSnapshots";
 
-const snapshotFiles = ["steam.json", "faceit.json", "discord.json", "psn.json", "yandex-music.json"];
-preloadSnapshots(snapshotFiles);
 startIntro();
 
 const rootElement = document.getElementById("root")!;

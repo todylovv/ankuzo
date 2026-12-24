@@ -10,8 +10,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -21,28 +21,17 @@ jobs:
       - run: npm run test:all
       - run: npm run build
       - name: Verify production output
-        run: |
-          test ! -e dist/prototypes
-          test ! -e dist/server-backup
-          test ! -e dist/images
-          test ! -e dist/models
-          test ! -e dist/fonts
-          test ! -e dist/art/prata-regular.ttf
-          test -f dist/monitor/tracker.js
-          test -f dist/404.html
-          test -f dist/robots.txt
-          test -f dist/sitemap.xml
-          grep -q '/monitor/tracker.js' dist/index.html
+        run: node scripts/check-dist-assets.mjs
       - name: Build GitHub Pages artifact
         run: npm run build
         env:
           VITE_BASE: /ankuzo/
       - name: Verify GitHub Pages output
         run: |
+          node scripts/check-dist-assets.mjs
           grep -q '/ankuzo/assets/main-' dist/index.html
           grep -q '/ankuzo/monitor/tracker.js' dist/index.html
-          test -f dist/404.html
-          test -f dist/monitor/tracker.js
+          grep -q '/ankuzo/art/' dist/assets/ArtApp-*.css
       - run: npm --prefix stream-tools/music run check
       - name: Python syntax
         run: python3 -c "import ast,pathlib; [ast.parse(p.read_text(), filename=str(p)) for p in pathlib.Path('stream-tools').rglob('*.py')]"

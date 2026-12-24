@@ -28,6 +28,7 @@ function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
     "art/card-back-display-v1.webp",
     "art/character-display-v1.webp",
     "art/intro-portrait.json",
+    "art/onest-latin-ext.woff2",
     "art/delta.jpg",
     "art/arena.jpg",
     "art/outlast.jpg",

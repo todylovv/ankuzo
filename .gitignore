@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+/output/
 source-assets
 .tmp-screens
 .repo-stage

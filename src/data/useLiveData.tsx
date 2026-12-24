@@ -261,16 +261,6 @@ function toNowPlaying(yandex: YandexMusicSnapshot | null): NowPlaying {
   };
 }
 
-function loadLiveSnapshots() {
-  return Promise.all([
-    loadJsonCached<SteamSnapshot>("steam.json"),
-    loadJsonCached<FaceitSnapshot>("faceit.json"),
-    loadJsonCached<DiscordSnapshot>("discord.json"),
-    loadJsonCached<PsnSnapshot>("psn.json"),
-    loadJsonCached<YandexMusicSnapshot>("yandex-music.json"),
-  ]);
-}
-
 function normalizeTitle(title: string) {
   return title
     .toLowerCase()
@@ -521,10 +511,14 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    loadLiveSnapshots()
-      .then(([steam, faceit, discord, psn, yandex]) => {
-        if (cancelled) return;
-
+    const applySnapshots = (
+      steam: SteamSnapshot | null,
+      faceit: FaceitSnapshot | null,
+      discord: DiscordSnapshot | null,
+      psn: PsnSnapshot | null,
+      yandex: YandexMusicSnapshot | null,
+      loading: boolean,
+    ) => {
         const profiles = steam?.profiles ?? [];
         const top = (steam?.top ?? []).filter((game) => game.name);
         const art = steam?.art;
@@ -644,7 +638,7 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
         setLive({
           psnProfile: buildPsnSnapshot(psn),
           discordProfile: toDiscordProfile(discord),
-          loading: false,
+          loading,
           games,
           mostPlayed,
           recentlyPlayed,
@@ -656,18 +650,42 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
           activity,
           nowPlaying: toNowPlaying(yandex),
           sources: [
-            { id: "steam", label: "Steam", updatedAt: steam?.updatedAt, hasData: Boolean(steam), state: sourceState(steam ? steam.status : "unavailable", steam?.updatedAt) },
-            { id: "faceit", label: "FACEIT", updatedAt: faceit?.updatedAt, hasData: Boolean(faceit), state: sourceState(faceit ? faceit.status : "unavailable", faceit?.updatedAt) },
-            { id: "psn", label: "PlayStation", updatedAt: psn?.updatedAt, hasData: Boolean(psn), state: sourceState(psn ? psn.status : "unavailable", psn?.updatedAt) },
-            { id: "discord", label: "Discord", updatedAt: discord?.updatedAt, hasData: Boolean(discord), state: sourceState(discord ? discord.status : "unavailable", discord?.updatedAt) },
-            { id: "yandex", label: "Яндекс Музыка", updatedAt: yandex?.updatedAt, hasData: Boolean(yandex?.title?.trim()), state: sourceState(yandex ? yandex.status : "unavailable", yandex?.updatedAt) },
+            { id: "steam", label: "Steam", updatedAt: steam?.updatedAt, hasData: Boolean(steam), state: sourceState(steam ? steam.status : loading ? undefined : "unavailable", steam?.updatedAt) },
+            { id: "faceit", label: "FACEIT", updatedAt: faceit?.updatedAt, hasData: Boolean(faceit), state: sourceState(faceit ? faceit.status : loading ? undefined : "unavailable", faceit?.updatedAt) },
+            { id: "psn", label: "PlayStation", updatedAt: psn?.updatedAt, hasData: Boolean(psn), state: sourceState(psn ? psn.status : loading ? undefined : "unavailable", psn?.updatedAt) },
+            { id: "discord", label: "Discord", updatedAt: discord?.updatedAt, hasData: Boolean(discord), state: sourceState(discord ? discord.status : loading ? undefined : "unavailable", discord?.updatedAt) },
+            { id: "yandex", label: "Яндекс Музыка", updatedAt: yandex?.updatedAt, hasData: Boolean(yandex?.title?.trim()), state: sourceState(yandex ? yandex.status : loading ? undefined : "unavailable", yandex?.updatedAt) },
           ],
         });
-      })
-      .catch(() => {
+    };
+
+    const idle = (callback: () => void) => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => callback(), { timeout: 1200 });
+      else window.setTimeout(callback, 120);
+    };
+
+    (async () => {
+      try {
+        const [steam, yandex] = await Promise.all([
+          loadJsonCached<SteamSnapshot>("steam.json"),
+          loadJsonCached<YandexMusicSnapshot>("yandex-music.json"),
+        ]);
+        if (cancelled) return;
+        applySnapshots(steam, null, null, null, yandex, true);
+        await new Promise<void>((resolve) => idle(resolve));
+        if (cancelled) return;
+        const [faceit, discord, psn] = await Promise.all([
+          loadJsonCached<FaceitSnapshot>("faceit.json"),
+          loadJsonCached<DiscordSnapshot>("discord.json"),
+          loadJsonCached<PsnSnapshot>("psn.json"),
+        ]);
+        if (cancelled) return;
+        applySnapshots(steam, faceit, discord, psn, yandex, false);
+      } catch {
         if (cancelled) return;
         setLive({ ...fallbackLive, loading: false, sources: fallbackLive.sources.map((source) => ({ ...source, state: "unavailable" })) });
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;

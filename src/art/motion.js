@@ -46,27 +46,8 @@ export function mountArtMotion(root, drawSilk) {
     deckArtworkRequested=true;
     root.dispatchEvent(new Event('ankuzo:deck-artwork'));
   }
-  let deckWarm=0,deckWarmIdle=false;
-  const cancelDeckWarm=()=>{
-    if(!deckWarm)return;
-    if(deckWarmIdle)window.cancelIdleCallback?.(deckWarm);
-    else clearTimeout(deckWarm);
-    deckWarm=0;
-  };
-  function scheduleDeckWarm(){
-    if(deckArtworkRequested||reduced||deckWarm)return;
-    const run=()=>{deckWarm=0;if(!reduced&&!deckArtworkRequested)prepareDeckArtwork();};
-    if(typeof window.requestIdleCallback==='function'){
-      deckWarmIdle=true;deckWarm=window.requestIdleCallback(run,{timeout:1200});
-    }else{
-      deckWarmIdle=false;deckWarm=window.setTimeout(run,450);
-    }
-  }
-  const warmOnIntent=()=>{if(reduced)return;cancelDeckWarm();prepareDeckArtwork();};
+  const warmOnIntent=()=>{if(!reduced)prepareDeckArtwork();};
   for(const type of ['wheel','touchstart','keydown'])listen(window,type,warmOnIntent,{passive:true,once:true});
-  const warmAfterIntro=()=>{if((Number(root.dataset.phase)||0)<1.8)scheduleDeckWarm();};
-  if(document.body.classList.contains('intro-pending'))document.addEventListener('ankuzo:intro-complete',warmAfterIntro,{once:true,signal:life.signal});
-  else warmAfterIntro();
   function measureAbout(){
     aboutExtent=!reduced&&innerWidth<=760?aboutScrollRange(aboutCopy.offsetTop,aboutCopy.offsetHeight,innerHeight):0;
     root.style.setProperty('--about-overflow',`${aboutExtent}px`);

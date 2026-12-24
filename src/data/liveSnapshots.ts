@@ -14,7 +14,3 @@ export function loadJsonCached<T>(file: string): Promise<T | null> {
   }
   return request as Promise<T | null>;
 }
-
-export function preloadSnapshots(files: readonly string[]) {
-  for (const file of files) void loadJsonCached(file);
-}
