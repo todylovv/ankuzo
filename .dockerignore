@@ -1,6 +1,12 @@
 node_modules
 dist
 .git
+.github
+output
+docs
+README.md
+DESIGN.md
+PLAN-refinement.md
 _unpacked
 _extract.mjs
 _to_react.mjs
@@ -9,3 +15,10 @@ _to_react.mjs
 stream-tools
 .env
 .env.*
+
+# Server-side leftovers and legacy public trees are never part of the image.
+public/server-backup
+public/art/prata-regular.ttf
+public/images
+public/models
+public/fonts

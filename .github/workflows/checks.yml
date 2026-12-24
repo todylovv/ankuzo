@@ -10,22 +10,28 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm audit --audit-level=high
       - run: npm run test:all
       - run: npm run build
       - run: npm --prefix stream-tools/music run check
       - name: Python syntax
         run: python3 -c "import ast,pathlib; [ast.parse(p.read_text(), filename=str(p)) for p in pathlib.Path('stream-tools').rglob('*.py')]"
-      - name: Validate Docker Compose example
+      - name: Shell syntax
+        run: sh -n deploy/update-data.sh deploy/sync-public-data.sh
+      - name: Validate Docker Compose configs
         run: |
           cp stream-tools/runtime.env.example stream-tools/runtime.env
           cp stream-tools/music.config.example.json stream-tools/music.config.json
           docker compose -f stream-tools/compose.example.yml config --quiet
+          docker compose -f deploy/ankuzo.yml config --quiet
       - name: Build site image
         run: docker build -f deploy/Dockerfile -t ankuzo:ci .
+      - name: Build updater image
+        run: docker build -f deploy/Dockerfile.updater -t ankuzo-updater:ci .

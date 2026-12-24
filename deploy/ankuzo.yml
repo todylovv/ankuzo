@@ -13,6 +13,15 @@ services:
     image: ankuzo:latest
     container_name: ankuzo
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt:
+      - no-new-privileges:true
     environment:
       TZ: ${TZ:-UTC}
     # Mount only the server-refreshed snapshots so bundled static sources

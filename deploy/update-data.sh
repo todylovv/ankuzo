@@ -41,14 +41,16 @@ docker run --rm \
   -v "$STAGING":/app/public/data \
   "$IMAGE"
 
-# Only promote files that are valid JSON and not empty.
+# Only promote files that are valid JSON and explicitly available. A failed
+# provider writes a valid JSON snapshot with status "unavailable"; publishing
+# that would replace the last good data with a blank/unavailable state.
 for file in "$STAGING"/*.json; do
   [ -s "$file" ] || continue
   name=$(basename "$file")
-  if docker run --rm -v "$STAGING":/d "$IMAGE" node -e "JSON.parse(require('fs').readFileSync('/d/$name','utf8'))" >/dev/null 2>&1; then
-    cp "$file" "$DATA/$name"
+  if docker run --rm -v "$STAGING":/d "$IMAGE" node -e "const d=JSON.parse(require('fs').readFileSync('/d/$name','utf8')); if(d.status!=='available') process.exit(1);" >/dev/null 2>&1; then
+    cat "$file" > "$DATA/$name"
     echo "updated $name"
   else
-    echo "skipped $name: not valid JSON" >&2
+    echo "skipped $name: not an available JSON snapshot" >&2
   fi
 done

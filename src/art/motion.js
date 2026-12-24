@@ -245,7 +245,20 @@ export function mountArtMotion(root, drawSilk) {
   // The final mobile profile keeps reading after the snapping timeline has ended.
   listen(window,'scroll',queue,{passive:true});
   listen(window,'pageshow',queue);document.fonts.ready.then(queue);
-  listen(root.querySelector('.skip'),'click',()=>{if(!reduced)root.dispatchEvent(new Event('ankuzo:static-request'));root.querySelector('#view-games').focus()});
+  listen(root.querySelector('.skip'),'click',event=>{
+    event.preventDefault();
+    const games=root.querySelector('#games'),view=root.querySelector('#view-games');
+    if(reduced)view?.scrollIntoView({behavior:'instant'});
+    else if(location.hash==='#games')games?.scrollIntoView({behavior:'instant'});
+    else location.hash='#games';
+    let tries=0;
+    const focusView=()=>{
+      if(!view)return;
+      if(!view.inert||tries++>=30)view.focus({preventScroll:true});
+      else window.setTimeout(focusView,80);
+    };
+    focusView();
+  });
   setMode(reduced,false);
   // Keep links from the previous archive usable after the redesign.
   const psnDirect=/\/playstation\/?$/.test(location.pathname)||new URLSearchParams(location.search).has('playstation');

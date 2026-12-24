@@ -81,7 +81,6 @@ export function mountQuality(root) {
   }
   listen(control, 'change', event => { if (event.target.matches('input[name="graphics"]')) choose(event.target.value); });
   listen(control.querySelector('[data-quality-auto]'), 'click', () => choose('auto'));
-  listen(root, 'ankuzo:static-request', () => choose('off'));
   listen(media, 'change', () => { if (preference === 'auto') apply(detect()); });
   listen(document, 'visibilitychange', () => { warmUntil = performance.now() + 2000; resume(); });
   listen(window, 'resize', () => { warmUntil = performance.now() + 2000; });

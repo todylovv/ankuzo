@@ -3,23 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Ankuzo — переход</title>
-    <style>html,body{margin:0;background:#050506;color:#f2f0ef;font:14px/1.6 Arial,sans-serif}body{padding:24px}</style>
+    <meta name="robots" content="noindex" />
+    <title>Страница не найдена — Ankuzo</title>
+    <style>
+      html,body{margin:0;background:#050506;color:#f2f0ef;font:14px/1.6 Arial,sans-serif}
+      body{padding:24px}
+      a{color:#f3a6c0}
+    </style>
     <script>
       (function () {
         // GitHub Pages serves project sites under /<repo>/ and uses 404.html for
-        // client-side routes. A custom root domain keeps the same routes at /.
+        // client-side routes. Only the PlayStation share route needs a rewrite;
+        // every other unknown path keeps its 404 status and shows the link below.
         var base = location.pathname.indexOf('/ankuzo/') === 0 ? '/ankuzo/' : '/';
         var path = location.pathname.replace(/\/+$/, '');
         if (/\/playstation$/.test(path)) {
           location.replace(base + 'index.html?playstation=1' + location.search + location.hash);
-          return;
         }
-        location.replace(base + 'index.html' + location.search + location.hash);
       })();
     </script>
   </head>
   <body>
-    <p>Открываем архив Ankuzo…</p>
+    <p>Страница не найдена. <a href="/" onclick="this.href=(location.pathname.indexOf('/ankuzo/')===0?'/ankuzo/':'/')">Вернуться на главную Ankuzo</a>.</p>
   </body>
 </html>
