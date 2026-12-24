@@ -14,6 +14,7 @@ function parseLine(line){
 }
 function createChatBuffer({channel='ankuzo',now=Date.now}={}){
  let messages=[];const seen=new Map();
+// eslint-disable-next-line no-control-regex
  const clean=(s,n)=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,n);
  function prune(){const cutoff=now()-60000;messages=messages.filter(m=>m.receivedAt>cutoff);for(const [id,at]of seen)if(at<cutoff)seen.delete(id);while(seen.size>200)seen.delete(seen.keys().next().value);}
  return{
@@ -26,10 +27,11 @@ function createChatBuffer({channel='ankuzo',now=Date.now}={}){
    if(m.command!=='PRIVMSG')return;
    const login=m.prefix.split('!')[0].toLowerCase();if(!/^[a-z0-9_]{1,32}$/.test(login))return;
    const id=clean(m.tags.id,100);if(!id||seen.has(id))return;
+// eslint-disable-next-line no-control-regex
    const text=clean(m.text.replace(/^\x01ACTION /,'').replace(/\x01$/,''),400);if(!text)return;
    seen.set(id,now());messages.push({id,name:clean(m.tags['display-name']||login,40),login,userId:clean(m.tags['user-id'],40),text,color:/^#[\da-f]{6}$/i.test(m.tags.color||'')?m.tags.color:'#f0a4c0',receivedAt:now()});messages=messages.slice(-20);
   },
-  snapshot(){prune();return{channel,serverNow:now(),messages:messages.map(({userId,login,...publicMessage})=>publicMessage)};}
+  snapshot(){prune();return{channel,serverNow:now(),messages:messages.map(({userId:_userId,login:_login,...publicMessage})=>publicMessage)};}
  };
 }
 function createTwitchChat({channel='ankuzo',now=Date.now}={}){

@@ -9,7 +9,7 @@ const results=[];
  const music=req.url.startsWith('/obs/music/')||req.url.startsWith('/obs/view/music/');
  const path=music?req.url:req.url.replace(/^\/obs(?=\/)/,'');
  const up=http.request({hostname:qaHost,port:music?17223:17222,path,method:req.method,headers:{...req.headers,host:'ankuzo.online',origin:'https://ankuzo.online',authorization:'Bearer '+qaKey}},r=>{if(path.startsWith('/api/obs-link')){let data='';r.on('data',x=>data+=x);r.on('end',()=>{const value=JSON.parse(data);if(value.url)value.url='http://127.0.0.1:18792'+new URL(value.url).pathname;delete r.headers['content-length'];res.writeHead(r.statusCode,r.headers);res.end(JSON.stringify(value));});}else{res.writeHead(r.statusCode,r.headers);r.pipe(res)}});
- up.on('error',e=>{res.writeHead(502);res.end('QA upstream unavailable')});req.pipe(up);res.on('close',()=>up.destroy());
+ up.on('error',()=>{res.writeHead(502);res.end('QA upstream unavailable')});req.pipe(up);res.on('close',()=>up.destroy());
  });await new Promise(r=>proxy.listen(18792,'127.0.0.1',r));
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  const ctx=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});

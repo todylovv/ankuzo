@@ -13,7 +13,7 @@ const base = (() => {
   return rooted.endsWith("/") ? rooted : `${rooted}/`;
 })();
 
-function pruneUnusedPublicAssets(): Plugin {
+function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
   // Masters, old revisions, legacy pages/prototypes and server-side leftovers
   // stay in Git, but must not ship inside the image or Pages artifact.
   const unused = [
@@ -35,11 +35,13 @@ function pruneUnusedPublicAssets(): Plugin {
     "art/icarus.jpg",
     "favicon-head-256.png",
   ];
+  const prototypeAssets = new Set(["art/card-back.png", "art/cs2.jpg"]);
   return {
     name: "prune-unused-public-assets",
     apply: "build",
     closeBundle() {
       for (const rel of unused) {
+        if (keepPrototypeAssets && prototypeAssets.has(rel)) continue;
         fs.rmSync(path.join(rootDir, "dist", rel), { recursive: true, force: true });
       }
     },
@@ -57,7 +59,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     base,
-    plugins: [react(), tailwindcss(), pruneUnusedPublicAssets()],
+    plugins: [react(), tailwindcss(), pruneUnusedPublicAssets(buildPrototypes)],
     resolve: {
       alias: {
         "@": path.join(rootDir, "src"),

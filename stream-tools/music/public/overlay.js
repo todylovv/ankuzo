@@ -1,9 +1,9 @@
 import {morphGroup} from './motion.js';
-const $=id=>document.getElementById(id);const video=$('video');const player=crypto.randomUUID();let busy=false,current=null,owner=false,unlock=false,event=null,lastState=null,pendingSeek=null;
+const $=id=>document.getElementById(id);const video=$('video');const player=crypto.randomUUID();let busy=false,current=null,owner=false,__unlock=false,event=null,lastState=null,pendingSeek=null;
 const source={youtube:'YouTube',vk:'VK',vkAudio:'VK Музыка',spotify:'Spotify',yandex:'Яндекс Музыка'};
 video.addEventListener('ended',()=>{if(owner&&current)event={type:'ended',id:current.id,epoch:lastState?.epoch};tick();});
 video.addEventListener('error',()=>{if(owner&&current&&video.getAttribute('src')){event={type:'error',id:current.id,epoch:lastState?.epoch};tick();}});
-$('unlock').addEventListener('click',async()=>{try{await video.play();unlock=false;$('unlock').hidden=true;}catch{}});
+$('unlock').addEventListener('click',async()=>{try{await video.play();_unlock=false;$('unlock').hidden=true;}catch{}});
 function applySeek(){if(pendingSeek!==null&&Number.isFinite(video.duration)){const position=pendingSeek;pendingSeek=null;if(Math.abs(video.currentTime-position)>.4)video.currentTime=Math.max(0,Math.min(position,video.duration));}}
 video.addEventListener('loadedmetadata',applySeek);
 function render(state){
@@ -13,9 +13,9 @@ function render(state){
  if(!item){video.pause();video.removeAttribute('src');delete video.dataset.id;video.load();return;}
  const art=item.hasCover?'cover/'+item.id:'';if($('cover').dataset.art!==art){$('cover').dataset.art=art;$('cover').hidden=!art;$('cover-mark').hidden=Boolean(art);if(art)$('cover').src=art;else $('cover').removeAttribute('src');}
  $('title').textContent=item.title;$('user').textContent=item.lane==='background'?'Фоновая музыка':'Заказал '+item.user;$('source').textContent=item.substituted?'YouTube':source[item.provider]||'';
- const changed=video.dataset.id!==item.id;if(changed){video.dataset.id=item.id;video.src='media/'+item.id;video.load();unlock=false;}
+ const changed=video.dataset.id!==item.id;if(changed){video.dataset.id=item.id;video.src='media/'+item.id;video.load();_unlock=false;}
  if(changed||epochChanged||!wasOwner)pendingSeek=state.position;applySeek();
- if(state.playing){if(video.paused&&!video.ended)video.play().then(()=>{$('unlock').hidden=true;unlock=false;}).catch(()=>{unlock=true;$('unlock').hidden=false;});}
+ if(state.playing){if(video.paused&&!video.ended)video.play().then(()=>{$('unlock').hidden=true;_unlock=false;}).catch(()=>{_unlock=true;$('unlock').hidden=false;});}
  else{video.pause();$('unlock').hidden=true;}
 }
 async function tick(){

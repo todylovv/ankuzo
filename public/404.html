@@ -15,9 +15,12 @@
         // GitHub Pages serves project sites under /<repo>/ and uses 404.html for
         // client-side routes. Only the PlayStation share route needs a rewrite;
         // every other unknown path keeps its 404 status and shows the link below.
-        var base = location.pathname.indexOf('/ankuzo/') === 0 ? '/ankuzo/' : '/';
+        var isPages = /\.github\.io$/i.test(location.hostname);
+        var base = isPages && location.pathname.indexOf('/ankuzo/') === 0 ? '/ankuzo/' : '/';
+        var home = document.querySelector('a[data-home]');
+        if (home) home.href = base;
         var path = location.pathname.replace(/\/+$/, '');
-        if (path === '/playstation' || path === '/ankuzo/playstation') {
+        if (path === '/playstation' || (isPages && path === '/ankuzo/playstation')) {
           var query = location.search ? '&' + location.search.slice(1) : '';
           location.replace(base + 'index.html?playstation=1' + query + location.hash);
         }
@@ -25,6 +28,6 @@
     </script>
   </head>
   <body>
-    <p>Страница не найдена. <a href="/" onclick="this.href=(location.pathname.indexOf('/ankuzo/')===0?'/ankuzo/':'/')">Вернуться на главную Ankuzo</a>.</p>
+    <p>Страница не найдена. <a href="/" data-home>Вернуться на главную Ankuzo</a>.</p>
   </body>
 </html>

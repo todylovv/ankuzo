@@ -38,6 +38,7 @@ function createFollow({ directory = null, origin = '', now = Date.now, fetchImpl
       if (['enabled', 'motion','voiceEnabled'].includes(key) && typeof value !== 'boolean') throw new Error('Неверный переключатель.');
       if (key === 'duration' && (!Number.isInteger(value) || value < 6 || value > 15)) throw new Error('Длительность: от 6 до 15 секунд.');
       if (['volume','voiceVolume'].includes(key) && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1)) throw new Error('Громкость: от 0 до 100%.');
+// eslint-disable-next-line no-control-regex
       if (key === 'message' && (typeof value !== 'string' || value.length > 60 || !value.trim() || /[\x00-\x1f]/.test(value))) throw new Error('Подпись: от 1 до 60 символов.');
       next[key] = key === 'message' ? value.trim() : value;
     }
@@ -71,6 +72,7 @@ function createFollow({ directory = null, origin = '', now = Date.now, fetchImpl
     const selected=profile(kind).settings;
     let paid={};if(kind==='donation'){try{paid=donationData(metadata);}catch{return null;}}if(kind==='subscription'){try{paid=paidData(metadata);}catch{return null;}}
     if (!selected.enabled || typeof id !== 'string' || !id || typeof name !== 'string') return null;
+// eslint-disable-next-line no-control-regex
     name = name.replace(/[\x00-\x1f\x7f]/g, '').slice(0, 64).trim();
     if (!name || seen.has(id)) return null;
     remember(id);
@@ -298,6 +300,7 @@ function createFollow({ directory = null, origin = '', now = Date.now, fetchImpl
           else if (bytes.toString('ascii', 0, 4) === 'OggS') mime = 'audio/ogg';
           else if (bytes.toString('ascii', 0, 3) === 'ID3' || (bytes[0] === 255 && (bytes[1] & 224) === 224)) mime = 'audio/mpeg';
           else throw new Error('Поддерживаются MP3, WAV и OGG.');
+// eslint-disable-next-line no-control-regex
           const next = { mime, name: String(body.name || 'Оповещение').replace(/[\x00-\x1f/\\]/g, '').slice(0, 120), version: randomBytes(12).toString('base64url') };
           if (directory) {
             const file = path.join(directory, kind+'-audio.bin'), temp = file + '.tmp';
@@ -308,7 +311,7 @@ function createFollow({ directory = null, origin = '', now = Date.now, fetchImpl
         broadcast(); json(res, 200, status());
       }
       else if (route === 'settings' && req.method === 'POST') {
-        const {kind:ignored,...input}=body;const next=validateSettings(input,selected.settings);save(kind+'-settings.json',next);if(kind==='donation')donationSettings=next;else if(kind==='subscription')subscriptionSettings=next;else settings=next;
+        const {kind:_ignored,...input}=body;const next=validateSettings(input,selected.settings);save(kind+'-settings.json',next);if(kind==='donation')donationSettings=next;else if(kind==='subscription')subscriptionSettings=next;else settings=next;
         if(!next.enabled){if(kind==='donation')for(const event of events)if(event.kind===kind&&event.voice)voices.remove(event.voice.id);events=events.filter(event=>event.kind!==kind);} broadcast(); json(res, 200, status());
       } else if (route === 'test' && req.method === 'POST') {
         if (!selected.settings.enabled) throw new Error('Сначала включи оповещения.');

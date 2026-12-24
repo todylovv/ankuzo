@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {readFileSync,writeFileSync,renameSync,mkdirSync,statSync,createReadStream,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,statSync,createReadStream,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join,dirname,extname,resolve} from 'node:path';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -13,7 +13,7 @@ const ROOT=dirname(fileURLToPath(import.meta.url));
 const equal=(a,b)=>{const x=Buffer.from(String(a||''));const y=Buffer.from(String(b||''));return x.length===y.length&&timingSafeEqual(x,y);};
 const mime={'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.mp4':'video/mp4','.m4a':'audio/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.opus':'audio/ogg'};
 async function body(req){let data='';for await(const chunk of req){data+=chunk;if(Buffer.byteLength(data)>8192)throw Error('Слишком большой запрос');}try{return JSON.parse(data);}catch{throw Error('Некорректный запрос');}}
-export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https://ankuzo.online',adminBase='/obs/music',overlayBase='/obs/view/music',dev=false,startWorkers=true,config={},media:providedMedia,yandex:providedYandex,backgroundFeedback=true}={}){
+export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https://ankuzo.online',adminBase:_adminBase='/obs/music',overlayBase='/obs/view/music',dev=false,startWorkers=true,config={},media:providedMedia,yandex:providedYandex,backgroundFeedback=true}={}){
  mkdirSync(directory,{recursive:true});const mediaDirectory=join(directory,'media');mkdirSync(mediaDirectory,{recursive:true});
  const tokenFile=join(directory,'viewer.json');let viewerToken;
  try{viewerToken=JSON.parse(readFileSync(tokenFile,'utf8')).token;if(!/^[A-Za-z0-9_-]{43}$/.test(viewerToken))throw Error('Invalid viewer token');}catch(e){if(e.code!=='ENOENT')throw e;viewerToken=randomBytes(32).toString('base64url');writeFileSync(tokenFile,JSON.stringify({token:viewerToken}),{mode:0o600});}

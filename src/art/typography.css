@@ -86,3 +86,53 @@
  .art-root:not(.motion-off) .faceit-on-card .faceit-player{top:20%;left:14%;right:12%}.art-root:not(.motion-off) .faceit-on-card .faceit-player strong{font-size:28px}
  .art-root:not(.motion-off) .faceit-on-card .faceit-rank{top:44%;left:12%;right:10%;gap:8px}.art-root:not(.motion-off) .faceit-on-card .faceit-rank strong{font-size:39px}
 }
+
+/* Short viewports: keep trophies above the library strip and clear of the fixed footer. */
+@media(min-width:761px) and (min-height:821px) and (max-height:890px){
+ .art-root:not(.motion-off) .ps-scene-trophies{top:58%}
+}
+@media(min-width:761px) and (min-height:561px) and (max-height:725px){
+ .art-root:not(.motion-off) .ps-scene-copy{top:14%}
+ .art-root:not(.motion-off) .ps-scene-copy h2{font-size:clamp(62px,7vw,96px);line-height:1}
+ .art-root:not(.motion-off) .ps-scene-trophies{top:55%}
+ .art-root:not(.motion-off) .ps-snapshot{display:none}
+ .art-root:not(.motion-off) .ps-trophy-summary{min-height:60px}
+ .art-root:not(.motion-off) .ps-featured{bottom:96px;padding-top:7px}
+ .art-root:not(.motion-off) .ps-featured-heading{margin-bottom:3px}
+ .art-root:not(.motion-off) .ps-featured .ps-cover{height:7vh;min-height:40px}
+}
+@media(min-width:561px) and (max-height:575px){
+ .art-root:not(.motion-off) .ps-scene-copy{top:84px;left:var(--gutter);width:43%}
+ .art-root:not(.motion-off) .ps-scene-copy h2{font-size:clamp(32px,5.6vw,40px);line-height:.95;white-space:nowrap}
+ .art-root:not(.motion-off) .ps-scene-copy .subtle{display:none}
+ .art-root:not(.motion-off) .ps-id{margin-top:8px}
+ .art-root:not(.motion-off) .ps-scene-copy .outline{margin-top:10px;min-width:0;min-height:44px;padding:10px 14px;font-size:12px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content{display:flex;flex-direction:column;position:absolute;left:52%;right:var(--gutter);top:84px;bottom:88px;gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#71344d transparent;z-index:4}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-scene-trophies,.art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured{position:static;left:auto;right:auto;top:auto;bottom:auto}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured{margin-top:0;padding-top:6px}
+ .art-root:not(.motion-off) .traveller{display:none}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;width:100%;min-height:0}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-account{min-width:0}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-total{border:0;padding:0;text-align:right;display:flex;align-items:baseline;gap:8px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-types{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:12px;border-top:1px solid #4c303e}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-types>div{grid-template-columns:auto;justify-items:center;row-gap:3px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-types dd{grid-column:1;grid-row:2}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy-types dt{grid-column:1;grid-row:3;font-size:12px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-trophy{grid-column:1;grid-row:1;width:24px;height:32px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured-heading button{min-height:44px}
+ .art-root:not(.motion-off) .playstation-scene .ps-console{right:52%;top:60%;height:26%;max-width:27%}
+}
+@media(max-width:560px) and (max-height:575px),(min-width:561px) and (max-width:760px) and (max-height:575px) and (orientation:portrait){
+ .art-root:not(.motion-off) .ps-scene-copy{top:10%}
+ .art-root:not(.motion-off) .ps-scene-copy h2{font-size:clamp(32px,10vw,48px);line-height:.95}
+ .art-root:not(.motion-off) .ps-scene-copy .subtle{display:none}
+ .art-root:not(.motion-off) .ps-id{margin-top:8px}
+ .art-root:not(.motion-off) .ps-scene-copy .outline{margin-top:10px;min-height:44px}
+ .art-root:not(.motion-off) .ps-console{top:22%;height:22%}
+ .art-root:not(.motion-off) .traveller{display:none}
+ .art-root:not(.motion-off) .playstation-scene .ps-content{display:flex;flex-direction:column;position:absolute;left:var(--gutter);right:var(--gutter);top:50%;bottom:86px;gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#71344d transparent;z-index:4}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-scene-trophies,.art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured{position:static;left:auto;right:auto;top:auto;bottom:auto}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured{margin-top:0;padding-top:8px}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured-heading{display:none}
+ .art-root:not(.motion-off) .playstation-scene .ps-content .ps-featured .ps-cover{height:46px;min-height:46px}
+}

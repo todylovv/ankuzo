@@ -33,6 +33,16 @@ jobs:
           test -f dist/robots.txt
           test -f dist/sitemap.xml
           grep -q '/monitor/tracker.js' dist/index.html
+      - name: Build GitHub Pages artifact
+        run: npm run build
+        env:
+          VITE_BASE: /ankuzo/
+      - name: Verify GitHub Pages output
+        run: |
+          grep -q '/ankuzo/assets/main-' dist/index.html
+          grep -q '/ankuzo/monitor/tracker.js' dist/index.html
+          test -f dist/404.html
+          test -f dist/monitor/tracker.js
       - run: npm --prefix stream-tools/music run check
       - name: Python syntax
         run: python3 -c "import ast,pathlib; [ast.parse(p.read_text(), filename=str(p)) for p in pathlib.Path('stream-tools').rglob('*.py')]"
