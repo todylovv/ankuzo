@@ -40,6 +40,9 @@ for (const rel of required) {
 for (const rel of forbidden) {
   if (fs.existsSync(path.join(dist, rel))) problems.push(`forbidden output: ${rel}`);
 }
+for (const file of walk(path.join(dist, "data"))) {
+  if (file.endsWith(".gz")) problems.push(`stale gzip sidecar over runtime data: ${path.relative(dist, file)}`);
+}
 
 const textExtensions = new Set(['.html', '.css', '.js']);
 const corpus = walk(dist)

@@ -15,13 +15,18 @@ const base = (() => {
 })();
 
 function precompressDist() {
-  const extensions = new Set([".html", ".css", ".js", ".json", ".svg", ".xml", ".txt"]);
+  const extensions = new Set([".html", ".css", ".js", ".json", ".svg", ".xml", ".txt", ".webmanifest"]);
+  const distDir = path.join(rootDir, "dist");
   const walk = (dir: string): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const file = path.join(dir, entry.name);
       return entry.isDirectory() ? walk(file) : [file];
     });
-  for (const file of walk(path.join(rootDir, "dist"))) {
+  for (const file of walk(distDir)) {
+    const rel = path.relative(distDir, file).replaceAll("\\", "/");
+    // /data/*.json is bind-mounted at runtime; a bundled .gz sidecar would
+    // shadow fresh snapshots for gzip clients because nginx gzip_static prefers it.
+    if (rel.startsWith("data/")) continue;
     if (!extensions.has(path.extname(file))) continue;
     const source = fs.readFileSync(file);
     if (source.length < 512) continue;
