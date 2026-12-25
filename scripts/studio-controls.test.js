@@ -11,7 +11,7 @@ const STUDIO_PAGES = [
   ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css'], STUDIO_VERSION],
   ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js'], STUDIO_VERSION],
   ['stream-tools/obs/app/layout.html', ['glass.css'], STUDIO_VERSION],
-  ['stream-tools/music/public/index.html', ['control.css', 'glass.css', 'control.js'], 'studio-twitch-20261225'],
+  ['stream-tools/music/public/index.html', ['control.css', 'glass.css', 'control.js'], 'music-progress-20261225'],
 ];
 
 test('studio pages reference existing assets with current cache markers', () => {
@@ -114,4 +114,19 @@ test('Twitch account control is bridged into the studio top bar', () => {
   assert.match(obsGlass, /\.studio-installed \.studio-twitch\{/);
   assert.match(obsGlass, /\.studio-installed \.studio-twitch-connect\{/);
   assert.match(musicGlass, /\.workspace-embedded \.title-row\{display:none!important\}/);
+});
+
+test('music progress keeps one clock, pending seek state and server anchors', () => {
+  const js = read('stream-tools/music/public/control.js');
+  const html = read('stream-tools/music/public/index.html');
+  const queue = read('stream-tools/music/lib/queue.mjs');
+  assert.match(js, /function progressValue\(\)/);
+  assert.match(js, /function startSeek\(target\)/);
+  assert.match(js, /pendingSeek/);
+  assert.match(js, /function progressLoop\(\)/);
+  assert.match(js, /next\.serverNow<state\.serverNow/);
+  assert.match(js, /AbortSignal\.timeout/);
+  assert.match(html, /id="seek"[^>]*step="0\.1"/);
+  assert.match(queue, /settle\(now=this\.now\(\)\)/);
+  assert.match(queue, /Math\.min\(3000/);
 });

@@ -64,6 +64,23 @@ test('waiting for OBS does not consume a track and stale progress does not undo 
  q.heartbeat('player-1');const previous=q.snapshot().epoch;q.seek(45);q.playerEvent('player-1',{type:'progress',id:item.id,position:2,epoch:previous});assert.equal(q.snapshot().position,45);
 });
 
+test('playing position extrapolates with an active lease, caps stalls and freezes when paused or disconnected',()=>{
+ let now=1000;const q=new Queue({now:()=>now});const item=q.add({url:'https://youtu.be/BaW_jenozKc'});
+ q.ready(item.id,{title:'Track',duration:90});q.play();
+ now=3000;assert.equal(q.snapshot().position,0);
+ assert.equal(q.heartbeat('obs-player','obs').owner,true);
+ q.playerEvent('obs-player',{type:'progress',id:item.id,position:4,epoch:q.snapshot().epoch});
+ assert.equal(q.snapshot().position,4);
+ now=5500;assert.equal(q.snapshot().position,6.5);
+ assert.equal(q.heartbeat('obs-player','obs').owner,true);
+ now=7000;assert.equal(q.snapshot().position,7);
+ q.pause();assert.equal(q.snapshot().position,7);
+ now=10000;assert.equal(q.snapshot().position,7);
+ q.play();now=11500;assert.equal(q.snapshot().position,8.5);
+ now=20000;const snap=q.snapshot();assert.equal(snap.position,10);assert.equal(snap.playerConnected,false);
+ now=25000;assert.equal(q.snapshot().position,10);
+});
+
 
 test('OBS preempts site playback, and the site cannot overwrite its progress',()=>{
  let now=1000;const q=new Queue({now:()=>now});const a=q.add({url:'https://youtu.be/BaW_jenozKc'});q.ready(a.id,{title:'Track',duration:90});q.play();

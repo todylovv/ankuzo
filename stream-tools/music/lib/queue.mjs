@@ -17,8 +17,17 @@ export class Queue {
  allItems(){return [...this.state.items,...this.state.background.items];}
  findItem(id){return this.allItems().find(x=>x.id===id)||null;}
  item(id){const item=this.findItem(id);if(!item)throw Error('Заявка не найдена');return item;}
- position(){return this.state.currentId?Math.min(this.item(this.state.currentId).duration||36000,this.state.position):0;}
- snapshot(){const active=this.lease&&this.lease.until>this.now();const {background:b,...base}=this.state;return structuredClone({...base,background:{enabled:b.enabled,kind:b.kind,title:b.title,index:b.index,total:b.tracks.length,generation:b.generation,error:b.error,nextTitle:b.tracks[b.index]?.title||null},current:this.state.currentId?this.item(this.state.currentId):null,position:this.position(),serverNow:this.now(),playerConnected:Boolean(active),playerKind:active?this.lease.kind:null});}
+ position(now=this.now(),active=this.lease&&this.lease.until>now){
+  if(!this.state.currentId)return 0;
+  const duration=this.item(this.state.currentId).duration||36000;let position=this.state.position;
+  if(this.state.playing&&active)position+=Math.min(3000,Math.max(0,now-(this.state.changedAt||now)))/1000;
+  return Math.max(0,Math.min(duration,position));
+ }
+ settle(now=this.now()){
+  if(!this.state.currentId||!this.state.playing||!this.lease)return;
+  this.state.position=this.position(now,true);this.state.changedAt=now;
+ }
+ snapshot(){const now=this.now();if(this.lease&&this.lease.until<=now){this.settle(now);this.lease=null;}const active=this.lease&&this.lease.until>now;const {background:b,...base}=this.state;return structuredClone({...base,background:{enabled:b.enabled,kind:b.kind,title:b.title,index:b.index,total:b.tracks.length,generation:b.generation,error:b.error,nextTitle:b.tracks[b.index]?.title||null},current:this.state.currentId?this.item(this.state.currentId):null,position:this.position(now,active),serverNow:now,playerConnected:Boolean(active),playerKind:active?this.lease.kind:null});}
  add(input){
   if(input.redemptionId){const found=this.state.items.find(x=>x.redemptionId===input.redemptionId);if(found)return structuredClone(found);}
   const source=parseSource(input.url);
@@ -89,10 +98,14 @@ export class Queue {
  heartbeat(player,kind='obs'){
   if(typeof player!=='string'||!/^[\w-]{8,80}$/.test(player))throw Error('Некорректный плеер');
   if(!['obs','preview'].includes(kind))throw Error('Некорректный тип плеера');
-  if(!this.lease||this.lease.until<this.now()||this.lease.player===player||(kind==='obs'&&this.lease.kind==='preview')){this.lease={player,kind,until:this.now()+7000};return {owner:true};}
+  const now=this.now(),lease=this.lease,same=Boolean(lease&&lease.player===player),expired=!lease||lease.until<=now;
+  if(expired||same||(kind==='obs'&&lease.kind==='preview')){
+   if(expired||!same){this.settle(now);this.state.changedAt=now;}
+   this.lease={player,kind,until:now+7000};return {owner:true};
+  }
   return {owner:false};
  }
- release(player){if(this.lease?.player===player)this.lease=null;}
+ release(player){if(this.lease?.player===player){this.settle();this.lease=null;}}
  playerEvent(player,event){
   if(this.lease?.player!==player||this.lease.until<this.now()||event.id!==this.state.currentId)return false;
   if(event.epoch!==undefined&&event.epoch!==this.state.epoch)return false;
