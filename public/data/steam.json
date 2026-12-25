@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-24T22:58:39.931Z",
-  "lastSuccessfulAt": "2026-12-24T22:58:39.931Z",
-  "lastAttemptAt": "2026-12-24T22:58:39.931Z",
+  "updatedAt": "2026-12-25T06:05:26.493Z",
+  "lastSuccessfulAt": "2026-12-25T06:05:26.493Z",
+  "lastAttemptAt": "2026-12-25T06:05:26.493Z",
   "source": "api",
   "status": "available",
   "stats": {
@@ -13,7 +13,7 @@
       "steamId": "76561199770575251",
       "nickname": "b1",
       "avatarUrl": "https://avatars.steamstatic.com/fd1afcb88a49cff18945016fd9a78ea00fbd0581_full.jpg",
-      "online": false,
+      "online": true,
       "currentGame": "",
       "currentGameId": "",
       "profileUrl": "https://steamcommunity.com/profiles/76561199770575251/",
