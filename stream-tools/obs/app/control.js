@@ -433,7 +433,7 @@
     <div class="studio-rail-bottom"><button type="button" id="studio-log-open"><span aria-hidden="true">≡</span> Журнал событий</button><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
   const top = document.createElement('header');
   top.className='studio-top';
-  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div></div>';
+  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div><div id="studio-twitch" class="studio-twitch" hidden><span class="studio-twitch-dot" aria-hidden="true"></span><span id="studio-twitch-status" class="studio-twitch-status" role="status">Twitch</span><button type="button" id="studio-twitch-connect" class="studio-twitch-connect">Переподключить</button></div></div>';
   if(sceneLink)top.querySelector('.studio-top-right').append(sceneLink);
   const more=document.createElement('details');more.id='studio-more';more.className='studio-more';
   more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-log">Журнал событий</button><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
@@ -472,6 +472,41 @@
   const healthNames={scenes:'Сцена',music:'Музыка',alerts:'Оповещения'};
   const healthItems={};
   for(const item of top.querySelectorAll('[data-health]'))healthItems[item.dataset.health]=item;
+  const twitchPill=top.querySelector('#studio-twitch'),twitchStatus=top.querySelector('#studio-twitch-status'),twitchButton=top.querySelector('#studio-twitch-connect');
+  let twitchState=null,twitchBusy=false,twitchBusyTimer=0;
+  function renderTwitch(){
+    if(!twitchPill)return;
+    if(!twitchState){twitchPill.hidden=true;return;}
+    twitchPill.hidden=false;
+    const offline=health.music===false;
+    twitchPill.dataset.state=offline?'offline':twitchState.connected&&!twitchState.error?'connected':twitchState.error?'error':twitchState.pending?'pending':'off';
+    const label=twitchState.connected?(twitchState.error?'Twitch: нужна проверка':'Twitch · '+(twitchState.login||'подключён')):twitchState.pending?'Twitch: подтверди вход':'Twitch не подключён';
+    const text=offline?label+' · нет связи':label;
+    if(twitchStatus.textContent!==text)twitchStatus.textContent=text;
+    const action=twitchState.connected||twitchState.error||twitchState.pending?'Переподключить':'Подключить';
+    if(twitchButton.textContent!==action)twitchButton.textContent=action;
+    twitchButton.disabled=offline||twitchBusy;
+    twitchButton.setAttribute('aria-busy',twitchBusy?'true':'false');
+    twitchButton.title=offline?'Музыкальный пульт недоступен':action+' Twitch';
+    twitchButton.setAttribute('aria-label',action+' Twitch');
+  }
+  twitchButton.addEventListener('click',()=>{
+    const item=frames.music;
+    if(!item?.loaded||health.music===false||twitchBusy)return;
+    twitchBusy=true;clearTimeout(twitchBusyTimer);
+    twitchBusyTimer=setTimeout(()=>{twitchBusy=false;renderTwitch();},8000);
+    renderTwitch();
+    try{item.frame.contentWindow?.postMessage({type:'ankuzo:music-twitch-action',action:'connect'},location.origin);}catch{}
+  });
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||!event.data||event.data.type!=='ankuzo:music-twitch')return;
+    if(event.source!==frames.music?.frame.contentWindow)return;
+    const next=event.data.state;
+    if(!next||typeof next!=='object')return;
+    twitchState={connected:next.connected===true,error:next.error===true,pending:next.pending===true,login:typeof next.login==='string'?next.login.slice(0,60):''};
+    if(twitchBusy){twitchBusy=false;clearTimeout(twitchBusyTimer);}
+    renderTwitch();
+  });
   const LOG_KEY='ankuzo-studio-log-v1';
   const logSources={scenes:'Сцена',music:'Музыка',alerts:'Оповещения',studio:'Студия'};
   const logLevels=new Set(['info','ok','warn','error']);
@@ -532,6 +567,7 @@
     const offlineText=document.getElementById('studio-offline-text');
     if(offlineText&&offlineText.textContent!==text)offlineText.textContent=text;
     offline.hidden=!down.length;
+    renderTwitch();
     if(logDialog?.open)renderLog();
   }
   renderHealth();
@@ -635,7 +671,9 @@
     const quick=doc.getElementById('bg-quick'),background=doc.getElementById('background-panel'),player=doc.querySelector('.player-column');if(quick&&background&&player){if(pane==='background')background.querySelector('.workspace-section-title').after(quick);else player.append(quick);}frames.music.view.setAttribute('aria-label',frames.music.frame.title);
   }
   function frameFailure(kind){
-    health[kind]=false;renderHealth();
+    health[kind]=false;
+    if(kind==='music'){twitchState=null;twitchBusy=false;clearTimeout(twitchBusyTimer);}
+    renderHealth();
     const item=frames[kind];item.failed=true;clearTimeout(item.timer);item.frame.hidden=true;item.loading.hidden=false;
     item.loading.replaceChildren();
     const text=document.createElement('p');text.textContent='Не удалось загрузить '+(kind==='music'?'музыку':'оповещения')+'. Проверь соединение и повтори.';
@@ -644,7 +682,9 @@
     item.loading.append(text,retry,link);
   }
   function loadFrame(kind){
-    health[kind]=null;renderHealth();
+    health[kind]=null;
+    if(kind==='music'){twitchState=null;twitchBusy=false;clearTimeout(twitchBusyTimer);}
+    renderHealth();
     const item=frames[kind];item.failed=false;clearTimeout(item.timer);for(const observer of item.observers)observer.disconnect();item.observers=[];
     item.loaded=true;item.frame.hidden=true;item.loading.hidden=false;item.loading.textContent='Загружаем '+(kind==='music'?'музыкальный пульт':'оповещения')+'…';
     item.timer=setTimeout(()=>frameFailure(kind),12000);

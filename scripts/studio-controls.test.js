@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(join(root, file), 'utf8');
-const STUDIO_VERSION = 'studio-log-20261224';
+const STUDIO_VERSION = 'studio-twitch-20261225';
 const STUDIO_PAGES = [
   ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css']],
   ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js']],
@@ -88,4 +88,20 @@ test('studio diagnostics keep journal, retry and child refresh wiring', () => {
   assert.match(music, /pollEpoch/);
   assert.match(glass, /\.studio-log-dialog\{/);
   assert.match(glass, /\.studio-installed \.studio-offline-retry\{/);
+});
+
+test('Twitch account control is bridged into the studio top bar', () => {
+  const shell = read('stream-tools/obs/app/control.js');
+  const music = read('stream-tools/music/public/control.js');
+  const obsGlass = read('stream-tools/obs/app/glass.css');
+  const musicGlass = read('stream-tools/music/public/glass.css');
+  assert.match(shell, /id="studio-twitch"/);
+  assert.match(shell, /id="studio-twitch-connect"/);
+  assert.match(shell, /ankuzo:music-twitch/);
+  assert.match(shell, /ankuzo:music-twitch-action/);
+  assert.match(music, /type:'ankuzo:music-twitch'/);
+  assert.match(music, /ankuzo:music-twitch-action/);
+  assert.match(obsGlass, /\.studio-installed \.studio-twitch\{/);
+  assert.match(obsGlass, /\.studio-installed \.studio-twitch-connect\{/);
+  assert.match(musicGlass, /\.workspace-embedded \.title-row\{display:none!important\}/);
 });

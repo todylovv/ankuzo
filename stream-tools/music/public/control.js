@@ -19,6 +19,13 @@ function notifyLog(text,level='info'){
  if(window.parent===window)return;
  try{window.parent.postMessage({type:'ankuzo:panel-log',panel:'music',level,text:String(text).slice(0,240)},location.origin);}catch{}
 }
+let lastParentTwitch='';
+function notifyTwitch(twitch,force=false){
+ if(window.parent===window)return;
+ const state={connected:Boolean(twitch?.connected),error:Boolean(twitch?.error),pending:Boolean(twitch?.pending),login:String(twitch?.login||'')};
+ const key=JSON.stringify(state);if(!force&&key===lastParentTwitch)return;lastParentTwitch=key;
+ try{window.parent.postMessage({type:'ankuzo:music-twitch',state},location.origin);}catch{}
+}
 const personalAudio=new PersonalAudio(()=>{if(state)render(state);});
 let dragging=null,libraryLoaded=false,lastMode=null,rewardRetryAt=0,libraryRetryAt=0,searchSerial=0;
 const searchScopes={track:{label:'Поиск треков',placeholder:'Исполнитель или название',empty:'Треки не найдены',hint:'Выберите трек для фона. Один трек будет повторяться.'},playlist:{label:'Поиск плейлистов',placeholder:'Название или тема плейлиста',empty:'Плейлисты не найдены',hint:'Выберите плейлист для фона. Он будет повторяться по кругу.'}};
@@ -72,7 +79,7 @@ function historyRow(item){
 }
 function render(next){
  if(state&&(next.epoch<state.epoch||next.revision<state.revision))return;
- state=next;const current=state.current;const showVideo=state.settings.showVideo&&!['yandex','vkAudio'].includes(current?.provider);const twitch=state.twitch;const queued=state.items.filter(x=>['ready','resolving'].includes(x.status));const history=state.items.filter(x=>['played','error','rejected'].includes(x.status)).slice(-30).reverse();
+ state=next;const current=state.current;const showVideo=state.settings.showVideo&&!['yandex','vkAudio'].includes(current?.provider);const twitch=state.twitch;notifyTwitch(twitch);const queued=state.items.filter(x=>['ready','resolving'].includes(x.status));const history=state.items.filter(x=>['played','error','rejected'].includes(x.status)).slice(-30).reverse();
  $('twitch-status').textContent=twitch.connected?twitch.error?'Twitch: нужна проверка':'Twitch · '+twitch.login:'Twitch не подключён';document.querySelector('.connection').classList.toggle('connected',twitch.connected&&!twitch.error);$('connect').textContent=twitch.connected?'Переподключить':'Подключить';$('create-reward').disabled=!twitch.connected;
  $('device').hidden=!twitch.pending;if(twitch.pending){$('device-code').textContent=twitch.pending.userCode;$('device-link').href=twitch.pending.verificationUri;}
  $('reward-hint').textContent=twitch.rewardId?'Награда выбрана. Новые заказы проверяются автоматически.':twitch.connected?'Создайте награду с вводом ссылки или выберите существующую.':'Подключите канал кнопкой вверху страницы.';
@@ -145,7 +152,11 @@ $('show-video').addEventListener('change',()=>command('settings',{settings:{show
 document.addEventListener('click',event=>{const target=event.target.closest('button[data-action]');if(target)busy(target,async()=>{if(target.dataset.action.startsWith('move-')){await moveTrack(target.dataset.id,target.dataset.action==='move-up'?-1:1);return;}await command(target.dataset.action,{id:target.dataset.id});message('feedback',target.dataset.action==='refund'?'Баллы возвращены':'Готово');});});
 $('current-refund').addEventListener('click',()=>busy($('current-refund'),async()=>{await command('refund',{id:$('current-refund').dataset.id});message('feedback','Баллы возвращены');}));
 $('copy').addEventListener('click',()=>busy($('copy'),async()=>{try{await navigator.clipboard.writeText(new URL(overlayUrl,location.href).href);message('copy-feedback','Ссылка скопирована. Вставьте её в источник «Браузер» OBS');}catch{$('overlay-url').value=new URL(overlayUrl,location.href).href;$('overlay-url').select();message('copy-feedback','Ссылка выделена — нажмите Ctrl+C');}},'copy-feedback'));
-$('connect').addEventListener('click',()=>busy($('connect'),async()=>{await api('twitch/connect',{});notifyLog('Twitch: запрос подключения выполнен','info');await poll();}));
+$('connect').addEventListener('click',()=>busy($('connect'),async()=>{
+ try{await api('twitch/connect',{});notifyLog('Twitch: запрос подключения выполнен','info');}
+ catch(error){notifyLog('Twitch: ошибка подключения — '+error.message,'error');throw error;}
+ await poll();if(state)notifyTwitch(state.twitch,true);
+}));
 $('settings-form').addEventListener('submit',event=>{event.preventDefault();busy($('save-settings'),async()=>{await command('settings',{settings:{maxDuration:Number($('max-duration').value)*60,maxQueue:Number($('max-queue').value),allowSearch:$('allow-search').checked}});message('settings-feedback','Настройки сохранены');},'settings-feedback');});
 $('refund-policy-form').addEventListener('submit',event=>{event.preventDefault();busy($('save-refund-policy'),async()=>{await command('settings',{settings:{autoRefund:$('auto-refund').checked}});message('refund-policy-feedback','Правило возврата сохранено');},'refund-policy-feedback');});
 $('reward-form').addEventListener('submit',event=>{event.preventDefault();busy($('create-reward'),async()=>{await command('settings',{settings:{rewardTitle:$('reward-title').value.trim(),rewardCost:Number($('reward-cost').value)}});await api('twitch/reward',{});notifyLog('Награда Twitch создана','ok');message('reward-feedback','Награда создана. Зрители могут заказывать треки');rewardsLoaded=false;await poll();},'reward-feedback');});
@@ -193,8 +204,9 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('online',()=>{if(document.hidden)return;pollFailures=0;kickPoll();});
 addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='ankuzo:refresh')return;
- pollFailures=0;kickPoll();
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ if(event.data?.type==='ankuzo:refresh'){pollFailures=0;kickPoll();}
+ else if(event.data?.type==='ankuzo:music-twitch-action'&&event.data.action==='connect'){const button=$('connect');if(button&&!button.disabled)button.click();}
 });
 void pollLoop();previewLoop();
 

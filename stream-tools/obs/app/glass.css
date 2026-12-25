@@ -899,3 +899,35 @@ body.workspace-embedded .follow-preview{padding:14px;border-radius:22px;backgrou
   .studio-installed .studio-log-actions button{flex:1 1 120px}
   .studio-installed .studio-log-feedback{flex-basis:100%;margin-left:0;text-align:center}
 }
+
+/* Music account control lives beside the studio health pill, not inside the iframe. */
+.studio-installed .studio-twitch{
+  display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:2px 6px 2px 12px;
+  border:1px solid var(--g-line);border-radius:999px;background:rgba(20,9,15,.48);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#ead6de;font-size:11px;font-weight:500;white-space:nowrap;max-width:100%;
+}
+.studio-installed .studio-twitch[hidden]{display:none!important}
+.studio-installed .studio-twitch-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#8b7c88}
+.studio-installed .studio-twitch[data-state=connected] .studio-twitch-dot{background:#69e3a7;box-shadow:0 0 10px rgba(105,227,167,.55)}
+.studio-installed .studio-twitch[data-state=error] .studio-twitch-dot{background:#ff7fa4;box-shadow:0 0 8px rgba(255,127,164,.6)}
+.studio-installed .studio-twitch[data-state=error] .studio-twitch-status{color:#ffc0d2}
+.studio-installed .studio-twitch[data-state=pending] .studio-twitch-dot{background:#ffd191;box-shadow:0 0 8px rgba(255,209,145,.5)}
+.studio-installed .studio-twitch[data-state=offline] .studio-twitch-dot{background:#ff7fa4}
+.studio-installed .studio-twitch[data-state=offline] .studio-twitch-status{color:#ffc0d2}
+.studio-installed .studio-twitch-status{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.studio-installed .studio-twitch-connect{
+  flex:none;min-height:26px;padding:4px 11px;border:1px solid rgba(255,190,210,.35)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:10.5px;font-weight:600;white-space:nowrap;line-height:1.2;
+}
+.studio-installed .studio-twitch-connect:hover:not(:disabled){background:rgba(255,255,255,.16)!important;border-color:rgba(255,222,234,.55)!important}
+.studio-installed .studio-twitch-connect:disabled{opacity:.55}
+.studio-installed .studio-twitch-connect[aria-busy=true]{cursor:wait}
+@media(max-width:980px),(pointer:coarse){
+  .studio-installed .studio-twitch{min-height:46px;padding:0 4px 0 12px}
+  .studio-installed .studio-twitch-connect{min-height:44px;padding:7px 12px;font-size:11px}
+}
+@media(max-width:600px){
+  .studio-installed .studio-top-right{flex-wrap:wrap;justify-content:flex-end}
+  .studio-installed .studio-health-item>span{display:none}
+  .studio-installed .studio-twitch-status{max-width:120px}
+}

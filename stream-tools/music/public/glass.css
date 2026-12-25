@@ -341,8 +341,7 @@ body.workspace-embedded{color:var(--text)}
 body.workspace-embedded::before,body.workspace-embedded::after{display:none}
 .workspace-embedded>.masthead,.workspace-embedded>footer,.workspace-embedded>.skip-link,.workspace-embedded .music-section-nav{display:none !important}
 .workspace-embedded main#main{max-width:none !important;width:100% !important;margin:0 !important;padding:2px 0 10px !important}
-.workspace-embedded .title-row{display:flex;align-items:center;justify-content:flex-end;margin:0 0 12px;min-height:0}
-.workspace-embedded .title-row h1{display:none}
+.workspace-embedded .title-row{display:none!important}
 .workspace-embedded .connection{font-size:12px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(38,15,30,.46))}
 .workspace-embedded #feedback:not(:empty){margin-bottom:10px}
 .workspace-embedded .workspace{grid-template-columns:minmax(0,1.46fr) minmax(300px,.86fr);gap:16px;align-items:start}
