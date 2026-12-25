@@ -6,23 +6,23 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(join(root, file), 'utf8');
-const STUDIO_VERSION = 'studio-twitch-20261225';
+const STUDIO_VERSION = 'studio-title-20261225';
 const STUDIO_PAGES = [
-  ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css']],
-  ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js']],
-  ['stream-tools/obs/app/layout.html', ['glass.css']],
-  ['stream-tools/music/public/index.html', ['control.css', 'glass.css', 'control.js']],
+  ['stream-tools/obs/app/control.html', ['control.css', 'control.js', 'glass.css'], STUDIO_VERSION],
+  ['stream-tools/obs/app/follow-control.html', ['control.css', 'follow-control.css', 'glass.css', 'follow-control.js'], STUDIO_VERSION],
+  ['stream-tools/obs/app/layout.html', ['glass.css'], STUDIO_VERSION],
+  ['stream-tools/music/public/index.html', ['control.css', 'glass.css', 'control.js'], 'studio-twitch-20261225'],
 ];
 
 test('studio pages reference existing assets with current cache markers', () => {
-  for (const [page, assets] of STUDIO_PAGES) {
+  for (const [page, assets, version] of STUDIO_PAGES) {
     const html = read(page);
     for (const asset of assets) {
       assert.ok(existsSync(join(root, dirname(page), asset)), `${page}: missing ${asset}`);
       const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const marker = html.match(new RegExp(`(?:href|src)="${escaped}\\?v=([^"]+)"`));
       assert.ok(marker, `${page}: ${asset} needs a cache marker`);
-      assert.equal(marker[1], STUDIO_VERSION, `${page}: stale marker for ${asset}`);
+      assert.equal(marker[1], version, `${page}: stale marker for ${asset}`);
     }
   }
 });
@@ -88,6 +88,16 @@ test('studio diagnostics keep journal, retry and child refresh wiring', () => {
   assert.match(music, /pollEpoch/);
   assert.match(glass, /\.studio-log-dialog\{/);
   assert.match(glass, /\.studio-installed \.studio-offline-retry\{/);
+});
+
+test('studio keeps one page heading in the header instead of duplicating it in main', () => {
+  const shell = read('stream-tools/obs/app/control.js');
+  const glass = read('stream-tools/obs/app/glass.css');
+  assert.match(shell, /class="studio-breadcrumb".*?<h1 id="studio-title">/);
+  assert.doesNotMatch(shell, /id="studio-description"/);
+  assert.doesNotMatch(shell, /id="studio-current"/);
+  assert.doesNotMatch(shell, /class="studio-heading"/);
+  assert.match(glass, /\.studio-installed \.studio-breadcrumb h1#studio-title\{/);
 });
 
 test('Twitch account control is bridged into the studio top bar', () => {

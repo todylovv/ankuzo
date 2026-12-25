@@ -433,7 +433,7 @@
     <div class="studio-rail-bottom"><button type="button" id="studio-log-open"><span aria-hidden="true">≡</span> Журнал событий</button><button id="studio-sources" type="button"><span aria-hidden="true">↗</span> Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch <span aria-hidden="true">↗</span></a><a class="studio-back" href="/">На сайт Ankuzo <span aria-hidden="true">↗</span></a></div>`;
   const top = document.createElement('header');
   top.className='studio-top';
-  top.innerHTML='<div class="studio-breadcrumb">Ankuzo <span>/</span> <span id="studio-current">Сцены</span></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div><div id="studio-twitch" class="studio-twitch" hidden><span class="studio-twitch-dot" aria-hidden="true"></span><span id="studio-twitch-status" class="studio-twitch-status" role="status">Twitch</span><button type="button" id="studio-twitch-connect" class="studio-twitch-connect">Переподключить</button></div></div>';
+  top.innerHTML='<div class="studio-breadcrumb"><span class="studio-breadcrumb-root">Ankuzo</span><span class="studio-breadcrumb-sep" aria-hidden="true">/</span><h1 id="studio-title">Сцены и эфир</h1></div><div class="studio-top-right"><div id="studio-health" class="studio-health" role="group" aria-label="Состояние сервисов"><span class="studio-health-item" data-health="scenes" data-online="unknown" role="status"><span>Сцена</span></span><span class="studio-health-item" data-health="music" data-online="unknown" role="status" hidden><span>Музыка</span></span><span class="studio-health-item" data-health="alerts" data-online="unknown" role="status" hidden><span>Оповещения</span></span></div><div id="studio-twitch" class="studio-twitch" hidden><span class="studio-twitch-dot" aria-hidden="true"></span><span id="studio-twitch-status" class="studio-twitch-status" role="status">Twitch</span><button type="button" id="studio-twitch-connect" class="studio-twitch-connect">Переподключить</button></div></div>';
   if(sceneLink)top.querySelector('.studio-top-right').append(sceneLink);
   const more=document.createElement('details');more.id='studio-more';more.className='studio-more';
   more.innerHTML='<summary aria-label="Дополнительные действия">Ещё</summary><div><button type="button" id="studio-mobile-log">Журнал событий</button><button type="button" id="studio-mobile-sources">Источники OBS</button><a href="/obs/auth/account">Аккаунт Twitch</a><a href="/">На сайт Ankuzo</a></div>';
@@ -441,7 +441,6 @@
   more.addEventListener('keydown',event=>{if(event.key==='Escape'){more.open=false;more.querySelector('summary').focus();}});
   document.addEventListener('click',event=>{if(more.open&&!more.contains(event.target))more.open=false;});
   const main=document.createElement('main');main.id='studio-main';main.tabIndex=-1;main.className='studio-main';
-  main.innerHTML='<div class="studio-heading"><div><h1 id="studio-title">Сцены и эфир</h1><p id="studio-description">Всё, что зрители видят в кадре.</p></div></div>';
   const scenes=document.createElement('section');scenes.id='studio-scenes';scenes.className='studio-view studio-scene-grid';scenes.setAttribute('aria-label','Сцены и эфир');scenes.append(preview,controls);
   const sources=preview.querySelector('.obs-setup');
   const sourceDetails=document.createElement('section');sourceDetails.className='studio-source-details';sourceDetails.id='studio-source-details';
@@ -645,7 +644,7 @@
     for(const button of rail.querySelectorAll('[data-studio-view]')){
       if(button.dataset.studioView===kind||(button.dataset.studioView==='music'&&['background','playback'].includes(kind)))button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     }
-    $('studio-title').textContent=titles[kind];$('studio-description').textContent=descriptions[kind];$('studio-current').textContent=labels[kind];
+    const titleEl=$('studio-title');titleEl.textContent=titles[kind];titleEl.title=descriptions[kind];
     if(sceneLink)sceneLink.hidden=kind!=='scenes';
     if(frames[tool]){
       if(!frames[tool].loaded)loadFrame(tool);

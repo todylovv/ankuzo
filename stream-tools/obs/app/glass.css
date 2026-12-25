@@ -931,3 +931,19 @@ body.workspace-embedded .follow-preview{padding:14px;border-radius:22px;backgrou
   .studio-installed .studio-health-item>span{display:none}
   .studio-installed .studio-twitch-status{max-width:120px}
 }
+
+/* One page heading in the studio header: no duplicate title block in main. */
+.studio-installed .studio-breadcrumb{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px}
+.studio-installed .studio-breadcrumb-root{font-size:11.5px;font-weight:500;color:var(--g-muted);white-space:nowrap}
+.studio-installed .studio-breadcrumb-sep{color:var(--g-faint);font-size:11px}
+.studio-installed .studio-breadcrumb h1#studio-title{
+  margin:0;padding:0;min-width:0;font:600 21px/1.2 Onest,Arial,sans-serif;letter-spacing:-.025em;color:var(--g-text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@media(max-width:980px){
+  .studio-installed .studio-top{flex-wrap:wrap;row-gap:6px;padding-top:6px;padding-bottom:6px}
+  .studio-installed .studio-breadcrumb{display:flex;min-width:0;max-width:100%}
+  .studio-installed .studio-breadcrumb-root,.studio-installed .studio-breadcrumb-sep{display:none}
+  .studio-installed .studio-breadcrumb h1#studio-title{font-size:20px;line-height:1.15}
+  .studio-installed .studio-top-right{margin-left:auto}
+}
