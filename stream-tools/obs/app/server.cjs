@@ -19,11 +19,22 @@ const publicFiles = new Map([
   ['/scene.js', ['scene.js', 'text/javascript']], ['/control.css', ['control.css', 'text/css']],
   ['/glass.css', ['glass.css', 'text/css']],
   ['/smoke.js', ['smoke.js', 'text/javascript']],
-  ['/control.js', ['control.js', 'text/javascript']], ['/timer.js', ['timer.js', 'text/javascript']],
-  ['/speech-control.js', ['speech-control.js', 'text/javascript']], ['/speech.css', ['speech.css', 'text/css']],
+  ['/timer.js', ['timer.js', 'text/javascript']],
   ['/mic-worklet.js', ['mic-worklet.js', 'text/javascript']], ['/rage.html', ['rage.html', 'text/html']],
   ['/rage.js', ['rage.js', 'text/javascript']], ['/rage.css', ['rage.css', 'text/css']],
 ]);
+
+function panelAsset(pathname) {
+  if (!/^\/panel\/(?:assets\/)?[A-Za-z0-9._-]+$/.test(pathname) || pathname.includes('..')) return null;
+  const type = pathname.endsWith('.css')
+    ? 'text/css'
+    : pathname.endsWith('.js')
+      ? 'text/javascript'
+      : pathname.endsWith('.woff2')
+        ? 'font/woff2'
+        : null;
+  return type ? [pathname.slice(1), type] : null;
+}
 for (const [name, type] of [
   ['donation-seal-v1.webp','image/webp'], ['head.png', 'image/png'], ['backstage.png', 'image/png'], ['atmosphere.png', 'image/png'], ['card-back-display-v1.webp', 'image/webp'], ['mapcover-seal-v1.png','image/png'],['mapcover-seal-circle-v1.png','image/png'],
   ['bodoni-0.woff2', 'font/woff2'], ['bodoni-1.woff2', 'font/woff2'],
@@ -75,7 +86,7 @@ function createServer({ persist = true, controlKey = process.env.ANKUZO_CONTROL_
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'");
     const host = publicHost || `127.0.0.1:${res.socket.localPort}`;
     if (req.headers.host !== host) return json(res, 403, { error: 'Use the local 127.0.0.1 address.' });
     const requestUrl = new URL(req.url, `http://${host}`);
@@ -170,7 +181,7 @@ function createServer({ persist = true, controlKey = process.env.ANKUZO_CONTROL_
       }
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed.' });
-    const file = publicFiles.get(pathname);
+    const file = publicFiles.get(pathname) || panelAsset(pathname);
     if (!file) return json(res, 404, { error: 'Not found.' });
     try {
       const bytes = await fs.promises.readFile(path.join(ROOT, file[0]));

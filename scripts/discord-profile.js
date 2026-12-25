@@ -25,14 +25,13 @@ export function discordSnapshot(profile = {}, lanyard = {}, fallback = {}, bioOv
     avatarUrl: media('avatars',user.avatar,256) || text(user.defaultAvatarURL),
     bannerUrl: media('banners',user.banner,1024),
     decorationUrl: /^[a-zA-Z0-9_]+$/.test(user.avatar_decoration_data?.asset || '') ? `${cdn}/avatar-decoration-presets/${user.avatar_decoration_data.asset}.png?size=512&passthrough=true` : '',
-    accentColor: color(user.accent_color),
     nameplate: plateBase ? {imageUrl:`${plateBase}/static.png`,videoUrl:`${plateBase}/asset.webm`} : null,
     nameStyle: {colors:(Array.isArray(user.display_name_styles?.colors)?user.display_name_styles.colors:[]).map(color).filter(Boolean).slice(0,2),fontId:user.display_name_styles?.font_id || 0,effectId:user.display_name_styles?.effect_id || 0},
     createdAt: text(user.createdAt),
     badges:[...new Set(flags)],
   };
   // Presence-only responses do not carry profile cosmetics. Preserve the last known set.
-  if (!profile.data) for (const key of ['bannerUrl','decorationUrl','nameplate','nameStyle','createdAt','badges','bio','accentColor']) {
+  if (!profile.data) for (const key of ['bannerUrl','decorationUrl','nameplate','nameStyle','createdAt','badges','bio']) {
     if (fallback[key] !== undefined) result[key] = fallback[key];
   }
   if (text(bioOverride)) result.bio = text(bioOverride);

@@ -16,6 +16,8 @@
   },
   "ignorePatterns": [
     "stream-tools/obs/app/vendor/**",
+    "stream-tools/obs/app/panel/**",
+    "stream-tools/music/public/panel/**",
     "src/components/liquid-glass/**"
   ]
 }

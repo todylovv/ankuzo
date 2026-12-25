@@ -22,10 +22,9 @@ test('stale presence is not presented as current and malformed style data is har
 import { discordSnapshot } from './discord-profile.js';
 
 test('the updater retains active cosmetics and distinguishes an unmonitored account',()=>{
-  const data=discordSnapshot({data:{id:'123',username:'me',avatar:'a_hash',accent_color:0,collectibles:{nameplate:{asset:'nameplates/collection/item/'}},display_name_styles:{colors:[14512299,16445946],font_id:3,effect_id:2}},presence:{error:'not monitored'}},{success:false});
+  const data=discordSnapshot({data:{id:'123',username:'me',avatar:'a_hash',collectibles:{nameplate:{asset:'nameplates/collection/item/'}},display_name_styles:{colors:[14512299,16445946],font_id:3,effect_id:2}},presence:{error:'not monitored'}},{success:false});
   assert.equal(data.presence,'unknown');
   assert.equal(data.bio,'');
-  assert.equal(data.accentColor,'#000000');
   assert.match(data.avatarUrl,/a_hash\.gif/);
   assert.equal(data.nameplate.videoUrl,'https://cdn.discordapp.com/assets/collectibles/nameplates/collection/item/asset.webm');
   assert.deepEqual(data.nameStyle.colors,['#dd70ab','#faf1fa']);

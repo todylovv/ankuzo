@@ -250,5 +250,5 @@ export function mountArtMotion(root, drawSilk) {
   }
   shown=phaseAt(scrollY,scrollHeight);
   render();
-    return ()=>{disposed=true;life.abort();cancelDeckWarm();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
+    return ()=>{disposed=true;life.abort();scrollDriver.kill();aboutObserver.disconnect();cancelSceneFrame(raf);reviewPanel?.remove();root.classList.remove('motion-off');delete body.dataset.motionBusy;history.scrollRestoration=restoration;};
 }

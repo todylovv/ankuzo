@@ -39,8 +39,6 @@ async function writeJson(name, value) {
 function unavailable(fallback) {
   return {
     ...fallback,
-    lastAttemptAt: attemptedAt,
-    source: "fallback",
     status: "unavailable"
   };
 }
@@ -83,7 +81,6 @@ function collectArtIds(payload) {
   };
   for (const game of payload.top || []) add(game.appId);
   for (const profile of payload.profiles || []) {
-    add(profile.currentGameId);
     for (const game of profile.games || []) {
       if (game.hours2w > 0) add(game.appId);
     }
@@ -92,26 +89,17 @@ function collectArtIds(payload) {
 }
 
 async function fetchAppArt(appId) {
-  const hero = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
-  const poster = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_600x900.jpg`;
-  const fallbackHeader = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`;
-  let header = fallbackHeader;
-  let still = "";
-  let capsule = "";
+  let header = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`;
   try {
     const json = await requestJson(
       `https://store.steampowered.com/api/appdetails?appids=${appId}&cc=us&l=english`,
     );
     const data = json?.[String(appId)]?.data;
-    if (data) {
-      header = data.header_image || header;
-      still = data.screenshots?.[0]?.path_full || data.screenshots?.[1]?.path_full || "";
-      capsule = data.capsule_imagev5 || data.capsule_image || "";
-    }
+    if (data?.header_image) header = data.header_image;
   } catch {
-    // CDN fallbacks still cover most store games.
+    // CDN fallback still covers most store games.
   }
-  return { hero, poster, header, still, capsule };
+  return { header };
 }
 
 async function attachStoreArt(payload) {
@@ -138,6 +126,7 @@ async function updateSteam() {
   );
   const profiles = [];
   const mergedGames = new Map();
+  let profileHours = 0;
 
   for (const steamId of steamIds) {
     const params = new URLSearchParams({
@@ -167,31 +156,24 @@ async function updateSteam() {
     }
 
     const player = players.get(steamId) || {};
+    profileHours += Math.round(games.reduce((sum, game) => sum + game.hours, 0) * 10) / 10;
     profiles.push({
       steamId,
       nickname: player.personaname || steamId,
-      avatarUrl: player.avatarfull || "",
-      online: Number(player.personastate || 0) > 0,
-      currentGame: player.gameextrainfo || "",
-      currentGameId: player.gameid || "",
       profileUrl: `https://steamcommunity.com/profiles/${steamId}/`,
-      gameCount: owned.response?.game_count || games.length,
-      totalHours: Math.round(games.reduce((sum, game) => sum + game.hours, 0) * 10) / 10,
       games
     });
   }
 
-  const top = [...mergedGames.values()].sort((a, b) => b.hours - a.hours).slice(0, 10);
+  const top = [...mergedGames.values()]
+    .sort((a, b) => b.hours - a.hours)
+    .slice(0, 10)
+    .map(({ appId, name, hours }) => ({ appId, name, hours }));
   const payload = {
     updatedAt: attemptedAt,
-    lastSuccessfulAt: attemptedAt,
-    lastAttemptAt: attemptedAt,
-    source: "api",
     status: "available",
     stats: {
-      totalHours:
-        Math.round(profiles.reduce((sum, profile) => sum + profile.totalHours, 0) * 10) / 10,
-      totalGames: mergedGames.size
+      totalHours: Math.round(profileHours * 10) / 10
     },
     profiles,
     top
@@ -270,9 +252,6 @@ async function updatePsn() {
 
   return writeJson("psn.json", {
     updatedAt: attemptedAt,
-    lastSuccessfulAt: attemptedAt,
-    lastAttemptAt: attemptedAt,
-    source: "api",
     status: "available",
     psnId: profile.onlineId || psnId,
     trophies: {
@@ -321,9 +300,6 @@ async function updateDiscord() {
   if (!profile.data?.username && !lanyard.data?.discord_user?.username) throw new Error("Discord profile unavailable");
   return writeJson("discord.json", {
     updatedAt: attemptedAt,
-    lastSuccessfulAt: attemptedAt,
-    lastAttemptAt: attemptedAt,
-    source: "api",
     status: "available",
     ...discordSnapshot(profile, lanyard, fallback, process.env.DISCORD_BIO)
   });
@@ -484,22 +460,15 @@ async function updateFaceit() {
 
   return writeJson("faceit.json", {
     updatedAt: attemptedAt,
-    lastSuccessfulAt: attemptedAt,
-    lastAttemptAt: attemptedAt,
-    source: "api",
     status: "available",
-    playerId: player.player_id,
     nickname: player.nickname || game.name || fallback.nickname,
     avatarUrl: player.avatar || "",
     profileUrl,
-    game: game.id,
     gameLabel: game.id === "cs2" ? "CS2" : game.id.toUpperCase(),
-    region: game.region,
     elo: game.elo,
     level: game.level,
     lifetime: {
       matches: Math.round(num(life.Matches || life["Total Matches"])),
-      wins: Math.round(num(life.Wins)),
       winRate: Math.round(num(life["Win Rate %"])),
       kd: num(life["Average K/D Ratio"]),
       adr: Math.round(num(life.ADR)),

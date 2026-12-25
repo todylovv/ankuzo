@@ -1,21 +1,14 @@
 {
   "updatedAt": "2026-12-25T06:05:30.843Z",
-  "lastSuccessfulAt": "2026-12-25T06:05:30.843Z",
-  "lastAttemptAt": "2026-12-25T06:05:30.843Z",
-  "source": "api",
   "status": "available",
-  "playerId": "d1486d2f-5417-4ff4-8ed1-d8d0765e4c3d",
   "nickname": "nuBac",
   "avatarUrl": "https://distribution.faceit-cdn.net/images/bed06c68-3dd0-4922-acd5-083ced22fc69.jpg",
   "profileUrl": "https://www.faceit.com/ru/players/nuBac",
-  "game": "cs2",
   "gameLabel": "CS2",
-  "region": "EU",
   "elo": 2363,
   "level": 10,
   "lifetime": {
     "matches": 297,
-    "wins": 172,
     "winRate": 58,
     "kd": 1.36,
     "adr": 97,
@@ -25,61 +18,26 @@
     {
       "id": 4,
       "label": "сезон 4",
-      "current": false,
-      "matches": 56,
-      "wins": 38,
-      "winRate": 68,
-      "kd": 1.6,
-      "adr": 106,
-      "hs": 55,
       "maxElo": 0
     },
     {
       "id": 5,
       "label": "сезон 5",
-      "current": false,
-      "matches": 20,
-      "wins": 10,
-      "winRate": 50,
-      "kd": 1.3,
-      "adr": 93,
-      "hs": 46,
       "maxElo": 0
     },
     {
       "id": 6,
       "label": "сезон 6",
-      "current": false,
-      "matches": 69,
-      "wins": 35,
-      "winRate": 51,
-      "kd": 1.1,
-      "adr": 91,
-      "hs": 57,
       "maxElo": 0
     },
     {
       "id": 7,
       "label": "сезон 7",
-      "current": false,
-      "matches": 77,
-      "wins": 48,
-      "winRate": 62,
-      "kd": 1.1,
-      "adr": 87,
-      "hs": 55,
       "maxElo": 0
     },
     {
       "id": 9,
       "label": "сезон 9",
-      "current": true,
-      "matches": 70,
-      "wins": 39,
-      "winRate": 56,
-      "kd": 1.6,
-      "adr": 105,
-      "hs": 53,
       "maxElo": 2363
     }
   ]

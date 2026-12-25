@@ -64,7 +64,7 @@ export function silkStrokeRuns(points,fadeHead=0){
 /* Screen-space anchor projection. Card and traveller frames are derived from the
    same pose math as motion.js, so the rope never reads layout during a frame. */
 const DEG=Math.PI/180;
-// Keep in sync with .traveller/.game-card aspect-ratio:2/3 and .tie-anchor top:60% in art.css.
+// Keep in sync with .traveller/.game-card aspect-ratio:2/3 in art.css and the tie anchor at 60% of card height.
 export const CARD_ASPECT=1.5;
 function tiePoints(W,H){
   const innerW=W-2,innerH=H-2,left=1,right=W-1,top=1+.6*innerH;

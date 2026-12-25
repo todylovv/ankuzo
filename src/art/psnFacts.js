@@ -31,7 +31,7 @@ export function buildPsnSnapshot(input){
   }
   const games=[...grouped.values()].map(game=>({...game,versions:game.versions.sort((a,b)=>b.platform.localeCompare(a.platform))}));
   const trophies=Object.fromEntries(['total','level','platinum','gold','silver','bronze'].map(k=>[k,numberOrNull(raw.trophies?.[k])]));
-  const date=raw.lastSuccessfulAt??raw.updatedAt;
+  const date = raw.updatedAt;
   const updatedAt=typeof date==='string'&&Number.isFinite(Date.parse(date))?date:null;
   const hasData=games.length>0||trophies.total!==null;
   const fresh=raw.status==='available'&&updatedAt&&Date.now()-Date.parse(updatedAt)<7*86400000;

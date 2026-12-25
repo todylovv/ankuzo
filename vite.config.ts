@@ -35,27 +35,13 @@ function precompressDist() {
 }
 
 function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
-  // Masters, old revisions, legacy pages/prototypes and server-side leftovers
-  // stay in Git, but must not ship inside the image or Pages artifact.
+  // Prototype-only and source-only art stays in Git, but must not ship inside
+  // the production image or Pages artifact.
   const unused = [
-    "images",
-    "models",
-    "fonts",
-    "server-backup",
-    "art/prata-regular.ttf",
     "art/card-back.png",
-    "art/character.png",
-    "art/ankuzo-head-master.png",
-    "art/card-back-display-v1.webp",
-    "art/character-display-v1.webp",
-    "art/intro-portrait.json",
-    "art/onest-latin-ext.woff2",
-    "art/delta.jpg",
-    "art/arena.jpg",
-    "art/outlast.jpg",
     "art/cs2.jpg",
-    "art/icarus.jpg",
-    "favicon-head-256.png",
+    "art/ankuzo-head-master.png",
+    "art/onest-latin-ext.woff2",
   ];
   const prototypeAssets = new Set(["art/card-back.png", "art/cs2.jpg"]);
   return {
@@ -73,6 +59,37 @@ function pruneUnusedPublicAssets(keepPrototypeAssets = false): Plugin {
 
 export default defineConfig(({ mode }) => {
   const buildPrototypes = mode === "prototypes";
+  const panelMode = process.env.ANKUZO_PANEL;
+  if (panelMode === "music" || panelMode === "obs") {
+    const music = panelMode === "music";
+    return {
+      base: "./",
+      publicDir: false,
+      define: { "process.env.NODE_ENV": JSON.stringify("production") },
+      plugins: [react(), tailwindcss()],
+      resolve: {
+        alias: {
+          "@": path.join(rootDir, "src"),
+        },
+      },
+      build: {
+        outDir: music ? "stream-tools/music/public/panel" : "stream-tools/obs/app/panel",
+        emptyOutDir: true,
+        cssCodeSplit: false,
+        assetsInlineLimit: 0,
+        lib: {
+          entry: path.join(rootDir, music ? "src/music-panel/main.tsx" : "src/studio-panel/main.tsx"),
+          formats: ["es"],
+          fileName: () => "panel.js",
+        },
+        rolldownOptions: {
+          output: {
+            assetFileNames: (assetInfo) => (assetInfo.names?.some((name) => name.endsWith(".css")) ? "panel.css" : "assets/[name]-[hash][extname]"),
+          },
+        },
+      },
+    };
+  }
   const input: Record<string, string> = {
     main: path.join(rootDir, "index.html"),
   };

@@ -22,9 +22,9 @@
 .art-root .game-copy strong{font-size:14px;line-height:1.35;-webkit-line-clamp:2}
 .art-root .card-foot{display:none}
 .art-root .game-copy small{font-size:12px;margin-top:7px;color:#e0d1d9}
-.art-root .platforms span,.art-root .discord-service,.art-root .discord-joined,.art-root .discord-badges,.art-root .quality-popover small,.art-root .quality-popover p{font-size:var(--type-caption);line-height:1.5}
+.art-root .platforms span,.art-root .discord-joined,.art-root .discord-badges,.art-root .quality-popover small,.art-root .quality-popover p{font-size:var(--type-caption);line-height:1.5}
 .art-root .discord-bio,.art-root .discord-custom-status{font-size:14px;line-height:1.6}
-.art-root .archive-controls input,.art-root .archive-controls select,.art-root .ps-search input{font-size:16px}
+.art-root .ps-search input{font-size:16px}
 .art-root .panel-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .art-root .panel-heading h2{min-width:0;overflow-wrap:anywhere}
 .art-root .close-panel{width:44px;min-width:44px;height:44px;min-height:44px;flex-shrink:0}

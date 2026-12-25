@@ -15,11 +15,10 @@ const required = [
 ];
 const forbidden = [
   'prototypes',
-  'server-backup',
-  'images',
-  'models',
-  'fonts',
-  'art/prata-regular.ttf',
+  'art/card-back.png',
+  'art/cs2.jpg',
+  'art/ankuzo-head-master.png',
+  'art/onest-latin-ext.woff2',
 ];
 
 function walk(dir) {

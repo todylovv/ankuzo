@@ -16,9 +16,8 @@ stream-tools
 .env
 .env.*
 
-# Server-side leftovers and legacy public trees are never part of the image.
-public/server-backup
-public/art/prata-regular.ttf
-public/images
-public/models
-public/fonts
+# Prototype/source-only art is never part of the site image.
+public/art/card-back.png
+public/art/cs2.jpg
+public/art/ankuzo-head-master.png
+public/art/onest-latin-ext.woff2

@@ -39,7 +39,7 @@ export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https
   res.writeHead(status,headers);if(req.method==='HEAD')return res.end();const stream=createReadStream(file,{start,end});stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);
  }
  const server=http.createServer(async(req,res)=>{
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
   try{
    let pathname;try{pathname=new URL(req.url,'http://localhost').pathname;}catch{return json(res,400,{error:'Некорректный адрес'});}
    // Caddy forwards the music path intact, preserving the shared /obs/ Basic realm.
@@ -74,8 +74,9 @@ export function createApp({directory=join(ROOT,'data'),adminKey='',origin='https
    if(mediaMatch&&!mutation){const item=queue.item(mediaMatch[1]);if(!item.filename||!['playing','ready','played'].includes(item.status))return json(res,404,{error:'Файл не готов'});const file=join(mediaDirectory,item.filename);if(dirname(file)!==mediaDirectory||!existsSync(file))return json(res,404,{error:'Файл недоступен'});return serve(req,res,file);}
    if(mutation)return json(res,404,{error:'Адрес не найден'});
    const name=pathname==='/'?(viewer?'overlay.html':'index.html'):pathname.slice(1);
-   const allowed=new Set(['index.html','local-audio.js','motion.js','control.js','control.css','shared.css','glass.css','overlay.html','overlay.js','overlay.css','assets/onest-cyrillic.woff2','assets/onest-latin.woff2','assets/bodoni-0.woff2']);
-   if(!allowed.has(name))return json(res,404,{error:'Адрес не найден'});const file=join(ROOT,'public',name);if(!existsSync(file))return json(res,404,{error:'Файл не найден'});serve(req,res,file);
+   const allowed=new Set(['index.html','motion.js','shared.css','overlay.html','overlay.js','overlay.css','assets/onest-cyrillic.woff2','assets/onest-latin.woff2','assets/bodoni-0.woff2']);
+   const panelAsset=/^panel\/(?:assets\/)?[A-Za-z0-9._-]+$/.test(name)&&!name.includes('..');
+   if(!allowed.has(name)&&!panelAsset)return json(res,404,{error:'Адрес не найден'});const file=join(ROOT,'public',name);if(!existsSync(file))return json(res,404,{error:'Файл не найден'});serve(req,res,file);
   }catch(error){if(!res.headersSent)json(res,400,{error:error.message||'Не удалось выполнить действие'});else res.destroy();}
  });
  let maintenance;if(startWorkers){twitch.start();yandex.start();vk.start();background.start();work();maintenance=setInterval(()=>{work();media.prune(queue);},60000);maintenance.unref();}

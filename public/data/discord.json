@@ -1,8 +1,5 @@
 {
   "updatedAt": "2026-12-22T13:45:16.980Z",
-  "lastSuccessfulAt": "2026-12-22T13:45:16.980Z",
-  "lastAttemptAt": "2026-12-22T13:45:16.980Z",
-  "source": "api",
   "status": "available",
   "username": "ankuz0",
   "displayName": "Interpretation of Youngness",
@@ -12,7 +9,6 @@
   "avatarUrl": "https://cdn.discordapp.com/avatars/514852654552186880/bb8378990f84fc297b76327ca079be8a.webp?size=256",
   "bannerUrl": "https://cdn.discordapp.com/banners/514852654552186880/a_425339cf552e3bfa72521e18d3d36910.gif?size=1024",
   "decorationUrl": "https://cdn.discordapp.com/avatar-decoration-presets/a_6f272deccc1cdebfb82a032a80af5564.png?size=512&passthrough=true",
-  "accentColor": "",
   "nameplate": {
     "imageUrl": "https://cdn.discordapp.com/assets/collectibles/nameplates/nameplate_bonanza/twilight_dusk/static.png",
     "videoUrl": "https://cdn.discordapp.com/assets/collectibles/nameplates/nameplate_bonanza/twilight_dusk/asset.webm"

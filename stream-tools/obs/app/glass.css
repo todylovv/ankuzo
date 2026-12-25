@@ -221,12 +221,9 @@ body.studio-installed::after{
 .studio-breadcrumb{display:flex;gap:10px;font-size:12px;color:var(--g-faint)}
 .studio-breadcrumb>span:first-child{color:var(--g-muted)}
 .studio-top-right{display:flex;align-items:center;gap:10px;margin-left:auto;width:auto}
-.studio-installed .studio-status{
-  display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px;border:1px solid var(--g-line);border-radius:999px;
-  background:rgba(20,9,15,.55);font-size:11.5px;font-weight:500;color:#ead6de;white-space:nowrap;
-}
-.studio-status::before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:#69e3a7;box-shadow:0 0 10px rgba(105,227,167,.6)}
-.studio-status.is-error::before{background:#ff7fa4;box-shadow:0 0 10px rgba(255,127,164,.6)}
+
+
+
 .studio-installed .studio-health{
   display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:4px 12px;
   border:1px solid var(--g-line);border-radius:999px;background:rgba(20,9,15,.48);
@@ -252,9 +249,9 @@ body.studio-installed::after{
 }
 
 .studio-main{width:100%;max-width:1600px;margin:0 auto;padding:22px 26px 56px;display:flex;flex-direction:column;gap:0}
-.studio-heading{order:0;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:0;margin:0 0 16px}
-.studio-installed .studio-heading h1{margin:0 0 4px;font:600 28px/1.2 Onest,Arial,sans-serif;letter-spacing:-.03em;color:var(--g-text)}
-.studio-heading>div>p:last-child,.studio-heading>div>p{margin:0;font-size:13px;line-height:1.5;color:var(--g-muted)}
+
+
+
 .studio-view{order:2;min-width:0}
 
 /* ── Scenes and timer ─────────────────────────────────────────────────── */
@@ -516,7 +513,7 @@ body.studio-installed::after{
 .follow-panel .field-pair{display:grid;grid-template-columns:110px 1fr;gap:12px}
 .follow-panel .field-pair>div{min-width:0}
 .follow-panel .motion-field{padding-top:0;display:flex;align-items:flex-end}
-.follow-panel .move-field{padding-top:22px}
+
 .follow-panel input:not([type=checkbox]):not([type=range]),.follow-panel select,.follow-panel textarea{min-height:42px;padding:9px 13px;font-size:13px}
 .follow-panel .field-hint,.follow-panel .hint{font-size:11.5px;line-height:1.55;color:var(--g-muted);margin:5px 0 0}
 .follow-panel .sound-settings{margin-top:14px;padding-top:12px;border-top:1px solid var(--g-line-soft)}
@@ -682,10 +679,10 @@ body.workspace-embedded .follow-preview{padding:14px;border-radius:22px;backgrou
   .studio-top{position:relative;top:auto;height:auto;min-height:40px;margin:8px 12px 0;padding:7px 12px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.045) 46%,rgba(44,18,34,.4));border:1px solid var(--g-line);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-highlight)}
   .studio-breadcrumb{display:none}
   .studio-top-right{margin-left:auto;width:auto}
-  .studio-installed .studio-status{font-size:11px;padding:5px 11px}
+
   .studio-main{padding:12px 12px 36px}
-  .studio-installed .studio-heading h1{font-size:25px}
-  .studio-heading>div>p:last-child,.studio-heading>div>p{font-size:12.5px}
+
+
   .studio-scene-grid{gap:12px}
   .studio-scene-grid .preview-section,.studio-scene-grid .controls{padding:12px;border-radius:22px}
   .studio-installed .studio-scene-tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
@@ -731,7 +728,7 @@ body.workspace-embedded .follow-preview{padding:14px;border-radius:22px;backgrou
   .layout-toolbar{align-items:flex-start;flex-direction:column}
   .layout-toolbar>label:first-child{width:100%}
   .layout-toolbar select{flex:1}
-  .studio-footer{display:none}
+
 }
 @media(max-width:380px){
   .studio-installed .studio-nav button{font-size:10px;min-height:54px}
@@ -744,9 +741,9 @@ body.workspace-embedded .follow-preview{padding:14px;border-radius:22px;backgrou
 }
 @media(max-width:980px){
   .studio-top{min-height:32px;margin:6px 12px 0;padding:4px 10px}
-  .studio-installed .studio-status{font-size:10.5px;padding:4px 10px}
+
   .studio-main{padding:10px 12px 36px}
-  .studio-heading{margin-bottom:12px}
+
   .studio-installed .studio-nav{gap:5px;margin:0}
   .studio-installed .studio-music-links button{width:auto;min-height:34px;padding:6px 12px!important}
   .studio-speech-view .speech-rules .field-pair label{min-height:0!important}

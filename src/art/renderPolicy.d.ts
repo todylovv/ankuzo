@@ -6,5 +6,3 @@ export function renderBudget(width:number,height:number,dpr?:number,scale?:numbe
 export function nextRenderScale(current:number,samples:number[],targetFps?:number):number;
 
 export function smokeBudget(width:number,height:number,scale?:number,light?:boolean):{width:number;height:number};
-
-export function decorativeCardAppearance(phase:number,weight?:number):{brightness:number;opacity:number};

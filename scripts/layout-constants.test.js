@@ -9,5 +9,4 @@ test('silk geometry constants stay aligned with card CSS', () => {
   assert.equal(CARD_ASPECT, 3 / 2);
   assert.match(artCss, /\.traveller\{[^}]*aspect-ratio:2\/3/);
   assert.match(artCss, /\.game-card\{aspect-ratio:2\/3/);
-  assert.match(artCss, /\.tie-anchor\{[^}]*top:60%/);
 });

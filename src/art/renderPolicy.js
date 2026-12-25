@@ -29,9 +29,3 @@ export function smokeBudget(width,height,_scale=1,light=false){
  const ratio=Math.min(1,Math.sqrt((light?600000:2200000)/(width*height)));
  return {width:Math.max(1,Math.floor(width*ratio)),height:Math.max(1,Math.floor(height*ratio))};
 }
-
-/** Decorative cards become less prominent by transparency, retaining their printed detail. */
-export function decorativeCardAppearance(phase,weight=1){
- const t=Math.max(0,Math.min(1,(phase-.45)/1.15)),fade=t*t*(3-2*t);
- return {brightness:.95,opacity:Math.max(0,Math.min(1,weight))*(1-.5*fade)};
-}

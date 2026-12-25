@@ -98,7 +98,6 @@ export function mountSilk(root) {
   document.addEventListener('ankuzo:intro-complete',resumeEnergy,{signal:energyLife.signal});
   resumeEnergy();
   root.classList.add('has-silk');
-  root.querySelectorAll('.eyelet').forEach(el=>el.remove());
   const cards=[...root.querySelectorAll('.game-card')];
   const flipper=root.querySelector('.flipper');
   function bindCard(el,back=false){
@@ -219,5 +218,5 @@ export function mountSilk(root) {
     rope(morph(fromLeft,freeLeft),reveal,mobile,0,ctx,20);
     rope(morph(fromRight,freeRight),reveal,mobile,0,ctx,21);
   };
-  return { draw, dispose() { energyDisposed=true;cancelSceneFrame(energyRaf);energyLife.abort();energyCanvas.remove();energyLead.remove();glowCache.width=1;leadGlowCache.width=1;energyPaths=[];leadCanvas.remove(); root.querySelectorAll('.card-band,.tie-anchor').forEach(el=>el.remove()); root.classList.remove('has-silk'); } };
+  return { draw, dispose() { energyDisposed=true;cancelSceneFrame(energyRaf);energyLife.abort();energyCanvas.remove();energyLead.remove();glowCache.width=1;leadGlowCache.width=1;energyPaths=[];leadCanvas.remove(); root.classList.remove('has-silk'); } };
 }

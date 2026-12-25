@@ -2,13 +2,13 @@ import { buildPsnSnapshot, type PsnProfile } from '../art/psnFacts.js';
 import { toDiscordProfile, type DiscordProfile } from './discordProfile';
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { recentSteamGames, seasonPeaks, isCurrentSnapshot } from "./snapshotFacts";
-import { artFromMap, steamCdn, type GameArt } from "./gameArt";
+import { steamHeader, type GameArt } from "./gameArt";
 import { loadJsonCached } from "./liveSnapshots";
 import {
   type ArchiveStats,
   type Game,
 } from "./games";
-import { headerSocials as fallbackSocials, profileCards as fallbackCards, type ProfileCardData, type SocialLink } from "./links";
+import { steamFallback, type SteamCard } from "./links";
 
 /* oxlint-disable react/only-export-components -- Hook and provider intentionally share a private context. */
 
@@ -22,18 +22,14 @@ type SteamGame = {
 type SteamProfile = {
   nickname?: string;
   profileUrl?: string;
-  avatarUrl?: string;
   steamId?: string;
-  online?: boolean;
-  currentGame?: string;
-  currentGameId?: string | number;
   games?: SteamGame[];
 };
 
 type SteamSnapshot = {
   updatedAt?: string;
   status?: string;
-  stats?: { totalHours?: number; totalGames?: number };
+  stats?: { totalHours?: number };
   profiles?: SteamProfile[];
   top?: SteamGame[];
   art?: Record<string, GameArt>;
@@ -42,10 +38,6 @@ type SteamSnapshot = {
 type FaceitSeason = {
   id?: number;
   label?: string;
-  current?: boolean;
-  matches?: number;
-  wins?: number;
-  winRate?: number;
   maxElo?: number;
 };
 
@@ -91,7 +83,7 @@ type PsnSnapshot = {
   trophies?: { total?: number };
 };
 
-export type FaceitLive = {
+type FaceitLive = {
   avatarUrl: string;
   nickname: string;
   profileUrl: string;
@@ -106,17 +98,11 @@ export type FaceitLive = {
   seasonPeaks: { label: string; elo: number }[];
 };
 
-export type PlayerStats = {
+type PlayerStats = {
   psnId: string;
-  nickname: string;
-  avatarUrl: string;
-  profileUrl: string;
   libraryGames: number;
   totalHours: number;
-  activeGames: number;
   achievements: number;
-  pcHours: number;
-  psHours: number;
   psGames: number;
   faceit: FaceitLive;
 };
@@ -127,32 +113,15 @@ type YandexMusicSnapshot = {
   playing?: boolean;
   title?: string;
   artist?: string;
-  cover?: string;
-  progressMs?: number;
-  durationMs?: number;
-  trackUrl?: string;
 };
 
-export type NowPlaying = {
+type NowPlaying = {
   playing: boolean;
   title: string;
   artist: string;
-  cover: string;
-  elapsed: string;
-  duration: string;
-  progress: number;
-  trackUrl?: string;
 };
 
-export type ActivityItem = {
-  id: string;
-  tone: "win" | "rank" | "trophy" | "complete";
-  title: string;
-  when: string;
-  extra?: string;
-};
-
-export type DataSourceStatus = {
+type DataSourceStatus = {
   hasData?: boolean;
   id: "steam" | "faceit" | "psn" | "discord" | "yandex";
   label: string;
@@ -160,19 +129,16 @@ export type DataSourceStatus = {
   state: "fresh" | "stale" | "unavailable" | "unknown";
 };
 
-export type LiveData = {
+type LiveData = {
   psnProfile: PsnProfile;
   discordProfile: DiscordProfile;
   loading: boolean;
-  games: Game[];
   mostPlayed: Game[];
   recentlyPlayed: Game[];
   archiveGames: Game[];
   archiveStats: ArchiveStats;
-  profileCards: ProfileCardData[];
-  headerSocials: SocialLink[];
+  steam: SteamCard;
   playerStats: PlayerStats;
-  activity: ActivityItem[];
   nowPlaying: NowPlaying;
   sources: DataSourceStatus[];
 };
@@ -188,34 +154,25 @@ const fallbackFaceit: FaceitLive = {
 
 const fallbackPlayerStats: PlayerStats = {
   psnId: "ankkui",
-  nickname: "nuBac", avatarUrl: "", profileUrl: fallbackFaceit.profileUrl,
-  libraryGames: 0, totalHours: 0, activeGames: 0, achievements: 0,
-  pcHours: 0, psHours: 0, psGames: 0, faceit: fallbackFaceit,
+  libraryGames: 0, totalHours: 0, achievements: 0, psGames: 0, faceit: fallbackFaceit,
 };
 
 const fallbackNowPlaying: NowPlaying = {
   playing: false,
   title: "Ничего не играет",
   artist: "Яндекс Музыка",
-  cover: "",
-  elapsed: "0:00",
-  duration: "0:00",
-  progress: 0,
 };
 
 const fallbackLive: LiveData = {
   psnProfile: buildPsnSnapshot(null),
   discordProfile: toDiscordProfile(null),
   loading: true,
-  games: [],
   mostPlayed: [],
   recentlyPlayed: [],
   archiveGames: [],
-  archiveStats: { totalGames: 0, totalHours: 0, pcCount: 0, ps5Count: 0 },
-  profileCards: fallbackCards,
-  headerSocials: fallbackSocials,
+  archiveStats: { pcCount: 0 },
+  steam: steamFallback,
   playerStats: fallbackPlayerStats,
-  activity: [],
   nowPlaying: fallbackNowPlaying,
   sources: [
     { id: "steam", label: "Steam", state: "unknown" },
@@ -235,29 +192,13 @@ function sourceState(status?: string, updatedAt?: string): DataSourceStatus["sta
   return Date.now() - updated > staleAfter ? "stale" : "fresh";
 }
 
-function formatClock(ms: number) {
-  const total = Math.max(0, Math.round(ms / 1000));
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
 function toNowPlaying(yandex: YandexMusicSnapshot | null): NowPlaying {
   const title = yandex?.title?.trim() ?? "";
   if (!title) return fallbackNowPlaying;
-
-  const durationMs = Math.max(0, yandex?.durationMs ?? 0);
-  const progressMs = Math.max(0, Math.min(durationMs || yandex?.progressMs || 0, yandex?.progressMs ?? 0));
-
   return {
     playing: Boolean(yandex?.playing) && isCurrentSnapshot(yandex?.updatedAt),
     title,
     artist: yandex?.artist?.trim() || "Яндекс Музыка",
-    cover: yandex?.cover ?? "",
-    elapsed: formatClock(progressMs),
-    duration: durationMs > 0 ? formatClock(durationMs) : "0:00",
-    progress: durationMs > 0 ? progressMs / durationMs : 0,
-    trackUrl: yandex?.trackUrl,
   };
 }
 
@@ -267,130 +208,6 @@ function normalizeTitle(title: string) {
     .replace(/[™®©:]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function daysAgoLabel(days: number): string {
-  if (days <= 0) return "СЕГОДНЯ";
-  const n = Math.round(days);
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  let word = "ДНЕЙ";
-  if (mod10 === 1 && mod100 !== 11) word = "ДЕНЬ";
-  else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) word = "ДНЯ";
-  return `${n} ${word} НАЗАД`;
-}
-
-function prettyWhen(label: string) {
-  const text = label.toLowerCase();
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function hoursAgoLabel(hours: number): string {
-  if (hours < 1) return "Меньше часа назад";
-  const n = Math.round(hours);
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  let word = "часов";
-  if (mod10 === 1 && mod100 !== 11) word = "час";
-  else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) word = "часа";
-  return `${n} ${word} назад`;
-}
-
-function snapshotDate(iso?: string) {
-  const date = new Date(iso ?? "");
-  return Number.isNaN(date.getTime()) ? "дата неизвестна" : date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
-}
-
-function relativeWhen(iso?: string) {
-  if (!iso) return "";
-  const delta = Date.now() - Date.parse(iso);
-  if (!Number.isFinite(delta) || delta < 0) return "";
-  const hours = delta / 3_600_000;
-  if (hours < 24) return hoursAgoLabel(hours);
-  return prettyWhen(daysAgoLabel(delta / 86_400_000));
-}
-
-function formatHoursShort(value: number) {
-  const rounded = Math.round(value);
-  return `${rounded.toLocaleString("ru-RU")} ч`;
-}
-
-function buildActivity(
-  steam: SteamSnapshot | null,
-  faceit: FaceitSnapshot | null,
-  psn: PsnSnapshot | null,
-  steamGames: SteamGame[],
-  playing: string,
-): ActivityItem[] {
-  const items: ActivityItem[] = [];
-  const faceitWhen = relativeWhen(faceit?.updatedAt);
-  const steamWhen = `За 2 недели · снимок ${snapshotDate(steam?.updatedAt)}`;
-
-  const season = faceit?.seasons?.find((entry) => entry.current) ?? faceit?.seasons?.at(-1);
-  if (season && (season.matches ?? 0) > 0) {
-    items.push({
-      id: "faceit-season",
-      tone: "win",
-      title: `FACEIT · ${season.label || faceit?.gameLabel || "CS2"}`,
-      when: faceitWhen || "Недавно",
-      extra: `${season.wins ?? 0}/${season.matches} побед`,
-    });
-  }
-
-  if (faceit?.elo || faceit?.level) {
-    items.push({
-      id: "faceit-elo",
-      tone: "rank",
-      title: `Уровень ${faceit.level ?? "—"} в ${faceit.gameLabel || "CS2"}`,
-      when: faceitWhen,
-      extra: faceit.elo ? `${Math.round(faceit.elo).toLocaleString("ru-RU")} ELO` : undefined,
-    });
-  }
-
-  if (playing) {
-    items.push({
-      id: "playing",
-      tone: "complete",
-      title: `Играет в ${playing}`,
-      when: "Сейчас",
-    });
-  }
-
-  const recentSteam = [...steamGames]
-    .filter((game) => game.name && (game.hours2w ?? 0) > 0)
-    .sort((a, b) => (b.hours2w ?? 0) - (a.hours2w ?? 0));
-
-  for (const game of recentSteam) {
-    if (playing && game.name === playing) continue;
-    items.push({
-      id: `steam-${game.appId ?? game.name}`,
-      tone: "complete",
-      title: `Играл в ${game.name}`,
-      when: steamWhen,
-      extra: formatHoursShort(game.hours2w ?? 0),
-    });
-  }
-
-  const trophies = uniquePsn(psn?.library ?? [])
-    .filter((item) => (item.trophyProgress ?? 0) > 0)
-    .sort((a, b) => (b.trophyProgress ?? 0) - (a.trophyProgress ?? 0));
-
-  if (trophies[0]?.title) {
-    items.push({
-      id: `psn-${normalizeTitle(trophies[0].title)}`,
-      tone: "trophy",
-      title: `Трофеи: ${trophies[0].title}`,
-      when: trophies[0].platform ?? "PS5",
-      extra: `${trophies[0].trophyProgress}%`,
-    });
-  }
-
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  }).slice(0, 4);
 }
 
 const LOCAL_GAME_ART: Readonly<Record<string, string>> = {
@@ -408,27 +225,15 @@ function cardImage(game: SteamGame, art?: Record<string, GameArt>) {
   const local = game.appId ? LOCAL_GAME_ART[String(game.appId)] : undefined;
   if (local) return `${import.meta.env.BASE_URL}${local}`;
   if (game.appId) {
-    const stored = artFromMap(game.appId, art);
-    return stored.header || steamCdn(game.appId).header;
+    const stored = art?.[String(game.appId)];
+    return stored?.header || steamHeader(game.appId);
   }
   return "";
 }
 
-function toCard(
-  game: SteamGame,
-  playingName: string,
-  favoriteName: string,
-  art?: Record<string, GameArt>,
-): Game {
+function toCard(game: SteamGame, art?: Record<string, GameArt>): Game {
   const title = game.name ?? "Unknown";
   const id = String(game.appId ?? title);
-  const badge =
-    playingName && title === playingName
-      ? { label: "ИГРАЮ", tone: "playing" as const }
-      : favoriteName && title === favoriteName
-        ? { label: "ЛЮБИМАЯ", tone: "favorite" as const }
-        : undefined;
-
   return {
     id,
     title,
@@ -436,7 +241,6 @@ function toCard(
     hours2w: game.hours2w,
     image: cardImage(game, art),
     platform: "PC",
-    badge,
   };
 }
 
@@ -520,18 +324,13 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
       loading: boolean,
     ) => {
         const profiles = steam?.profiles ?? [];
-        const top = (steam?.top ?? []).filter((game) => game.name);
         const art = steam?.art;
-        const playing = isCurrentSnapshot(steam?.updatedAt)
-          ? profiles.find((profile) => profile.currentGame)?.currentGame ?? "" : "";
         const recents = recentSteamGames(profiles.flatMap((profile) => profile.games ?? []));
-        const favoriteName = top[0]?.name ?? "";
-        const games = recents.map((game) => toCard(game, playing, favoriteName, art));
 
         const steamGames = steam ? collectSteamGames(steam) : [];
         const pcGames = steamGames
           .sort((a, b) => (b.hours ?? 0) - (a.hours ?? 0))
-          .map((game) => toCard(game, playing, favoriteName, art));
+          .map((game) => toCard(game, art));
 
         const ps5Games = uniquePsn(psn?.library ?? [])
           .map((item) => ({
@@ -544,64 +343,22 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
 
         const archiveGames = [...pcGames, ...ps5Games];
         const mostPlayed = pcGames.filter((game) => game.hours > 0).slice(0, 5);
-        const recentlyPlayed = recents.map((game) => ({
-          ...toCard(game, playing, favoriteName, art),
-          lastPlayedLabel: `За 2 недели · ${snapshotDate(steam?.updatedAt)}`,
-        }));
+        const recentlyPlayed = recents.map((game) => toCard(game, art));
 
         const totalHours = Math.round(
           steam?.stats?.totalHours ?? pcGames.reduce((sum, game) => sum + game.hours, 0),
         );
-        const archiveStats: ArchiveStats = {
-          totalGames: archiveGames.length,
-          totalHours,
-          pcCount: pcGames.length,
-          ps5Count: ps5Games.length,
-        };
-        const activeGames = steamGames.filter((game) => (game.hours2w ?? 0) > 0).length;
+        const archiveStats: ArchiveStats = { pcCount: pcGames.length };
 
         const steamProfile = profiles[0];
         const steamUrl =
           steamProfile?.profileUrl ||
-          (steamProfile?.steamId ? `https://steamcommunity.com/profiles/${steamProfile.steamId}/` : "#steam");
+          (steamProfile?.steamId ? `https://steamcommunity.com/profiles/${steamProfile.steamId}/` : steamFallback.href);
+        const steamCard: SteamCard = {
+          subtitle: steamProfile?.nickname || steamFallback.subtitle,
+          href: steamUrl,
+        };
         const faceitUrl = faceit?.profileUrl || "#faceit";
-        const faceitLevel = faceit?.level ? `${faceit.level} уровень` : fallbackCards[1].subtitle;
-
-        const profileCards: ProfileCardData[] = [
-          {
-            id: "steam",
-            title: "Steam",
-            subtitle: steamProfile?.nickname || fallbackCards[0].subtitle,
-            icon: "steam",
-            href: steamUrl,
-          },
-          {
-            id: "faceit",
-            title: "FACEIT",
-            subtitle: faceitLevel,
-            icon: "faceit",
-            href: faceitUrl,
-          },
-          {
-            id: "discord",
-            title: "Discord",
-            subtitle: discord?.username || discord?.displayName || fallbackCards[2].subtitle,
-            icon: "discord",
-            href: "#discord",
-          },
-          {
-            id: "teamspeak",
-            title: "TeamSpeak",
-            subtitle: "Ankuzo",
-            icon: "teamspeak",
-            href: "https://tmspk.gg/3Vi7A7Y9",
-          },
-        ];
-
-        const headerSocials: SocialLink[] = [
-          { id: "discord", href: "#discord", label: "Discord" },
-          { id: "steam", href: steamUrl, label: "Steam" },
-        ];
 
         const faceitLive: FaceitLive = {
           avatarUrl: faceit?.avatarUrl || "",
@@ -619,35 +376,24 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
         };
 
         const playerStats: PlayerStats = {
-          psnId: psn?.psnId || "ankkui",
-          nickname: faceitLive.nickname || steamProfile?.nickname || fallbackPlayerStats.nickname,
-          avatarUrl: faceit?.avatarUrl || steamProfile?.avatarUrl || "",
-          profileUrl: faceitLive.profileUrl,
-          libraryGames: archiveStats.totalGames,
+          psnId: psn?.psnId || fallbackPlayerStats.psnId,
+          libraryGames: archiveGames.length,
           totalHours,
-          activeGames: steam ? activeGames : fallbackPlayerStats.activeGames,
           achievements: psn?.trophies?.total ?? fallbackPlayerStats.achievements,
-          pcHours: totalHours,
-          psHours: 0,
           psGames: psn ? ps5Games.length : fallbackPlayerStats.psGames,
           faceit: faceitLive,
         };
-
-        const activity = buildActivity(steam, faceit, psn, steamGames, playing);
 
         setLive({
           psnProfile: buildPsnSnapshot(psn),
           discordProfile: toDiscordProfile(discord),
           loading,
-          games,
           mostPlayed,
           recentlyPlayed,
           archiveGames,
           archiveStats,
-          profileCards,
-          headerSocials,
+          steam: steamCard,
           playerStats,
-          activity,
           nowPlaying: toNowPlaying(yandex),
           sources: [
             { id: "steam", label: "Steam", updatedAt: steam?.updatedAt, hasData: Boolean(steam), state: sourceState(steam ? steam.status : loading ? undefined : "unavailable", steam?.updatedAt) },

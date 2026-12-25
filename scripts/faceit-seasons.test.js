@@ -49,15 +49,7 @@ test("keeps only elo matchmaking matches and drops empty seasons", () => {
     seasons.map((season) => season.id),
     [9],
   );
-  assert.equal(seasons[0].current, true);
-  assert.equal(seasons[0].label, "сезон 9");
-  assert.equal(seasons[0].matches, 2);
-  assert.equal(seasons[0].wins, 1);
-  assert.equal(seasons[0].winRate, 50);
-  assert.equal(seasons[0].kd, 1.2);
-  assert.equal(seasons[0].adr, 90);
-  assert.equal(seasons[0].hs, 45);
-  assert.equal(seasons[0].maxElo, 0);
+  assert.deepEqual(seasons[0], { id: 9, label: "сезон 9", maxElo: 0 });
 });
 
 test("maps CS2 elo to skill levels 1 through 10", () => {
@@ -172,7 +164,6 @@ test("does not raise a past season maxElo when currentElo is higher", () => {
   );
 
   assert.equal(seasons[0].id, 7);
-  assert.equal(seasons[0].current, false);
   assert.equal(seasons[0].maxElo, 1800);
 });
 

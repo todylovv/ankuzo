@@ -1,0 +1,1227 @@
+/* Real music control panel built on the Liquid Glass kit. */
+
+[hidden] {
+  display: none !important;
+}
+
+.mp-root {
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.mp-hero {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 52px) clamp(18px, 4vw, 48px) 30px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.mp-hero-copy {
+  min-width: 0;
+  max-width: 720px;
+}
+
+.mp-title {
+  margin: 10px 0 14px;
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(44px, 6vw, 82px);
+  line-height: 0.94;
+  letter-spacing: -0.048em;
+  color: #fcf6f3;
+}
+
+.mp-title em {
+  font-style: normal;
+  color: #ff7099;
+}
+
+.mp-connection-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px 14px 18px;
+  border-radius: 22px !important;
+  min-height: 58px;
+}
+
+.mp-connection-card .lgm-status {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mp-device {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto 18px;
+  padding: 14px 18px;
+  width: calc(100% - 2 * clamp(18px, 4vw, 48px));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: rgba(24, 10, 20, 0.72);
+}
+
+.mp-device p {
+  margin: 0 0 10px;
+  color: #f1dce4;
+  font-size: 13px;
+}
+
+.mp-device div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mp-device strong {
+  font: 600 26px/1 "Bodoni Moda", Georgia, serif;
+  letter-spacing: 0.08em;
+}
+
+.lgm-button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #d6215a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mp-main {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 48px) 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.82fr);
+  grid-template-areas:
+    "feedback feedback"
+    "player queue"
+    "obs queue"
+    "background queue"
+    "settings settings"
+    "history history"
+    "points points";
+  gap: 22px 26px;
+  align-items: start;
+}
+
+.mp-main > #feedback {
+  grid-area: feedback;
+  margin: 0;
+  min-height: 0;
+}
+
+.mp-main > .lgm-player {
+  grid-area: player;
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.mp-main > .queue-column {
+  grid-area: queue;
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+}
+
+.mp-main > .obs-setup {
+  grid-area: obs;
+  min-width: 0;
+}
+
+.mp-main > #background-panel {
+  grid-area: background;
+  min-width: 0;
+}
+
+.mp-main > #settings {
+  grid-area: settings;
+  min-width: 0;
+}
+
+.mp-main > #history-details {
+  grid-area: history;
+  min-width: 0;
+}
+
+.mp-main > #points-settings {
+  grid-area: points;
+  min-width: 0;
+}
+
+.mp-player-card,
+.mp-queue-card,
+.mp-obs-card,
+.mp-background-card,
+.mp-settings-card,
+.mp-history-card,
+.mp-points-card {
+  border-radius: 28px !important;
+  padding: clamp(18px, 2.1vw, 26px);
+}
+
+.mp-player-card {
+  padding: clamp(18px, 2.2vw, 28px);
+}
+
+.mp-player-aura {
+  position: absolute;
+  inset: -28px -30px -22px -28px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mp-player-surface {
+  position: relative;
+  z-index: 1;
+}
+
+.mp-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(58, 24, 40, 0.88), rgba(14, 7, 12, 0.94));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+
+.mp-preview.audio-only {
+  aspect-ratio: auto;
+  min-height: 104px;
+}
+
+.mp-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #09050a;
+}
+
+.mp-empty-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px;
+  color: #d7c3cb;
+}
+
+.mp-empty-preview strong {
+  font: 600 clamp(20px, 2.6vw, 30px) / 1.1 "Bodoni Moda", Georgia, serif;
+  color: #fff4f1;
+}
+
+.mp-empty-preview span:last-child {
+  font-size: 12.5px;
+  color: #b49aa5;
+}
+
+.mp-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ff8aac;
+  font-size: 24px;
+}
+
+.mp-compact {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.mp-compact-cover,
+.mp-compact-mark {
+  width: 78px;
+  height: 78px;
+  flex: none;
+  border-radius: 16px;
+}
+
+.mp-compact-cover {
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.mp-compact-mark {
+  display: grid;
+  place-items: center;
+  font: 600 32px/1 "Bodoni Moda", Georgia, serif;
+  color: #ffe9ef;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 128, 164, 0.45), rgba(70, 22, 44, 0.85));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.mp-compact-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mp-compact-copy strong {
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff7f5;
+  overflow-wrap: anywhere;
+}
+
+.mp-compact-copy span {
+  font-size: 12.5px;
+  color: #c7abb5;
+}
+
+.mp-now-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.mp-overline {
+  margin: 0 0 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f0b9c6;
+}
+
+.mp-now-playing {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mp-now-playing strong {
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff8f5;
+  overflow-wrap: anywhere;
+}
+
+.mp-now-playing span {
+  font-size: 12.5px;
+  color: #c7abb5;
+}
+
+.mp-state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f4dfe6;
+  white-space: nowrap;
+}
+
+.mp-state-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0a140;
+}
+
+.mp-state-badge.is-playing {
+  border-color: rgba(98, 227, 165, 0.34);
+  color: #ddffed;
+}
+
+.mp-state-badge.is-playing::before {
+  background: #62e3a5;
+  box-shadow: 0 0 10px rgba(98, 227, 165, 0.6);
+}
+
+.mp-seek {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.mp-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #e7d4db;
+  text-align: center;
+}
+
+.mp-seek-slider {
+  min-width: 0;
+  padding: 2px 0 6px;
+}
+
+.mp-seek-empty {
+  display: block;
+  height: 10px;
+  margin: 15px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.mp-transport-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.mp-transport {
+  flex: none;
+}
+
+.mp-transport-meta {
+  margin: 0;
+  flex: 1 1 160px;
+  font-size: 12px;
+  color: #c9b1ba;
+}
+
+.mp-player-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.mp-player-status {
+  margin: 0;
+}
+
+.mp-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.mp-level-card {
+  border-radius: 22px !important;
+  padding: 14px 16px 12px;
+}
+
+.mp-level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.mp-level-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1d6df;
+}
+
+.mp-level-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ffbe74;
+}
+
+.mp-level-card .lgm-hint {
+  margin: 0;
+}
+
+.mp-bg-quick-host {
+  display: contents;
+}
+
+.mp-bg-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: rgba(26, 11, 21, 0.55);
+}
+
+.mp-bg-quick > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mp-bg-quick .hint {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mp-bg-quick strong {
+  font-size: 14px;
+  color: #fff5f2;
+  overflow-wrap: anywhere;
+}
+
+.mp-bg-quick > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mp-queue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mp-panel-head,
+.mp-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.mp-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(214, 33, 90, 0.28);
+  color: #fff4f7;
+  font: 600 20px/1 "Bodoni Moda", Georgia, serif;
+}
+
+.mp-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.mp-add-form .lgm-field,
+.mp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lgm-field-label,
+.mp-field-caption {
+  display: block;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #d9c1ca;
+}
+
+.mp-switch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-queue-section {
+  margin-top: 4px;
+}
+
+.mp-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mp-section-heading h2 {
+  margin: 0;
+  font: 600 24px/1.1 "Bodoni Moda", Georgia, serif;
+  color: #fff5f2;
+}
+
+.mp-section-heading span {
+  font-size: 12px;
+  color: #c9b1ba;
+}
+
+.mp-empty-queue {
+  padding: 18px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  text-align: center;
+  color: #c7adb7;
+}
+
+.mp-empty-queue strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #f7e7ec;
+}
+
+.mp-empty-queue p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.mp-track-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  max-height: 380px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.mp-queue-item,
+.mp-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mp-queue-item[draggable="true"] {
+  cursor: grab;
+}
+
+.mp-queue-item.dragging {
+  opacity: 0.45;
+}
+
+.mp-queue-item.drop-before {
+  border-color: #ff8aac;
+  box-shadow: 0 -2px 0 #ff8aac;
+}
+
+.mp-queue-copy,
+.mp-result-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mp-queue-copy > div,
+.mp-result-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mp-queue-copy strong,
+.mp-result-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff7f5;
+  overflow-wrap: anywhere;
+}
+
+.mp-queue-copy .meta,
+.mp-result-copy .meta {
+  font-size: 11px;
+  color: #bfa5af;
+}
+
+.mp-queue-copy .reason {
+  font-size: 11px;
+  color: #ff9ab4;
+}
+
+.mp-queue-cover {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.mp-row-actions,
+.mp-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.mp-obs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-obs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mp-obs-field {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.mp-background-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mp-bg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 18px;
+}
+
+.mp-bg-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-wave-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mp-library-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-library-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mp-select-grow {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.mp-search-tabs {
+  align-self: flex-start;
+}
+
+.mp-search-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mp-search-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.mp-search-results {
+  max-height: 260px;
+}
+
+.mp-result-copy {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mp-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-accordion {
+  margin-top: 4px;
+}
+
+.mp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mp-form > .mp-field,
+.mp-form > .mp-field-pair {
+  align-self: stretch;
+}
+
+.mp-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mp-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-provider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mp-provider-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mp-provider-row strong {
+  font-size: 13px;
+  color: #fff7f5;
+}
+
+.mp-provider-row span {
+  font-size: 11.5px;
+  color: #c7adb7;
+}
+
+.mp-vk-device {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(15, 7, 12, 0.5);
+}
+
+.mp-vk-device img {
+  border-radius: 14px;
+  background: #fff;
+}
+
+.mp-vk-device > div {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-vk-device strong {
+  color: #fff7f5;
+  font-size: 13px;
+}
+
+.mp-obs-help {
+  margin: 2px 0 0;
+}
+
+.mp-points {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.mp-points-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-points-card form {
+  margin: 0;
+}
+
+.mp-reward-select {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mp-subheading {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f1d6df;
+}
+
+.mp-refund-form h2 {
+  margin: 0;
+}
+
+.mp-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-history-hint {
+  margin: 0;
+}
+
+.mp-history-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.mp-history-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #eadbe0;
+}
+
+.mp-history-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8aab5;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mp-history-table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mp-history-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.mp-history-table td strong {
+  display: block;
+  color: #fff7f5;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.mp-history-meta,
+.mp-history-reason {
+  display: block;
+  font-size: 11px;
+  color: #bfa5af;
+}
+
+.mp-history-reason {
+  color: #ff9ab4;
+}
+
+.mp-history-status {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.mp-history-status.is-error {
+  background: rgba(214, 33, 90, 0.25);
+  color: #ffb3c7;
+}
+
+.mp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.feedback {
+  margin: 6px 0 0;
+  min-height: 18px;
+  font-size: 12px;
+  color: #f3b6c8;
+}
+
+.feedback.error {
+  color: #ff9db8;
+}
+
+.lgm-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mp-settings-card .lgm-accordion {
+  width: 100%;
+}
+
+.mp-settings-card .mp-obs-help {
+  margin-top: 6px;
+}
+
+/* Embedded in the OBS studio iframe */
+body.workspace-embedded {
+  background: transparent !important;
+}
+
+body.workspace-embedded .mp-root {
+  min-height: 0 !important;
+  background: transparent;
+}
+
+body.workspace-embedded .lgm-backdrop,
+body.workspace-embedded .mp-root > .lgm-header,
+body.workspace-embedded .mp-root > .lgm-skip,
+body.workspace-embedded .mp-root > .lgm-footer,
+body.workspace-embedded .mp-hero,
+body.workspace-embedded .obs-setup {
+  display: none !important;
+}
+
+body.workspace-embedded .mp-main {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0 8px;
+  gap: 16px;
+}
+
+body.workspace-embedded .mp-main > #feedback:empty {
+  display: none;
+}
+
+body.workspace-embedded .lgm-player-card,
+body.workspace-embedded .mp-queue-card,
+body.workspace-embedded .mp-background-card,
+body.workspace-embedded .mp-settings-card,
+body.workspace-embedded .mp-history-card,
+body.workspace-embedded .mp-points-card {
+  border-radius: 22px !important;
+  padding: 16px;
+}
+
+body.workspace-embedded .title-row {
+  display: none !important;
+}
+
+body.workspace-embedded .mp-main > .queue-column {
+  position: relative;
+  top: auto;
+}
+
+body[data-workspace-pane="background"] .mp-main > :not(#background-panel):not(#feedback),
+body[data-workspace-pane="playback"] .mp-main > :not(#settings):not(#feedback),
+body[data-workspace-pane="rewards"] .mp-main > :not(#points-settings):not(#feedback) {
+  display: none !important;
+}
+
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > #background-panel,
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > #settings,
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > #points-settings,
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > #history-details {
+  display: none !important;
+}
+
+body.workspace-embedded[data-workspace-pane="background"] .mp-main,
+body.workspace-embedded[data-workspace-pane="playback"] .mp-main,
+body.workspace-embedded[data-workspace-pane="rewards"] .mp-main {
+  display: block;
+}
+
+body.workspace-embedded[data-workspace-pane="music"] .mp-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.84fr);
+  grid-template-areas: "player queue";
+  gap: 18px;
+  align-items: start;
+}
+
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > .lgm-player {
+  grid-area: player;
+}
+
+body.workspace-embedded[data-workspace-pane="music"] .mp-main > .queue-column {
+  grid-area: queue;
+  position: relative;
+  top: auto;
+}
+
+body.workspace-embedded[data-workspace-pane="playback"] .mp-settings-card .mp-accordion {
+  max-width: none;
+  width: 100%;
+  justify-self: stretch;
+}
+
+body.workspace-embedded[data-workspace-pane="background"] #background-panel .workspace-section-title,
+body.workspace-embedded[data-workspace-pane="playback"] #settings .workspace-section-title {
+  display: none;
+}
+
+body.workspace-embedded[data-workspace-pane="background"] .mp-bg-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.workspace-embedded[data-workspace-pane="rewards"] .mp-points {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+body.workspace-embedded[data-workspace-pane="background"] .mp-bg-quick {
+  margin: 0 0 14px;
+}
+
+body.workspace-embedded .mp-main > .lgm-player {
+  grid-area: auto;
+}
+
+body.workspace-embedded .mp-main > .queue-column {
+  grid-area: auto;
+}
+
+@media (max-width: 980px) {
+  .mp-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "feedback"
+      "player"
+      "queue"
+      "obs"
+      "background"
+      "settings"
+      "history"
+      "points";
+  }
+
+  .mp-main > .queue-column {
+    position: relative;
+    top: auto;
+  }
+
+  .mp-bg-grid,
+  .mp-points,
+  body.workspace-embedded[data-workspace-pane="background"] .mp-bg-grid,
+  body.workspace-embedded[data-workspace-pane="rewards"] .mp-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.workspace-embedded[data-workspace-pane="music"] .mp-main {
+    display: block;
+  }
+
+  body.workspace-embedded[data-workspace-pane="music"] .mp-main > .queue-column {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .mp-root button,
+  .mp-root a,
+  .mp-root summary {
+    min-height: 44px;
+  }
+
+  .mp-hero {
+    padding-top: 22px;
+  }
+
+  .mp-levels,
+  .mp-field-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-seek {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 8px;
+  }
+
+  .mp-track-list {
+    max-height: 320px;
+  }
+
+  .mp-history-table {
+    min-width: 680px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-root * {
+    scroll-behavior: auto !important;
+  }
+}

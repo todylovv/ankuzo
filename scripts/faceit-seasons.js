@@ -10,11 +10,6 @@ const CS2_SEASONS = [
   { id: 9, start: Date.parse("2026-08-05T00:00:00Z") },
 ];
 
-function round(value, digits) {
-  const factor = 10 ** digits;
-  return Math.round(value * factor) / factor;
-}
-
 export function levelFromElo(elo) {
   const n = Number(elo);
   if (!Number.isFinite(n) || n <= 500) return 1;
@@ -82,20 +77,7 @@ export function aggregateSeasons(matches, now = Date.now(), seasons = CS2_SEASON
     if (!match?.elo) continue;
     const season = seasonAt(match.finishedAt, seasons);
     if (!season) continue;
-    const bucket = buckets.get(season.id) || {
-      id: season.id,
-      matches: 0,
-      wins: 0,
-      kdSum: 0,
-      adrSum: 0,
-      hsSum: 0,
-      maxElo: 0,
-    };
-    bucket.matches += 1;
-    if (match.won) bucket.wins += 1;
-    bucket.kdSum += Number(match.kd) || 0;
-    bucket.adrSum += Number(match.adr) || 0;
-    bucket.hsSum += Number(match.hs) || 0;
+    const bucket = buckets.get(season.id) || { id: season.id, maxElo: 0 };
     const eloValue = Number(match.eloValue);
     if (Number.isFinite(eloValue) && eloValue > bucket.maxElo) bucket.maxElo = eloValue;
     buckets.set(season.id, bucket);
@@ -106,17 +88,6 @@ export function aggregateSeasons(matches, now = Date.now(), seasons = CS2_SEASON
     .map((bucket) => {
       let maxElo = bucket.maxElo;
       if (bucket.id === currentId && Number(currentElo) > maxElo) maxElo = Number(currentElo);
-      return {
-        id: bucket.id,
-        label: `сезон ${bucket.id}`,
-        current: bucket.id === currentId,
-        matches: bucket.matches,
-        wins: bucket.wins,
-        winRate: bucket.matches ? Math.round((bucket.wins / bucket.matches) * 100) : 0,
-        kd: bucket.matches ? round(bucket.kdSum / bucket.matches, 1) : 0,
-        adr: bucket.matches ? Math.round(bucket.adrSum / bucket.matches) : 0,
-        hs: bucket.matches ? Math.round(bucket.hsSum / bucket.matches) : 0,
-        maxElo,
-      };
+      return { id: bucket.id, label: `сезон ${bucket.id}`, maxElo };
     });
 }

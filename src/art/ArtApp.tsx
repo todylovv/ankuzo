@@ -40,7 +40,7 @@ function ArtArchive() {
   const faceit = stats.faceit;
   const available = (id: string) => !live.loading && Boolean(live.sources.find(source => source.id === id)?.hasData);
   const metric = (value: number, id: string) => formatMetric(value, available(id));
-  const steam = live.profileCards.find(card => card.id === 'steam');
+  const steam = live.steam;
   const discord = live.discordProfile;
   const recent = live.recentlyPlayed.length > 0;
   const faceitAvatar = faceit.avatarUrl === FACEIT_AVATAR_URL ? LOCAL_FACEIT_AVATAR : safeExternalUrl(faceit.avatarUrl);

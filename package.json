@@ -13,7 +13,9 @@
     "test:obs": "npm --prefix stream-tools/obs test",
     "test:music": "npm --prefix stream-tools/music test",
     "test:all": "npm test && npm run test:obs && npm run test:music",
-    "build:prototypes": "vite build --mode prototypes"
+    "build:prototypes": "vite build --mode prototypes",
+    "build:music-panel": "node scripts/build-panel.mjs music",
+    "build:obs-panel": "node scripts/build-panel.mjs obs"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",
