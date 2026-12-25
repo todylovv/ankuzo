@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T13:51:56.968Z",
+  "updatedAt": "2026-12-25T22:58:29.077Z",
   "status": "available",
   "stats": {
-    "totalHours": 5547.4
+    "totalHours": 5549.7
   },
   "profiles": [
     {
@@ -14,7 +14,7 @@
           "appId": 730,
           "name": "Counter-Strike 2",
           "hours": 985.1,
-          "hours2w": 1.7
+          "hours2w": 0
         },
         {
           "appId": 2073620,
@@ -49,8 +49,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 52.7,
-          "hours2w": 9.5
+          "hours": 55,
+          "hours2w": 11.8
         },
         {
           "appId": 1938090,
@@ -1545,7 +1545,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 52.7
+      "hours": 55
     }
   ],
   "art": {
