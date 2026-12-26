@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-26T05:57:11.889Z",
+  "updatedAt": "2026-12-26T13:10:00.709Z",
   "status": "available",
   "stats": {
-    "totalHours": 5549.7
+    "totalHours": 5551.3
   },
   "profiles": [
     {
@@ -417,6 +417,12 @@
           "name": "Assassin's Creed Valhalla",
           "hours": 1.7,
           "hours2w": 0
+        },
+        {
+          "appId": 1794680,
+          "name": "Vampire Survivors",
+          "hours": 1.6,
+          "hours2w": 1.6
         },
         {
           "appId": 4069520,
@@ -1031,6 +1037,12 @@
           "hours2w": 0
         },
         {
+          "appId": 3405340,
+          "name": "Megabonk",
+          "hours": 0,
+          "hours2w": 0
+        },
+        {
           "appId": 3432970,
           "name": "REMATCH BETA TEST",
           "hours": 0,
@@ -1578,6 +1590,9 @@
     },
     "1422450": {
       "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/aa249c5e8cc8f90941bd1dbdc311773cd1afe065/header.jpg?t=1790716179"
+    },
+    "1794680": {
+      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/2ca07b690dde645771125ed9d9206c4c5fde4dd4/header.jpg?t=1797451797"
     },
     "1808500": {
       "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/04baafaf64a5aa5f46ecda5d71889a4848dc0628/header.jpg?t=1796894673"
