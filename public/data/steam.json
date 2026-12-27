@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-27T05:49:44.425Z",
+  "updatedAt": "2026-12-27T13:23:09.955Z",
   "status": "available",
   "stats": {
-    "totalHours": 5551.5
+    "totalHours": 5555
   },
   "profiles": [
     {
@@ -49,8 +49,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 55,
-          "hours2w": 11.8
+          "hours": 58.5,
+          "hours2w": 15.3
         },
         {
           "appId": 1938090,
@@ -1557,7 +1557,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 55
+      "hours": 58.5
     }
   ],
   "art": {
