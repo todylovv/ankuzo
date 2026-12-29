@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-29T07:12:50.047Z",
+  "updatedAt": "2026-12-29T20:00:10.240Z",
   "status": "available",
   "stats": {
-    "totalHours": 5559.7
+    "totalHours": 5564.5
   },
   "profiles": [
     {
@@ -43,8 +43,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 62.5,
-          "hours2w": 15.9
+          "hours": 65.7,
+          "hours2w": 19.1
         },
         {
           "appId": 221100,
@@ -440,7 +440,7 @@
           "appId": 1341290,
           "name": "We Were Here Forever",
           "hours": 1.5,
-          "hours2w": 1.5
+          "hours2w": 0
         },
         {
           "appId": 1850570,
@@ -1218,6 +1218,12 @@
           "hours2w": 0
         },
         {
+          "appId": 1422450,
+          "name": "Deadlock",
+          "hours": 1.6,
+          "hours2w": 1.6
+        },
+        {
           "appId": 915320,
           "name": "Pixel Strike 3D",
           "hours": 1.5,
@@ -1504,12 +1510,6 @@
           "name": "Wordle 2",
           "hours": 0,
           "hours2w": 0
-        },
-        {
-          "appId": 1422450,
-          "name": "Deadlock",
-          "hours": 0,
-          "hours2w": 0
         }
       ]
     }
@@ -1558,7 +1558,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 62.5
+      "hours": 67.3
     },
     {
       "appId": 221100,
@@ -1593,9 +1593,6 @@
     },
     "1172620": {
       "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172620/579c6d544424019a032f4add98e8f923925c1cef/header.jpg?t=1793617680"
-    },
-    "1341290": {
-      "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/header.jpg?t=1792416577"
     },
     "1422450": {
       "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/aa249c5e8cc8f90941bd1dbdc311773cd1afe065/header.jpg?t=1790716179"
