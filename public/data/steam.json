@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T19:36:23.771Z",
+  "updatedAt": "2026-12-31T06:26:47.555Z",
   "status": "available",
   "stats": {
-    "totalHours": 5566.7
+    "totalHours": 5570.9
   },
   "profiles": [
     {
@@ -35,16 +35,16 @@
           "hours2w": 0
         },
         {
+          "appId": 1422450,
+          "name": "Deadlock",
+          "hours": 71.4,
+          "hours2w": 24.8
+        },
+        {
           "appId": 1808500,
           "name": "ARC Raiders",
           "hours": 70.4,
           "hours2w": 0
-        },
-        {
-          "appId": 1422450,
-          "name": "Deadlock",
-          "hours": 67.9,
-          "hours2w": 21.4
         },
         {
           "appId": 221100,
@@ -1064,8 +1064,8 @@
         {
           "appId": 730,
           "name": "Counter-Strike 2",
-          "hours": 2443.7,
-          "hours2w": 0
+          "hours": 2444.4,
+          "hours2w": 0.7
         },
         {
           "appId": 1172470,
@@ -1518,7 +1518,7 @@
     {
       "appId": 730,
       "name": "Counter-Strike 2",
-      "hours": 3428.8999999999996
+      "hours": 3429.6000000000004
     },
     {
       "appId": 1172470,
@@ -1551,14 +1551,14 @@
       "hours": 91.5
     },
     {
+      "appId": 1422450,
+      "name": "Deadlock",
+      "hours": 73
+    },
+    {
       "appId": 1808500,
       "name": "ARC Raiders",
       "hours": 70.4
-    },
-    {
-      "appId": 1422450,
-      "name": "Deadlock",
-      "hours": 69.5
     },
     {
       "appId": 221100,
