@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T06:26:47.555Z",
+  "updatedAt": "2026-12-31T19:53:15.752Z",
   "status": "available",
   "stats": {
-    "totalHours": 5570.9
+    "totalHours": 5573.7
   },
   "profiles": [
     {
@@ -14,7 +14,7 @@
           "appId": 730,
           "name": "Counter-Strike 2",
           "hours": 985.2,
-          "hours2w": 0.1
+          "hours2w": 0.2
         },
         {
           "appId": 2073620,
@@ -37,8 +37,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 71.4,
-          "hours2w": 24.8
+          "hours": 74.2,
+          "hours2w": 27.6
         },
         {
           "appId": 1808500,
@@ -446,7 +446,7 @@
           "appId": 1850570,
           "name": "DEATH STRANDING DIRECTOR'S CUT",
           "hours": 1.5,
-          "hours2w": 1.4
+          "hours2w": 0.1
         },
         {
           "appId": 2369390,
@@ -1553,7 +1553,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 73
+      "hours": 75.8
     },
     {
       "appId": 1808500,
