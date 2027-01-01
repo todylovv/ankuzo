@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-01T06:58:47.084Z",
+  "updatedAt": "2027-01-01T19:54:30.389Z",
   "status": "available",
   "stats": {
-    "totalHours": 5573.7
+    "totalHours": 5578.6
   },
   "profiles": [
     {
@@ -37,8 +37,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 74.2,
-          "hours2w": 27.6
+          "hours": 79.1,
+          "hours2w": 32.6
         },
         {
           "appId": 1808500,
@@ -1071,7 +1071,7 @@
           "appId": 1172470,
           "name": "Apex Legends",
           "hours": 491.6,
-          "hours2w": 1.1
+          "hours2w": 0.9
         },
         {
           "appId": 252950,
@@ -1553,7 +1553,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 75.8
+      "hours": 80.69999999999999
     },
     {
       "appId": 1808500,
