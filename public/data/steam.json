@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-02T06:24:43.578Z",
+  "updatedAt": "2027-01-02T18:27:00.107Z",
   "status": "available",
   "stats": {
-    "totalHours": 5578.6
+    "totalHours": 5583.8
   },
   "profiles": [
     {
@@ -37,8 +37,8 @@
         {
           "appId": 1422450,
           "name": "Deadlock",
-          "hours": 79.1,
-          "hours2w": 32.6
+          "hours": 84.3,
+          "hours2w": 37.8
         },
         {
           "appId": 1808500,
@@ -62,7 +62,7 @@
           "appId": 1172470,
           "name": "Apex Legends",
           "hours": 50.9,
-          "hours2w": 0.1
+          "hours2w": 0
         },
         {
           "appId": 289070,
@@ -86,7 +86,7 @@
           "appId": 323190,
           "name": "Frostpunk",
           "hours": 24.3,
-          "hours2w": 10.5
+          "hours2w": 6.8
         },
         {
           "appId": 252490,
@@ -1071,7 +1071,7 @@
           "appId": 1172470,
           "name": "Apex Legends",
           "hours": 491.6,
-          "hours2w": 0.4
+          "hours2w": 0
         },
         {
           "appId": 252950,
@@ -1553,7 +1553,7 @@
     {
       "appId": 1422450,
       "name": "Deadlock",
-      "hours": 80.69999999999999
+      "hours": 85.89999999999999
     },
     {
       "appId": 1808500,
